@@ -3,6 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script>
+/* v28 device detection — runs before anything renders so the right layout is used
+   from the first frame. Sets classes on <html>:
+     dev-touch / dev-ios
+     dev-phone | dev-fold-cover | dev-fold-open | dev-tablet | dev-desktop
+     dev-portrait | dev-landscape, dev-dual (two screen segments)
+   Re-runs whenever the screen changes (folding/unfolding, rotating). */
+(function(){
+  function detect(){
+    var h = document.documentElement, ua = navigator.userAgent || "";
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var touch = (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window;
+    var coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+    var w = window.innerWidth, ht = window.innerHeight;
+    var sw = (screen && screen.width) || w, sh = (screen && screen.height) || ht;
+    var shortSide = Math.min(sw, sh), longSide = Math.max(sw, sh), ratio = longSide / Math.max(1, shortSide);
+    var phoneUA = /iPhone|Android.+Mobile/.test(ua);
+    var dev = "desktop";
+    if(touch && coarse){
+      if(phoneUA && shortSide >= 560) dev = "fold-open";          // e.g. iPhone Duo unfolded (626 x 890)
+      else if(phoneUA && ratio < 1.75) dev = "fold-cover";        // short, wide phone screen (Duo cover 466 x 678)
+      else if(shortSide < 600) dev = "phone";
+      else dev = "tablet";
+    }
+    var segs = null;
+    try { segs = window.viewport && window.viewport.segments; } catch(e){}
+    var dual = !!(segs && segs.length > 1) || (window.matchMedia && (matchMedia("(horizontal-viewport-segments: 2)").matches || matchMedia("(vertical-viewport-segments: 2)").matches));
+    var cls = h.className.replace(/\bdev-[a-z-]+\b/g, "").trim();
+    cls += " dev-" + dev + " dev-" + (w > ht ? "landscape" : "portrait") + (touch ? " dev-touch" : "") + (ios ? " dev-ios" : "") + (dual ? " dev-dual" : "");
+    h.className = cls.replace(/\s+/g, " ").trim();
+    h.setAttribute("data-device", dev);
+    h.style.setProperty("--app-vh", (window.innerHeight / 100) + "px");
+    // iOS zooms into any field with text smaller than 16px and leaves you zoomed in.
+    // maximum-scale=1 stops that automatic zoom (pinch-to-zoom still works on iOS).
+    if(ios){
+      var m = document.querySelector('meta[name="viewport"]');
+      if(m && !/maximum-scale/.test(m.content)) m.content = "width=device-width,initial-scale=1.0,maximum-scale=1";
+    }
+    window.RTS_DEVICE = dev;
+  }
+  window.rtsDetectDevice = detect;
+  detect();
+  var t; function later(){ clearTimeout(t); t = setTimeout(detect, 60); }
+  window.addEventListener("resize", later);
+  window.addEventListener("orientationchange", later);
+  try { if(screen.orientation) screen.orientation.addEventListener("change", later); } catch(e){}
+  try { if(window.viewport && window.viewport.addEventListener) window.viewport.addEventListener("segmentschange", later); } catch(e){}
+})();
+</script>
 <title>Reno to Sold &mdash; GTA Renovation Estimator</title>
 <meta name="description" content="Renovate Smart. Sell For More. Renovation estimates for Ontario GTA properties.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -1162,6 +1211,14 @@
   .inv-li-head span:nth-child(2){ text-align:right; }
   .inv-li-row{ display:grid;grid-template-columns:1fr 150px 30px;gap:8px;margin-bottom:8px;align-items:center; }
   .inv-li-row input{ width:100%;padding:8px 10px;font-size:13px; }
+  .inv-li-row{ align-items:start; }
+  @media (max-width:560px){
+    .inv-li-head{ display:none; }
+    .inv-li-row{ grid-template-columns:1fr 34px; padding-bottom:10px; border-bottom:1px dashed var(--line); }
+    .inv-li-row textarea.inv-li-desc{ grid-column:1 / -1; }
+  }
+  textarea.inv-li-desc{ width:100%;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;min-height:38px;overflow:hidden;
+    background:#0d0d11;color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;box-sizing:border-box; }
   .inv-li-row input[type="number"]{ text-align:right;font-variant-numeric:tabular-nums; }
   .inv-li-del{
     width:28px;height:28px;border-radius:7px;background:transparent;
@@ -4939,6 +4996,80 @@
     .tk-cr-item .ph{padding-left:26px;}
     .tk-acts{width:100%;}
   }
+
+  /* ====================================================================
+     v28 DEVICE LAYER — phones, iPhone Duo (cover + unfolded), tablets
+     ==================================================================== */
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  /* Touch screens: 16px fields so iOS never auto-zooms when you tap one,
+     and comfortable tap targets. */
+  @media (pointer:coarse){
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea{ font-size:16px !important; }
+    .switch, .tc-switch, .blk-sw{ touch-action:pan-y; }
+    .switch::before, .tc-switch::before, .blk-sw::before{ content:""; position:absolute; inset:-12px -10px; }
+    .ep-card-del{ opacity:1 !important; }
+    button, .sb-item, .tk-btn{ touch-action:manipulation; }
+  }
+  html.dev-touch .blk-panel, html.dev-touch .estimate-view, html.dev-touch .modal{ -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  /* Never let anything push the page wider than the screen. */
+  html.dev-touch, html.dev-touch body{ overflow-x:hidden; max-width:100%; }
+  html.dev-touch img{ max-width:100%; }
+  /* Respect the Dynamic Island / rounded corners in landscape. */
+  html.dev-touch .blk-panel, html.dev-touch .tk-panel{ padding-right:env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom); }
+  html.dev-touch .estimate-toolbar{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
+  .modal{ max-height:calc(var(--app-vh, 1vh) * 90); }
+
+  /* iPhone Duo — cover screen (short, wide phone screen): tighten vertical space. */
+  html.dev-fold-cover .modal-bg{ padding:10px; }
+  html.dev-fold-cover .modal{ max-height:calc(var(--app-vh, 1vh) * 94); }
+  html.dev-fold-cover .modal h3{ padding:14px 16px; }
+  html.dev-fold-cover .modal-body{ padding:14px 16px; }
+
+  /* iPhone Duo — unfolded, upright (≈626 wide): use the extra width. */
+  html.dev-fold-open.dev-portrait .blk-grid,
+  html.dev-fold-open.dev-portrait .tk-bgrid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px; }
+  html.dev-fold-open.dev-portrait .dash-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.dev-fold-open.dev-portrait .blk-panel{ width:100%; }
+  html.dev-fold-open .modal{ max-width:min(720px, 96vw); }
+
+  /* iPhone Duo — unfolded, sideways (≈890 x 626): two halves. Section / task
+     panels take the right half exactly (one side of the fold) and nothing is
+     dimmed, so the left half stays usable — like two screens. */
+  html.dev-fold-open.dev-landscape .blk-panel,
+  html.dev-fold-open.dev-landscape .tk-panel,
+  html.dev-tablet.dev-landscape .blk-panel,
+  html.dev-tablet.dev-landscape .tk-panel{ width:50vw !important; }
+  html.dev-fold-open.dev-landscape .blk-scrim,
+  html.dev-tablet.dev-landscape .blk-scrim{ background:transparent; }
+  html.dev-fold-open.dev-landscape .blk-grid,
+  html.dev-fold-open.dev-landscape .tk-bgrid{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  html.dev-fold-open.dev-landscape .modal{ max-height:calc(var(--app-vh, 1vh) * 94); }
+  /* While a panel is open on the unfolded phone, the cards sit in the left half. */
+  html.dev-fold-open.dev-landscape body.blk-panel-open #blkGrid .blk-grid,
+  html.dev-fold-open.dev-landscape body.tk-panel-open .tk-bgrid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; max-width:calc(50vw - 40px); }
+
+  /* Phones + Duo cover: the estimate toolbar becomes one swipeable row instead of
+     three wrapped rows, so the estimate itself is on screen straight away. */
+  @media (max-width:700px){
+    html.dev-touch .toolbar-row-2{ flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden;
+      -webkit-overflow-scrolling:touch; scrollbar-width:none; margin-left:-4px; margin-right:-4px; padding:2px 4px 6px; scroll-snap-type:x proximity; }
+    html.dev-touch .toolbar-row-2::-webkit-scrollbar{ display:none; }
+    html.dev-touch .toolbar-row-2 > button{ flex:0 0 auto; white-space:nowrap; scroll-snap-align:start; }
+  }
+  /* Short screens (Duo cover, phones sideways): slimmer header. */
+  html.dev-fold-cover .brandbar, html.dev-phone.dev-landscape .brandbar{ padding:12px 16px; margin-bottom:10px; }
+  html.dev-fold-cover .app{ padding-top:10px; }
+
+  /* Real dual-screen devices that report two viewport segments: snap panels to the second screen. */
+  @media (horizontal-viewport-segments: 2){
+    .blk-panel, .tk-panel{ left:env(viewport-segment-left 1 0) !important; right:0; width:auto !important; }
+    .blk-scrim{ background:transparent; }
+  }
+  @media (vertical-viewport-segments: 2){
+    .blk-panel, .tk-panel{ top:env(viewport-segment-top 0 1) !important; height:auto !important; bottom:0; width:100% !important; }
+    .blk-scrim{ background:transparent; }
+  }
+
 </style>
 </head>
 <body>
@@ -17857,10 +17988,36 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-02-v27-reliability";
+window.RTS_BUILD = "2026-12-03-v28-devices";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
+(function(){
+  /* Slide-to-toggle for every switch (.switch label, .tc-switch, block-card .blk-sw).
+     A horizontal slide sets the switch to that side (right = on, left = off);
+     a plain tap still works as before. */
+  let st = null;
+  const SEL = ".switch, .tc-switch, .blk-sw";
+  const isOn = (el) => {
+    if(el.classList.contains("blk-sw")) return el.classList.contains("on");
+    const id = el.getAttribute("for"); const inp = id ? document.getElementById(id) : el.previousElementSibling;
+    return !!(inp && inp.checked);
+  };
+  document.addEventListener("touchstart", (ev) => {
+    const el = ev.target.closest && ev.target.closest(SEL); if(!el || ev.touches.length !== 1) { st = null; return; }
+    st = { el, x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+  }, { passive: true, capture: true });
+  document.addEventListener("touchend", (ev) => {
+    if(!st) return; const s0 = st; st = null;
+    const t = ev.changedTouches && ev.changedTouches[0]; if(!t) return;
+    const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;   // a tap or a scroll: leave it alone
+    if(ev.cancelable) ev.preventDefault();                          // stop the extra tap-click
+    const want = dx > 0;
+    if(isOn(s0.el) !== want) s0.el.click();
+  }, { passive: false, capture: true });
+})();
+function rtsAutoGrow(el){ try { el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; } catch(e){} }
 function rtsFormatPhone(v){
   let d = String(v || "").replace(/\D/g, ""), pre = "";
   if(d.length > 10 && d[0] === "1"){ pre = "1-"; d = d.slice(1); }
@@ -17877,6 +18034,7 @@ function rtsIsPhoneInput(el){
 }
 function rtsPrepInputs(root){
   try {
+    (root || document).querySelectorAll("textarea.inv-li-desc").forEach(t => { if(!t.dataset.rtsGrow){ t.dataset.rtsGrow = "1"; rtsAutoGrow(t); } });
     (root || document).querySelectorAll("input").forEach(el => {
       if(el.dataset.rtsPrep) return; el.dataset.rtsPrep = "1";
       if(el.type === "number"){
@@ -29775,6 +29933,10 @@ function renderBlocks(){
      new estimate an _id as soon as name/address/sqft are in, so _id alone isn't
      enough — typing the seller's name used to throw you into the estimate. */
   if(!state._id && BLK.startRef !== state) BLK.startRef = state;
+  // ...but anything that already has sections switched on (Start pressed, Import
+  // from PDF, a loaded estimate) is past the start screen.
+  const anyOn = Object.keys(state.enabled || {}).some(k => state.enabled[k]);
+  if(anyOn && BLK.startRef === state) BLK.startRef = null;
   const starting = !state._id || BLK.startRef === state;
   v.classList.toggle("blk-starting", starting);
 
@@ -30561,9 +30723,11 @@ function tkPanelEls(){
 function tkOpenPanel(kind, key){
   TK.panel = { kind, key, pid: kind === "bucket" ? null : TK.view }; TK.sel = null;
   tkRenderPanel(); const { p, s } = tkPanelEls(); p.classList.add("show"); s.classList.add("show");
+  document.body.classList.add("tk-panel-open");
   document.querySelectorAll(".tk-gcard").forEach(c => c.classList.remove("active")); try { renderTasks(); } catch(e){}
 }
 function tkClosePanel(){
+  document.body.classList.remove("tk-panel-open");
   TK.panel = null; TK.sel = null; const p = document.getElementById("tkPanel"), s = document.getElementById("tkScrim");
   if(p) p.classList.remove("show"); if(s) s.classList.remove("show");
   document.querySelectorAll(".tk-gcard.active").forEach(c => c.classList.remove("active"));
@@ -32247,7 +32411,7 @@ function openStandaloneInvoice(){
               <button data-m="rest" onclick="siMode('rest')">Everything not yet invoiced</button>
             </div></div>
           <div id="siValWrap"><label id="siValLbl">Percent</label><input type="number" inputmode="decimal" step="any" min="0" id="siVal" placeholder="e.g. 50" oninput="SI.val=this.value;siUpdate()"></div>
-          <div style="grid-column:1/-1;"><label>Description on the invoice (optional)</label><input type="text" id="siDesc" placeholder="Shown as the line item — defaults to the invoice name" oninput="SI.desc=this.value"></div>
+          <div style="grid-column:1/-1;"><label>Description on the invoice (optional)</label><textarea id="siDesc" class="inv-li-desc" rows="2" placeholder="Shown on the invoice — defaults to the invoice name. Press Enter for another line." oninput="rtsAutoGrow(this);SI.desc=this.value"></textarea></div>
         </div>
         <div class="rp-hst" id="siInfo"></div>
         <div class="rp-actions"><button class="primary" id="siGo" onclick="createStandaloneInvoice()">Create invoice</button></div>
@@ -32541,7 +32705,7 @@ function renderInvoiceDetail(inv){
       <div id="inv-li-rows">
         ${(Array.isArray(inv.lineItems) ? inv.lineItems : []).map(li => `
           <div class="inv-li-row" data-li="${escapeHtmlAttr(li.id)}">
-            <input type="text" placeholder="e.g. Add island countertop" value="${escapeHtmlAttr(li.desc || '')}" ${disabled} oninput="updateInvoiceLineItem('${inv.id}','${li.id}','desc',this.value)">
+            <textarea class="inv-li-desc" rows="${Math.max(1, String(li.desc || '').split('\n').length)}" placeholder="e.g. Add island countertop — press Enter for another line" ${disabled} oninput="rtsAutoGrow(this);updateInvoiceLineItem('${inv.id}','${li.id}','desc',this.value)">${escapeHtml(li.desc || '')}</textarea>
             <input type="number" min="0" step="0.01" placeholder="0.00" value="${escapeHtmlAttr(li.amount === 0 || li.amount ? li.amount : '')}" ${disabled} oninput="updateInvoiceLineItem('${inv.id}','${li.id}','amount',this.value)">
             <button class="inv-li-del" title="Remove line" ${disabled} onclick="removeInvoiceLineItem('${inv.id}','${li.id}')">&times;</button>
           </div>
@@ -32742,7 +32906,7 @@ function buildInvoicePdfEl(inv){
       (caption ? `<tr><td colspan="2" style="padding:10px 12px;border-bottom:2px solid #0a0a0a;font-weight:700;font-size:12.5px;color:#0a0a0a;">${escapeHtml(caption)}</td></tr>` : "") +
       lineItems.map(li => `
         <tr>
-          <td style="padding:12px;border-bottom:1px solid #eee;vertical-align:top;font-size:12.5px;color:#0a0a0a;">${escapeHtml((li.desc || "").trim() || "Item")}</td>
+          <td style="padding:12px;border-bottom:1px solid #eee;vertical-align:top;font-size:12.5px;color:#0a0a0a;white-space:pre-line;line-height:1.55;">${escapeHtml((li.desc || "").replace(/\s+$/, "").replace(/^\s*\n/, "") || "Item")}</td>
           <td style="padding:12px;border-bottom:1px solid #eee;text-align:right;font-weight:700;font-variant-numeric:normal;font-size:13.5px;color:#0a0a0a;vertical-align:top;">${fmtMoneyDec(+li.amount || 0)}</td>
         </tr>
       `).join("");
@@ -32808,8 +32972,9 @@ function buildInvoicePdfEl(inv){
       </thead>
       <tbody>${bodyRows}</tbody>
     </table>
-    <div style="display:grid;grid-template-columns:${_pdfPs ? "minmax(0,1fr) minmax(0,1fr)" : "minmax(0,1fr)"};gap:16px;margin-bottom:16px;align-items:stretch;">
-      ${_pdfPs ? `
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:stretch;">
+      <div></div>
+      ${false ? `
       <div style="border:1px solid #e6dcc2;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;">
         <div style="background:#0a0a0a;color:#d4af6a;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:8px 12px;">Project Summary</div>
         ${_sumRows([
