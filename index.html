@@ -1193,10 +1193,22 @@
 
   /* Invoice detail */
   .inv-detail-meta{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
     margin-bottom:14px;
   }
-  @media (max-width:680px){ .inv-detail-meta{ grid-template-columns:repeat(2,1fr); } }
+  .inv-detail-meta > div{ min-width:0; }
+  @media (max-width:820px){ .inv-detail-meta{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:420px){ .inv-detail-meta{ grid-template-columns:minmax(0,1fr); } .inv-detail-meta > div[style*="span 2"]{ grid-column:auto !important; } }
+  /* Date fields: iOS draws its own wide grey date pill that ignores width:100% and
+     spills over the next field. Make every date field a normal dark box that fits. */
+  input[type="date"], input[type="datetime-local"], input[type="time"]{
+    -webkit-appearance:none; appearance:none; display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+    min-height:38px; background:#0d0d11; color:var(--ink); border:1px solid var(--line-strong); border-radius:8px; color-scheme:dark; text-align:left;
+  }
+  input[type="date"]::-webkit-date-and-time-value{ text-align:left; margin:0; }
+  input[type="date"]::-webkit-datetime-edit{ padding:0; }
+  /* "Due date" + "Upon receipt" label row wraps instead of overlapping. */
+  .inv-detail-meta label.inv-due-lbl{ display:flex !important; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; }
   .inv-detail-meta label{
     display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--muted);font-weight:700;margin-bottom:4px;
@@ -7967,7 +7979,7 @@ function renderEstimatorPicker(){
         <button class="ep-card-del no-print" title="Delete this estimate"
           onclick="event.stopPropagation();deleteEstimateFromPicker('${id}')">&times;</button>
         <div class="ep-card-name">${escapeHtml(name)}</div>
-        ${addr ? `<div class="ep-card-addr">${escapeHtml(addr)}</div>` : ""}
+        ${addr ? `<div class="ep-card-addr">${rtsAddr(addr)}</div>` : ""}
         ${sellerLine ? `<div class="ep-card-seller">${escapeHtml(sellerLine)}</div>` : ""}
         ${statusPill ? `<div style="margin-top:2px;">${statusPill}</div>` : ""}
         <div class="ep-card-foot">
@@ -11709,7 +11721,7 @@ function renderContractorSheet(){
     <div class="sheet-meta">
       <div class="cell"><strong>Property</strong>${escapeHtml(name)}</div>
       <div class="cell"><strong>Date prepared</strong>${escapeHtml(today)}</div>
-      <div class="cell"><strong>Address</strong>${escapeHtml(addr)}</div>
+      <div class="cell"><strong>Address</strong>${rtsAddr(addr)}</div>
       <div class="cell"><strong>Total property sqft</strong>${escapeHtml(String(sqft))}</div>
       <div class="cell"><strong>Prepared by</strong>RENO TO SOLD INC.</div>
       <div class="cell"><strong>Contractor</strong><input type="text" class="bid-input" id="bidContractorField" value="${escapeHtml(_bidContractorFieldValue())}"></div>
@@ -14030,7 +14042,7 @@ function renderClientEstimate(){
 
   const project = [
     propName && `<div class="name">${escapeHtml(propName)}</div>`,
-    propAddr && `<div>${escapeHtml(propAddr)}</div>`,
+    propAddr && `<div>${rtsAddr(propAddr)}</div>`,
     propSqft && `<div>${escapeHtml(String(propSqft))} sqft</div>`
   ].filter(Boolean).join("") || `<div style="color:#aaa;">—</div>`;
 
@@ -17629,7 +17641,7 @@ function renderInternalSheet(){
     <div class="iv-meta">
       <div><strong>Property</strong>${escapeHtml(name)}</div>
       <div><strong>Date</strong>${escapeHtml(today)}</div>
-      <div><strong>Address</strong>${escapeHtml(addr)}</div>
+      <div><strong>Address</strong>${rtsAddr(addr)}</div>
       <div><strong>Total property sqft</strong>${escapeHtml(String(sqft))}</div>
       ${sellerCells}
     </div>
@@ -17988,7 +18000,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-03-v28-devices";
+window.RTS_BUILD = "2026-12-03-v28b-invoice-fields";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -18017,6 +18029,12 @@ window.RTS_BUILD = "2026-12-03-v28-devices";
     if(isOn(s0.el) !== want) s0.el.click();
   }, { passive: false, capture: true });
 })();
+/* Address text for display/PDFs: escaped, and a Canadian postal code is kept on
+   one line ("L5B&nbsp;4P6") so it can never wrap in the middle. */
+function rtsAddr(str){
+  return escapeHtml(String(str == null ? "" : str))
+    .replace(/\b([A-Za-z]\d[A-Za-z])[ \u00a0]?(\d[A-Za-z]\d)\b/g, '<span style="white-space:nowrap">$1&nbsp;$2</span>');
+}
 function rtsAutoGrow(el){ try { el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; } catch(e){} }
 function rtsFormatPhone(v){
   let d = String(v || "").replace(/\D/g, ""), pre = "";
@@ -18412,7 +18430,7 @@ async function openSubmitForReviewModal(){
       const hasListingDisc = (t.listingDisc || 0) > 0.5;
       const hasCustomDisc  = (t.customDisc  || 0) > 0.5;
       const hasAnyDisc     = hasListingDisc || hasCustomDisc;
-      const propTitle = escapeHtml(state.propAddress || state.propName || "—");
+      const propTitle = rtsAddr(state.propAddress || state.propName || "—");
       return `
       <div style="background:#0a0a0e;border:1px solid var(--gold-deep);border-radius:10px;padding:16px 18px;margin:14px 0;box-shadow:var(--gold-glow);">
         <!-- Hero total + labour/material breakdown -->
@@ -18625,7 +18643,7 @@ async function notifyAgentOfEstimateDecision({ action, row, note, decidedAt }){
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#fbf5e6;border-left:4px solid #d4af6a;border-radius:0 6px 6px 0;margin:0 0 18px;">
       <tr><td style="padding:14px 22px;">
         <p style="margin:0 0 4px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#a8853f;">Submission</p>
-        <p style="margin:0 0 4px;font-size:14.5px;font-weight:700;color:#0a0a0a;">${escapeHtml(propAddr)}</p>
+        <p style="margin:0 0 4px;font-size:14.5px;font-weight:700;color:#0a0a0a;">${rtsAddr(propAddr)}</p>
         <p style="margin:0;font-size:13.5px;color:#555;">Total: <b style="color:#0a0a0a;">${totalStr}</b> (incl. HST)</p>
       </td></tr>
     </table>
@@ -18728,7 +18746,7 @@ async function notifyAgentOfDiscountDecision({ row, drStatus, requested, decided
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#fbf5e6;border-left:4px solid #d4af6a;border-radius:0 6px 6px 0;margin:0 0 18px;">
       <tr><td style="padding:14px 22px;">
         <p style="margin:0 0 4px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#a8853f;">Property</p>
-        <p style="margin:0 0 8px;font-size:14.5px;font-weight:700;color:#0a0a0a;">${escapeHtml(propAddr)}</p>
+        <p style="margin:0 0 8px;font-size:14.5px;font-weight:700;color:#0a0a0a;">${rtsAddr(propAddr)}</p>
         ${cfg.detailsBlock}
       </td></tr>
     </table>
@@ -21946,7 +21964,7 @@ function renderSubmissionsList(){
           <div style="color:var(--ink);font-weight:600;">${escapeHtml(agentName)}</div>
           ${agentEmail ? `<div style="color:var(--muted);font-size:11px;">${escapeHtml(agentEmail)}</div>` : ""}
         </td>
-        <td style="padding:11px 12px;vertical-align:top;color:#e8c989;">${escapeHtml(propAddr)}</td>
+        <td style="padding:11px 12px;vertical-align:top;color:#e8c989;">${rtsAddr(propAddr)}</td>
         <td style="padding:11px 12px;vertical-align:top;text-align:right;color:var(--ink);font-weight:600;">$${Math.round(total).toLocaleString("en-US")}</td>
         <td style="padding:11px 12px;vertical-align:top;color:var(--muted);font-size:11px;">${dateStr}</td>
         <td style="padding:11px 12px;vertical-align:top;">${renderSubStatusPill(status)}${drFlag}</td>
@@ -22318,7 +22336,7 @@ async function notifyAgentOfReopen({ row, note }){
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#fbf5e6;border-left:4px solid #d4af6a;border-radius:0 6px 6px 0;margin:0 0 18px;">
       <tr><td style="padding:14px 22px;">
         <p style="margin:0 0 4px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#a8853f;">Property</p>
-        <p style="margin:0;font-size:14.5px;font-weight:700;color:#0a0a0a;">${escapeHtml(propAddr)}</p>
+        <p style="margin:0;font-size:14.5px;font-weight:700;color:#0a0a0a;">${rtsAddr(propAddr)}</p>
       </td></tr>
     </table>
   `;
@@ -22552,7 +22570,7 @@ function showSubmissionReviewBanner(row){
   banner.innerHTML = `
     <div style="flex:1;min-width:0;">
       📋 <b style="color:var(--gold-bright);">Reviewing submission:</b>
-      <span style="margin-left:6px;">${escapeHtml(agentName)} · ${escapeHtml(propAddr)}</span>
+      <span style="margin-left:6px;">${escapeHtml(agentName)} · ${rtsAddr(propAddr)}</span>
     </div>
     <button type="button" onclick="exitSubmissionReview()"
       style="flex-shrink:0;background:rgba(212,175,106,.12);border:1px solid #d4af6a;color:#e8c989;
@@ -22760,7 +22778,7 @@ function renderSubmissionDetail(){
 
     <div class="sd-section">
       <div class="sd-label">PROPERTY</div>
-      <div style="color:#e8c989;font-size:14px;font-weight:600;">${escapeHtml(propAddr)}</div>
+      <div style="color:#e8c989;font-size:14px;font-weight:600;">${rtsAddr(propAddr)}</div>
       ${propSqft ? `<div style="color:var(--muted);font-size:12px;margin-top:2px;">${escapeHtml(String(propSqft))} sqft</div>` : ""}
       ${sellers ? `<div style="color:var(--muted);font-size:12px;margin-top:2px;">Sellers: ${escapeHtml(sellers)}</div>` : ""}
     </div>
@@ -23051,7 +23069,7 @@ function renderSubmissionDecisionBody(){
     <div style="background:var(--panel-2);border:1px solid ${m.border};border-radius:8px;padding:12px 14px;margin-bottom:14px;">
       <div style="font-size:11px;color:${m.color};font-weight:700;letter-spacing:.10em;text-transform:uppercase;margin-bottom:4px;">${escapeHtml(m.title)}</div>
       <div style="color:var(--ink);font-size:13px;line-height:1.5;">
-        <b>${escapeHtml(agentName)}</b> · ${escapeHtml(propAddr)} · <b style="color:var(--gold-bright);">$${Math.round(totals.total||0).toLocaleString("en-US")}</b>
+        <b>${escapeHtml(agentName)}</b> · ${rtsAddr(propAddr)} · <b style="color:var(--gold-bright);">$${Math.round(totals.total||0).toLocaleString("en-US")}</b>
       </div>
     </div>
 
@@ -23120,7 +23138,7 @@ function renderDiscountDecisionBody(){
     <div style="background:var(--panel-2);border:1px solid #c98e2a;border-radius:8px;padding:12px 14px;margin-bottom:14px;">
       <div style="font-size:11px;color:#f5c878;font-weight:700;letter-spacing:.10em;text-transform:uppercase;margin-bottom:4px;">Pending Discount Request</div>
       <div style="color:var(--ink);font-size:13px;line-height:1.5;margin-bottom:6px;">
-        <b>${escapeHtml(agentName)}</b> · ${escapeHtml(propAddr)}
+        <b>${escapeHtml(agentName)}</b> · ${rtsAddr(propAddr)}
       </div>
       <div style="color:var(--ink);font-size:14px;">
         Requested: <b style="color:#f5c878;">$${reqAmt.toLocaleString("en-US")}</b> off
@@ -24833,7 +24851,7 @@ async function renderMySubmissions(){
         return '<button type="button" onclick="loadMySubmissionById(\'' + escapeHtml(r.client_id || r.id) + '\')" ' +
                   'style="text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;color:var(--ink);font-family:inherit;display:flex;align-items:center;gap:14px;">' +
                  '<div style="flex:1;min-width:0;">' +
-                   '<div style="font-size:14px;font-weight:600;color:var(--ink-strong);">' + escapeHtml(addr) + '</div>' +
+                   '<div style="font-size:14px;font-weight:600;color:var(--ink-strong);">' + rtsAddr(addr) + '</div>' +
                    '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Submitted ' + escapeHtml(subDate) + '</div>' +
                  '</div>' +
                  '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:' + lbl.color + ';font-weight:700;">' +
@@ -32453,7 +32471,8 @@ async function createStandaloneInvoice(){
   if(!(amount > 0)){ brandedAlert("Enter an amount for this invoice."); return; }
   const hstAmount = _r2(amount * INVOICE_HST_RATE_DEFAULT);
   const now = new Date().toISOString(), issued = todayISO();
-  const pct = SI.mode === "pct" ? (parseFloat(SI.val) || 0) : (invoiceContractValue() > 0 ? _r2(amount / invoiceContractValue() * 100) : 0);
+  // Only a "% of project" invoice says "X% of estimate" on it; dollar amounts don't show a percentage.
+  const pct = SI.mode === "pct" ? (parseFloat(SI.val) || 0) : 0;
   const inv = {
     id: "inv_" + Date.now().toString(36) + "_" + Math.floor(Math.random()*1e6).toString(36),
     number: nextInvoiceNumber(),
@@ -32559,17 +32578,34 @@ function previewInvoice(invId){
   if(host){
     host.innerHTML = "";
     try {
-      const el = buildInvoicePdfEl(inv);
-      // Constrain to a page-like sheet centred in the scroll area.
-      el.style.maxWidth = "720px";
-      el.style.margin = "0 auto";
-      el.style.boxShadow = "0 4px 24px rgba(0,0,0,.25)";
-      host.appendChild(el);
+      rtsFitPreview(host, buildInvoicePdfEl(inv));
     } catch(e){
       host.innerHTML = '<div style="color:#a00;padding:20px;">Could not render preview.</div>';
     }
   }
   document.getElementById("invoicePreviewModal").classList.add("show");
+}
+/* Show a document exactly as it will print: laid out at the PDF page width
+   (720px) and scaled down to fit the screen — so a phone shows a smaller copy of
+   the same page instead of squashing the layout (which made numbers overlap). */
+function rtsFitPreview(host, el, designW){
+  designW = designW || 720;
+  host.innerHTML = "";
+  const box = document.createElement("div"); box.className = "rts-fit-box";
+  box.style.cssText = "position:relative;width:100%;overflow:hidden;margin:0 auto;";
+  el.style.width = designW + "px"; el.style.maxWidth = "none"; el.style.margin = "0";
+  el.style.boxShadow = "0 4px 24px rgba(0,0,0,.25)"; el.style.transformOrigin = "top left";
+  box.appendChild(el); host.appendChild(box);
+  const fit = () => {
+    const avail = host.clientWidth - (parseFloat(getComputedStyle(host).paddingLeft) || 0) - (parseFloat(getComputedStyle(host).paddingRight) || 0);
+    const sc = Math.min(1, Math.max(0.2, avail / designW));
+    el.style.transform = sc < 1 ? "scale(" + sc + ")" : "none";
+    box.style.width = Math.min(avail, designW) + "px";
+    box.style.height = Math.ceil(el.offsetHeight * sc) + "px";
+  };
+  fit(); requestAnimationFrame(fit); setTimeout(fit, 300);
+  Array.from(el.querySelectorAll("img")).forEach(img => { if(!img.complete) img.addEventListener("load", fit, { once: true }); });
+  try { if(host._rtsRO) host._rtsRO.disconnect(); host._rtsRO = new ResizeObserver(fit); host._rtsRO.observe(host); } catch(e){ window.addEventListener("resize", fit); }
 }
 function closeInvoicePreview(){
   document.getElementById("invoicePreviewModal").classList.remove("show");
@@ -32671,7 +32707,7 @@ function renderInvoiceDetail(inv){
         <input type="date" value="${escapeHtmlAttr(inv.issuedDate || '')}" ${disabled} onchange="updateInvoiceField('${inv.id}','issuedDate',this.value)">
       </div>
       <div>
-        <label style="display:flex;justify-content:space-between;align-items:center;gap:6px;">Due Date
+        <label class="inv-due-lbl"><span>Due Date</span>
           <span class="inv-receipt-tog"><input type="checkbox" id="dor-${inv.id}" ${inv.dueOnReceipt ? "checked" : ""} ${disabled} onchange="setInvoiceDueOnReceipt('${inv.id}', this.checked)"><label for="dor-${inv.id}">Upon receipt</label></span></label>
         ${inv.dueOnReceipt
           ? `<div class="inv-receipt-val">Upon receipt</div>`
@@ -32877,7 +32913,7 @@ function buildInvoicePdfEl(inv){
   // Label/value rows used by both summary cards (identical styling = symmetry).
   const _sumRows = (rows) => rows.map(r => `
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 12px;border-top:1px solid #eee;font-size:12px;">
-      <span style="color:#555;flex:1 1 auto;min-width:0;">${r[0]}</span><span style="font-weight:700;white-space:nowrap;flex:none;">${r[1]}</span>
+      <span style="color:#555;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;">${r[0]}</span><span style="font-weight:700;white-space:nowrap;flex:none;margin-left:auto;">${r[1]}</span>
     </div>`).join("");
   // Big, unmistakable "what is this invoice for" band.
   const _bannerKicker = _pdfPs
@@ -32959,7 +32995,7 @@ function buildInvoicePdfEl(inv){
       </div>
       <div>
         <div style="font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#a8853f;font-weight:700;margin-bottom:6px;">Project</div>
-        <div style="font-size:13px;font-weight:700;color:#0a0a0a;">${escapeHtml(propAddr || "—")}</div>
+        <div style="font-size:13px;font-weight:700;color:#0a0a0a;">${rtsAddr(propAddr || "—")}</div>
       </div>
     </div>
     ${_banner}
@@ -33401,7 +33437,7 @@ function buildSupplierPdfEl(picks, meta){
       <div><div style="font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#a8853f;font-weight:700;margin-bottom:4px;">Prepared for</div>
         <div style="font-size:13px;font-weight:700;">${escapeHtml(meta.name || "—")}</div></div>
       ${meta.address ? `<div><div style="font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#a8853f;font-weight:700;margin-bottom:4px;">Project</div>
-        <div style="font-size:13px;font-weight:700;">${escapeHtml(meta.address)}</div></div>` : "<div></div>"}
+        <div style="font-size:13px;font-weight:700;">${rtsAddr(meta.address)}</div></div>` : "<div></div>"}
     </div>
     <div style="background:#fbf5e6;border-left:3px solid #d4af6a;padding:9px 12px;margin-bottom:14px;font-size:11.5px;color:#3b2e10;">
       Tap an address or <b>Open in Google Maps</b> to see the location on your phone, <b>Get directions</b> to navigate there, or a phone number to call.
@@ -33431,9 +33467,7 @@ function supPreviewPdf(){
   const modal = document.getElementById("invoicePreviewModal");
   if(!host || !modal) return supDownloadPdf();
   host.innerHTML = "";
-  const el = buildSupplierPdfEl(_supSelectedList(), _supMeta());
-  el.style.maxWidth = "720px"; el.style.margin = "0 auto"; el.style.boxShadow = "0 4px 24px rgba(0,0,0,.25)";
-  host.appendChild(el);
+  rtsFitPreview(host, buildSupplierPdfEl(_supSelectedList(), _supMeta()));
   _previewInvoiceId = null;
   window._previewDownload = supDownloadPdf;
   const t = document.getElementById("invPreviewTitle"); if(t) t.textContent = "Supplier Guide Preview";
