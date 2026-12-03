@@ -962,6 +962,25 @@
   .inv-tabs button.active{color:var(--gold-bright);border-bottom-color:var(--gold);}
   .inv-tabs button.active b{background:rgba(212,175,106,.2);color:var(--gold-bright);}
   .inv-tab-actions{display:flex;gap:6px;padding-bottom:8px;flex-wrap:wrap;}
+  .inv-photos{margin:16px 0 14px;}
+  .inv-ph-count{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:var(--panel-2);color:var(--ink);font-size:10px;letter-spacing:.04em;}
+  .inv-ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0 10px;}
+  .inv-ph-grid:empty{display:none;}
+  .inv-ph{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#0d0d11;border:1px solid var(--line-strong);}
+  .inv-ph img{width:100%;height:100%;object-fit:cover;display:block;}
+  .inv-ph-n{position:absolute;left:6px;top:6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .inv-ph-sync{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#efb75e;display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .inv-ph-tools{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4px;padding:5px;background:linear-gradient(transparent,rgba(0,0,0,.7));}
+  .inv-ph-tools button{width:28px;height:28px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:14px;}
+  .inv-ph-tools button:disabled{opacity:.3;cursor:default;}
+  .inv-ph-tools .inv-ph-del{margin-left:auto;color:#ffb3b3;}
+  .inv-ph-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .inv-ph-btn{position:relative;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px dashed var(--gold-deep);border-radius:9px;color:var(--gold-bright);font-size:12.5px;font-weight:600;cursor:pointer;overflow:hidden;text-transform:none;letter-spacing:0;margin:0;}
+  .inv-ph-btn i{font-size:16px;}
+  .inv-ph-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:0;}
+  .inv-ph-btn.off{opacity:.45;pointer-events:none;}
+  .inv-ph-status{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:14px;}
+  @media (max-width:560px){ .inv-ph-grid{grid-template-columns:repeat(3,minmax(0,1fr));} .inv-ph-btn{flex:1 1 0;justify-content:center;} }
   .si-pills{display:flex;flex-wrap:wrap;gap:6px;}
   .si-pills button{background:var(--panel-2);border:1px solid var(--line-strong);color:var(--ink);font:inherit;font-size:12px;font-weight:600;padding:7px 12px;border-radius:18px;cursor:pointer;}
   .si-pills button.on{background:var(--gold-grad);color:#0a0a0a;border-color:transparent;}
@@ -14648,7 +14667,8 @@ async function pdfFromElement({
   extraCss,
   avoidBreakSelectors,
   beforePageSelectors,
-  fitOnePage            // true → shrink to a single page when it only slightly overflows (invoices)
+  fitOnePage,           // true → shrink to a single page when it only slightly overflows (invoices)
+  afterPages            // async (pdf) => {} — add extra pages (e.g. invoice photos) before saving
 }){
   if(!sourceEl) throw new Error("pdfFromElement: sourceEl is required");
 
@@ -14990,6 +15010,7 @@ async function pdfFromElement({
       if(pageIndex > 40) break;
     }
 
+    if(typeof afterPages === "function") await afterPages(pdf);
     pdfBlob = pdf.output("blob");
   } finally {
     try { holder.remove(); } catch(_){}
@@ -18115,7 +18136,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-04-v29-price-override";
+window.RTS_BUILD = "2026-12-04-v30-invoice-photos";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -31786,21 +31807,7 @@ async function sendInvoiceEmail(){
 
   try{
     // ---- 1. Build the invoice PDF (same renderer as Download PDF) ----
-    const el = buildInvoicePdfEl(inv);
-    document.body.appendChild(el);
-    let blob;
-    try{
-      blob = await pdfFromElement({
-        sourceEl: el,
-        filename: (inv.number || "invoice") + ".pdf",
-        marginInches: 0.4,
-        orientation: "portrait",
-        pageFormat: "letter",
-        fitOnePage: true
-      });
-    } finally {
-      if(el.parentNode) el.parentNode.removeChild(el);
-    }
+    const blob = await buildInvoicePdfBlob(inv);
     const pdfBase64 = await blobToBase64(blob);
     const sizeKB    = Math.round(blob.size / 1024);
     const filename  = (inv.number || "invoice") + ".pdf";
@@ -32706,7 +32713,11 @@ function previewInvoice(invId){
   if(host){
     host.innerHTML = "";
     try {
-      rtsFitPreview(host, buildInvoicePdfEl(inv));
+      const pages = document.createElement("div");
+      pages.style.cssText = "display:flex;flex-direction:column;gap:18px;background:transparent;";
+      pages.appendChild(buildInvoicePdfEl(inv));
+      if(Array.isArray(inv.photos) && inv.photos.length) pages.appendChild(invPhotoPreviewEl(inv));
+      rtsFitPreview(host, pages);
     } catch(e){
       host.innerHTML = '<div style="color:#a00;padding:20px;">Could not render preview.</div>';
     }
@@ -32879,6 +32890,8 @@ function renderInvoiceDetail(inv){
     </div>
     ` : ""}
 
+    ${invPhotosSectionHtml(inv, isVoid)}
+
     <div>
       <label style="display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px;">Notes / Payment Instructions</label>
       <textarea rows="2" style="width:100%;padding:8px 10px;font-size:13px;" ${disabled} oninput="updateInvoiceField('${inv.id}','notes',this.value)" placeholder="Optional notes for the client (payment instructions, references, etc.)">${escapeHtml(inv.notes || '')}</textarea>
@@ -32915,6 +32928,7 @@ function renderInvoiceDetail(inv){
       <button class="ghost danger" onclick="deleteInvoice('${inv.id}')">Delete</button>
     </div>
   `;
+  try { invFillThumbs(inv); invRetryUploads(inv); } catch(e){ console.warn("invoice photos:", e); }
 }
 
 /* Live update on any invoice field. */
@@ -32992,29 +33006,278 @@ async function deleteInvoice(invId){
 }
 
 /* Build an invoice PDF and download it. Reuses pdfFromElement. */
+/* ===================================================================
+   Invoice photos (v30). Up to 20 per invoice, from the camera or the
+   photo library. Each photo is resized on the device (max 1600px, JPEG),
+   kept in this device's IndexedDB right away (works offline) and uploaded
+   to the private Supabase bucket "invoice-photos" so other devices see it.
+   inv.photos = [{ id, path, w, h, uploaded }] — only small metadata lives
+   in the estimate; the images themselves are never in localStorage.
+   The PDF puts them on page 2 in a tidy grid (4 × 5 at 20 photos).
+   =================================================================== */
+const INV_PHOTO_MAX = 20, INV_PHOTO_BUCKET = "invoice-photos";
+const _phUrls = {};                                   // photo id → object URL (thumbnails)
+function _phDb(){
+  return new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open("rts_photos", 1);
+      r.onupgradeneeded = () => { try { r.result.createObjectStore("photos"); } catch(e){} };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch(e){ rej(e); }
+  });
+}
+async function _phPut(id, blob){ try { const db = await _phDb(); await new Promise((res, rej) => { const tx = db.transaction("photos", "readwrite"); tx.objectStore("photos").put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch(e){ console.warn("photo cache:", e); } }
+async function _phGetLocal(id){ try { const db = await _phDb(); return await new Promise((res) => { const rq = db.transaction("photos").objectStore("photos").get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); } catch(e){ return null; } }
+async function _phDelLocal(id){ try { const db = await _phDb(); db.transaction("photos", "readwrite").objectStore("photos").delete(id); } catch(e){} }
+function _phUrlBase(){ return String(typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "").replace(/\/$/, ""); }
+async function _phUpload(path, blob){
+  const token = (typeof getStoredAuthToken === "function") ? getStoredAuthToken() : null;
+  if(!token || !navigator.onLine || !_phUrlBase()) return false;
+  try {
+    const r = await fetch(_phUrlBase() + "/storage/v1/object/" + INV_PHOTO_BUCKET + "/" + path, {
+      method: "POST", headers: { "Authorization": "Bearer " + token, "apikey": SUPABASE_ANON_KEY, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blob });
+    return r.ok;
+  } catch(e){ return false; }
+}
+async function _phDownload(path){
+  const token = (typeof getStoredAuthToken === "function") ? getStoredAuthToken() : null;
+  if(!token || !path || !_phUrlBase()) return null;
+  try {
+    const r = await fetch(_phUrlBase() + "/storage/v1/object/authenticated/" + INV_PHOTO_BUCKET + "/" + path, { headers: { "Authorization": "Bearer " + token, "apikey": SUPABASE_ANON_KEY } });
+    return r.ok ? await r.blob() : null;
+  } catch(e){ return null; }
+}
+/* The photo's image: this device first, then the cloud (and cache it). */
+async function invPhotoBlob(ph){
+  let b = await _phGetLocal(ph.id);
+  if(!b && ph.path){ b = await _phDownload(ph.path); if(b) _phPut(ph.id, b); }
+  return b;
+}
+/* Resize + re-encode on the device (also turns iPhone HEIC into JPEG). */
+async function invCompressPhoto(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file isn't a photo this browser can read.")); i.src = url; });
+    const MAX = 1600, k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.82));
+    if(!blob) throw new Error("Couldn't process that photo.");
+    return { blob, w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+function _invById(id){ return (state.invoices || []).find(x => x.id === id); }
+async function invAddPhotos(invId, fileList, inputEl){
+  const inv = _invById(invId); if(!inv) return;
+  if(!Array.isArray(inv.photos)) inv.photos = [];
+  const files = Array.from(fileList || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name || ""));
+  if(inputEl) inputEl.value = "";
+  if(!files.length) return;
+  const room = INV_PHOTO_MAX - inv.photos.length;
+  if(room <= 0){ brandedAlert("This invoice already has " + INV_PHOTO_MAX + " photos (the maximum). Remove one to add another."); return; }
+  const take = files.slice(0, room);
+  const st = document.getElementById("inv-ph-status-" + invId);
+  const uid = (typeof currentUser !== "undefined" && currentUser && currentUser.id) || "local";
+  let done = 0, failed = 0;
+  for(const f of take){
+    if(st) st.textContent = "Adding photo " + (done + failed + 1) + " of " + take.length + "…";
+    try {
+      const { blob, w, h } = await invCompressPhoto(f);
+      const id = "ph_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const path = uid + "/" + invId + "/" + id + ".jpg";
+      await _phPut(id, blob);
+      const ph = { id, path, w, h, uploaded: false, addedAt: new Date().toISOString() };
+      inv.photos.push(ph); done++;
+      inv.updatedAt = new Date().toISOString();
+      saveEstimate({ silent: true });
+      invRenderPhotoGrid(inv);
+      _phUpload(path, blob).then(ok => { if(ok){ ph.uploaded = true; saveEstimate({ silent: true }); invRenderPhotoGrid(inv); } });
+    } catch(e){ failed++; console.warn("photo:", e); }
+  }
+  if(st) st.textContent = (failed ? failed + " photo" + (failed === 1 ? "" : "s") + " couldn't be read. " : "")
+    + (files.length > take.length ? "Only " + take.length + " added — the maximum is " + INV_PHOTO_MAX + " photos." : "");
+}
+async function invRemovePhoto(invId, phId){
+  const inv = _invById(invId); if(!inv || !Array.isArray(inv.photos)) return;
+  const ph = inv.photos.find(p => p.id === phId); if(!ph) return;
+  inv.photos = inv.photos.filter(p => p.id !== phId);
+  inv.updatedAt = new Date().toISOString();
+  saveEstimate({ silent: true });
+  invRenderPhotoGrid(inv);
+  _phDelLocal(phId);
+  if(ph.path && ph.uploaded){
+    const token = getStoredAuthToken && getStoredAuthToken();
+    if(token) fetch(_phUrlBase() + "/storage/v1/object/" + INV_PHOTO_BUCKET + "/" + ph.path, { method: "DELETE", headers: { "Authorization": "Bearer " + token, "apikey": SUPABASE_ANON_KEY } }).catch(() => {});
+  }
+}
+function invMovePhoto(invId, phId, dir){
+  const inv = _invById(invId); if(!inv) return;
+  const a = inv.photos, i = a.findIndex(p => p.id === phId), j = i + dir;
+  if(i < 0 || j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]];
+  saveEstimate({ silent: true }); invRenderPhotoGrid(inv);
+}
+/* Photos that are only on this device yet: try the upload again. */
+function invRetryUploads(inv){
+  (inv.photos || []).filter(p => !p.uploaded && p.path).forEach(async p => {
+    const b = await _phGetLocal(p.id); if(!b) return;
+    if(await _phUpload(p.path, b)){ p.uploaded = true; saveEstimate({ silent: true }); invRenderPhotoGrid(inv); }
+  });
+}
+function invPhotosSectionHtml(inv, isVoid){
+  const n = (inv.photos || []).length, full = n >= INV_PHOTO_MAX, dis = isVoid || full ? "disabled" : "";
+  return `
+    <div class="inv-photos" id="inv-photos-${inv.id}">
+      <div class="inv-li-title">Photos <span class="inv-ph-count">${n} / ${INV_PHOTO_MAX}</span> <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;font-size:11px;">— printed on page 2 of the invoice PDF</span></div>
+      <div class="inv-ph-grid" id="inv-ph-grid-${inv.id}"></div>
+      <div class="inv-ph-actions">
+        <label class="inv-ph-btn ${dis ? "off" : ""}"><input type="file" accept="image/*" capture="environment" ${dis} onchange="invAddPhotos('${inv.id}', this.files, this)"><i class="ti ti-camera" aria-hidden="true"></i> Take photo</label>
+        <label class="inv-ph-btn ${dis ? "off" : ""}"><input type="file" accept="image/*" multiple ${dis} onchange="invAddPhotos('${inv.id}', this.files, this)"><i class="ti ti-photo-plus" aria-hidden="true"></i> Choose photos</label>
+      </div>
+      <div class="inv-ph-status" id="inv-ph-status-${inv.id}"></div>
+    </div>`;
+}
+function invRenderPhotoGrid(inv){
+  const grid = document.getElementById("inv-ph-grid-" + inv.id); if(!grid) return;
+  const list = inv.photos || [], n = list.length;
+  grid.innerHTML = list.map((p, i) => `
+    <div class="inv-ph" data-ph="${p.id}">
+      <img alt="Photo ${i + 1}" ${_phUrls[p.id] ? `src="${_phUrls[p.id]}"` : ""}>
+      <span class="inv-ph-n">${i + 1}</span>
+      ${p.uploaded ? "" : `<span class="inv-ph-sync" title="Saved on this device — uploads when online"><i class="ti ti-cloud-upload" aria-hidden="true"></i></span>`}
+      <div class="inv-ph-tools">
+        <button type="button" title="Move left" ${i === 0 ? "disabled" : ""} onclick="invMovePhoto('${inv.id}','${p.id}',-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" title="Move right" ${i === n - 1 ? "disabled" : ""} onclick="invMovePhoto('${inv.id}','${p.id}',1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        <button type="button" class="inv-ph-del" title="Remove photo" aria-label="Remove photo" onclick="invRemovePhoto('${inv.id}','${p.id}')">×</button>
+      </div>
+    </div>`).join("");
+  const sec = document.getElementById("inv-photos-" + inv.id);
+  if(sec){
+    const c = sec.querySelector(".inv-ph-count"); if(c) c.textContent = n + " / " + INV_PHOTO_MAX;
+    const full = n >= INV_PHOTO_MAX;
+    sec.querySelectorAll(".inv-ph-btn").forEach(l => { l.classList.toggle("off", full); const i = l.querySelector("input"); if(i) i.disabled = full || inv.status === "void"; });
+  }
+  invFillThumbs(inv);
+}
+async function invFillThumbs(inv){
+  if(!document.getElementById("inv-ph-grid-" + inv.id)) return;
+  if(!document.querySelector("#inv-ph-grid-" + inv.id + " .inv-ph")){ invRenderPhotoGridOnce(inv); }
+  for(const p of (inv.photos || [])){
+    if(!_phUrls[p.id]){ const b = await invPhotoBlob(p); if(b) _phUrls[p.id] = URL.createObjectURL(b); }
+    const img = document.querySelector('#inv-ph-grid-' + inv.id + ' .inv-ph[data-ph="' + p.id + '"] img');
+    if(img && _phUrls[p.id] && img.getAttribute("src") !== _phUrls[p.id]) img.src = _phUrls[p.id];
+  }
+}
+function invRenderPhotoGridOnce(inv){ if((inv.photos || []).length) invRenderPhotoGrid(inv); }
+
+/* Grid shape for n photos — always fills the page neatly. 20 → 4 across × 5 down. */
+function invPhotoGrid(n){
+  if(n <= 1) return { cols: 1, rows: 1 };
+  if(n <= 2) return { cols: 1, rows: 2 };
+  if(n <= 4) return { cols: 2, rows: 2 };
+  if(n <= 6) return { cols: 2, rows: 3 };
+  if(n <= 9) return { cols: 3, rows: 3 };
+  if(n <= 12) return { cols: 3, rows: 4 };
+  if(n <= 16) return { cols: 4, rows: 4 };
+  return { cols: 4, rows: 5 };
+}
+/* Crop a photo to the cell's shape (centre crop) so every tile is identical. */
+async function _phCropDataUrl(blob, aspect, pxW){
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    let sw = iw, sh = iw / aspect; if(sh > ih){ sh = ih; sw = ih * aspect; }
+    const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    const W = Math.max(200, Math.min(1600, Math.round(pxW))), H = Math.round(W / aspect);
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+    return c.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+/* PDF page 2: header + photo grid, drawn straight onto the PDF. */
+async function invAddPhotoPage(pdf, inv){
+  const list = (inv.photos || []).slice(0, INV_PHOTO_MAX);
+  const blobs = [];
+  for(const p of list){ const b = await invPhotoBlob(p); if(b) blobs.push(b); }
+  if(!blobs.length) return;
+  pdf.addPage("letter", "portrait");
+  const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), M = 0.45;
+  // Header
+  pdf.setFillColor(10, 10, 10); pdf.rect(M, M, PW - 2 * M, 0.5, "F");
+  pdf.setTextColor(212, 175, 106); pdf.setFont("helvetica", "bold"); pdf.setFontSize(13);
+  pdf.text("PROJECT PHOTOS", M + 0.18, M + 0.31);
+  pdf.setFontSize(9); pdf.setFont("helvetica", "normal"); pdf.setTextColor(232, 201, 137);
+  pdf.text("Invoice " + (inv.number || "") + "  ·  " + blobs.length + " photo" + (blobs.length === 1 ? "" : "s"), PW - M - 0.18, M + 0.31, { align: "right" });
+  const addr = String(state.propAddress || state.propName || "").trim();
+  pdf.setTextColor(60, 60, 60); pdf.setFontSize(10);
+  if(addr) pdf.text(addr, M, M + 0.78, { maxWidth: PW - 2 * M });
+  pdf.setDrawColor(212, 175, 106); pdf.setLineWidth(0.02); pdf.line(M, M + 0.92, PW - M, M + 0.92);
+  // Grid
+  const top = M + 1.08, bottom = PH - M - 0.35, gap = 0.14;
+  const { cols, rows } = invPhotoGrid(blobs.length);
+  const usableW = PW - 2 * M, usableH = bottom - top;
+  const cellW = (usableW - gap * (cols - 1)) / cols;
+  const maxCellH = (usableH - gap * (rows - 1)) / rows;
+  const cellH = Math.min(maxCellH, cellW * 0.75);            // 4:3 tiles, never taller than the page allows
+  const gridH = rows * cellH + (rows - 1) * gap;
+  const y0 = top + Math.max(0, (usableH - gridH) / 2);   // grid sits centred on the page
+  for(let i = 0; i < blobs.length; i++){
+    const r = Math.floor(i / cols), c = i % cols;
+    const inRow = (r === rows - 1) ? (blobs.length - r * cols) : cols;       // last row may be short → centre it
+    const rowW = inRow * cellW + (inRow - 1) * gap;
+    const x = M + (usableW - rowW) / 2 + c * (cellW + gap);
+    const y = y0 + r * (cellH + gap);
+    const data = await _phCropDataUrl(blobs[i], cellW / cellH, cellW * 220);
+    pdf.addImage(data, "JPEG", x, y, cellW, cellH, undefined, "FAST");
+    pdf.setDrawColor(225, 225, 225); pdf.setLineWidth(0.01); pdf.rect(x, y, cellW, cellH);
+  }
+  // Footer
+  pdf.setTextColor(120, 120, 120); pdf.setFontSize(8);
+  pdf.text("Reno to Sold Inc.  ·  Page 2", PW / 2, PH - M - 0.08, { align: "center" });
+}
+/* On-screen version of page 2 for the invoice preview. */
+function invPhotoPreviewEl(inv){
+  const list = (inv.photos || []).slice(0, INV_PHOTO_MAX), { cols } = invPhotoGrid(list.length);
+  const el = document.createElement("div");
+  el.style.cssText = "background:#fff;color:#0a0a0a;padding:24px 30px;font-family:'Montserrat',sans-serif;min-height:400px;";
+  el.innerHTML = `
+    <div style="background:#0a0a0a;color:#d4af6a;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:4px;">
+      <b style="letter-spacing:.14em;font-size:15px;">PROJECT PHOTOS</b><span style="font-size:11px;color:#e8c989;">Invoice ${escapeHtml(inv.number || "")} · ${list.length} photo${list.length === 1 ? "" : "s"}</span></div>
+    <div style="font-size:12px;color:#444;margin:10px 0 8px;border-bottom:1.5px solid #d4af6a;padding-bottom:8px;">${rtsAddr(state.propAddress || state.propName || "")}</div>
+    <div class="inv-pp-grid" style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:10px;">
+      ${list.map(p => `<div style="aspect-ratio:4/3;background:#f2f2f2;border:1px solid #e1e1e1;overflow:hidden;"><img data-ph="${p.id}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" ${_phUrls[p.id] ? `src="${_phUrls[p.id]}"` : ""}></div>`).join("")}
+    </div>`;
+  (async () => { for(const p of list){ if(!_phUrls[p.id]){ const b = await invPhotoBlob(p); if(b) _phUrls[p.id] = URL.createObjectURL(b); } const im = el.querySelector('img[data-ph="' + p.id + '"]'); if(im && _phUrls[p.id]) im.src = _phUrls[p.id]; } })();
+  return el;
+}
+
+/* The invoice PDF: page 1 = the invoice, page 2 = its photos (if any). */
+async function buildInvoicePdfBlob(inv){
+  const el = buildInvoicePdfEl(inv);
+  document.body.appendChild(el);
+  try {
+    return await pdfFromElement({
+      sourceEl: el,
+      filename: (inv.number || "invoice") + ".pdf",
+      marginInches: 0.4,
+      orientation: "portrait",
+      pageFormat: "letter",
+      fitOnePage: true,
+      afterPages: (Array.isArray(inv.photos) && inv.photos.length) ? (pdf) => invAddPhotoPage(pdf, inv) : null
+    });
+  } finally {
+    if(el.parentNode) el.parentNode.removeChild(el);
+  }
+}
 async function downloadInvoicePdf(invId){
   const inv = (state.invoices || []).find(x => x.id === invId);
   if(!inv){ await brandedAlert("Invoice not found."); return; }
   try{
-    const el = buildInvoicePdfEl(inv);
-    document.body.appendChild(el);
-    try{
-      const blob = await pdfFromElement({
-        sourceEl: el,
-        filename: (inv.number || "invoice") + ".pdf",
-        marginInches: 0.4,
-        orientation: "portrait",
-        pageFormat: "letter",
-        fitOnePage: true
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = (inv.number || "invoice") + ".pdf";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } finally {
-      if(el.parentNode) el.parentNode.removeChild(el);
-    }
+    const blob = await buildInvoicePdfBlob(inv);
+    rtsDeliverBlob(blob, (inv.number || "invoice") + ".pdf");
   } catch(e){
     console.error("Invoice PDF failed:", e);
     await brandedAlert("PDF generation failed: " + (e && e.message ? e.message : "unknown error"));
