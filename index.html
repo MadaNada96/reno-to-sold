@@ -384,6 +384,28 @@
   .pill-d{background:rgba(255,155,106,.16);color:#ffb88a;border:1px solid rgba(255,155,106,.4);}
   .breakdown.disc .bd-d{color:#ffb88a;font-weight:600;}
   /* Proposed subtotal (per-category price override) */
+  /* Close / remove "×" buttons: the character sits off-centre in most fonts (and on
+     iPhone). They're swapped for a drawn icon and centred exactly. */
+  button.rts-x{display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;padding-top:0 !important;padding-bottom:0 !important;text-indent:0;}
+  button.rts-x svg{width:.95em;height:.95em;display:block;flex:none;pointer-events:none;}
+  .blk-x.rts-x, .tk-dash-x{padding:0 !important;}
+  .po-row{margin-top:10px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:10px;background:transparent;transition:border-color .15s,background .15s;}
+  .po-row.on{border-style:solid;border-color:rgba(212,175,106,.45);background:rgba(212,175,106,.05);}
+  .po-row.active{border-color:var(--gold);background:rgba(212,175,106,.09);}
+  .po-head{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .po-sw{display:inline-flex;align-items:center;flex:none;}
+  .po-body{display:none;margin-top:12px;}
+  .po-row.on .po-body{display:block;}
+  .po-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .po-input input{width:170px;}
+  .po-pills{display:inline-flex;background:#0d0d11;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:2px;}
+  .po-pills button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+  .po-pills button.on{background:var(--gold-grad);color:#0a0a0a;}
+  .po-info{margin-top:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5;}
+  .po-info b{color:var(--ink);font-weight:700;}
+  .po-info s{opacity:.7;}
+  .po-final{color:#efb75e;font-weight:600;}
+  @media (max-width:520px){ .po-input, .po-input input{width:100%;} .po-ctrl > *{flex:1 1 100%;} .po-pills{justify-content:stretch;} .po-pills button{flex:1;} }
   .ps-row{margin-top:10px;padding:12px 14px;border:1px solid rgba(212,175,106,.35);border-radius:8px;background:rgba(212,175,106,.05);}
   .ps-row.active{border-color:var(--gold);background:rgba(212,175,106,.09);}
   .ps-row.invalid{border-color:#8a2828;background:rgba(255,144,144,.06);}
@@ -8064,7 +8086,32 @@ function flooringMaterialQty(){
   return { sqft, qty: sqft * waste, pct: Math.round((waste-1)*100) };
 }
 
+/* v29 Price override (admin): a section can ignore its calculated price and use
+   a typed amount (before HST). state.priceOverrides[cat] = { on, amount, final }.
+   final = true → "this is the final price": no listing/additional discount.
+   Kitchen is excluded (it keeps its own Proposed price). Only the CLIENT price set
+   is overridden — contractor costs (contractorPrices) stay as calculated. */
+const PRICE_OVERRIDE_EXCLUDED = ["kitchen"];
+function priceOverrideFor(cat){
+  if(PRICE_OVERRIDE_EXCLUDED.includes(cat)) return null;
+  if(!state || !state.enabled || !state.enabled[cat]) return null;
+  const o = state.priceOverrides && state.priceOverrides[cat];
+  if(!o || !o.on) return null;
+  const v = parseFloat(String(o.amount == null ? "" : o.amount).replace(/[^0-9.]/g, ""));
+  return isFinite(v) && v > 0 ? v : null;
+}
+function priceOverrideFinal(cat){ return priceOverrideFor(cat) != null && !!state.priceOverrides[cat].final; }
 function computeCategory(cat, priceSet){
+  const r = computeCategoryRaw(cat, priceSet);
+  if(priceSet && priceSet !== prices) return r;
+  const ov = priceOverrideFor(cat);
+  if(ov == null) return r;
+  const raw = r.labour + r.material;
+  // Keep the labour / material split in proportion so reports still make sense.
+  if(raw > 0){ const k = ov / raw; return { labour: r.labour * k, material: r.material * k, overridden: true, calc: raw }; }
+  return { labour: ov, material: 0, overridden: true, calc: 0 };
+}
+function computeCategoryRaw(cat, priceSet){
   priceSet = priceSet || prices;
   let labour = 0, material = 0;
   const s = state[cat], p = priceSet[cat];
@@ -8675,6 +8722,59 @@ function proposedSubtotalRowHtml(cat){
       <div class="ps-info" id="ps-info-${cat}"></div>
     </div>`;
 }
+function priceOverrideHtml(cat){
+  if(PRICE_OVERRIDE_EXCLUDED.includes(cat) || !isAdmin() || _plHosting()) return "";
+  const o = (state.priceOverrides && state.priceOverrides[cat]) || {};
+  const on = !!o.on, fin = !!o.final;
+  return `
+    <div class="po-row no-print${on ? " on" : ""}" id="po-row-${cat}" onclick="event.stopPropagation()">
+      <div class="po-head">
+        <div class="ps-lbl">Price override<small>Ignore the calculated price and use your own (before HST)</small></div>
+        <span class="po-sw"><input type="checkbox" class="switch-input" id="po-sw-${cat}" ${on ? "checked" : ""} onchange="setPriceOverride('${cat}','on',this.checked)"><label for="po-sw-${cat}" class="switch"></label></span>
+      </div>
+      <div class="po-body">
+        <div class="po-ctrl">
+          <div class="ps-input-wrap po-input"><span>$</span>
+            <input type="text" inputmode="decimal" id="po-input-${cat}" placeholder="e.g. 5000" value="${escapeHtml(o.amount == null ? "" : String(o.amount))}"
+              oninput="setPriceOverride('${cat}','amount',this.value)" aria-label="Override price">
+          </div>
+          <div class="po-pills" role="group" aria-label="Discount">
+            <button type="button" class="${fin ? "" : "on"}" onclick="setPriceOverride('${cat}','final',false)">Apply discounts</button>
+            <button type="button" class="${fin ? "on" : ""}" onclick="setPriceOverride('${cat}','final',true)">Final price</button>
+          </div>
+        </div>
+        <div class="po-info" id="po-info-${cat}"></div>
+      </div>
+    </div>`;
+}
+function setPriceOverride(cat, field, val){
+  if(!isAdmin() || PRICE_OVERRIDE_EXCLUDED.includes(cat)) return;
+  if(!state.priceOverrides || typeof state.priceOverrides !== "object") state.priceOverrides = {};
+  const o = state.priceOverrides[cat] = Object.assign({ on:false, amount:"", final:false }, state.priceOverrides[cat] || {});
+  if(field === "amount") o.amount = String(val || "").replace(/[^0-9.]/g, "");
+  else o[field] = !!val;
+  const row = document.getElementById("po-row-" + cat);
+  if(row){
+    row.classList.toggle("on", !!o.on);
+    row.querySelectorAll(".po-pills button").forEach((b, i) => b.classList.toggle("on", i === (o.final ? 1 : 0)));
+    if(field === "on" && o.on){ const inp = document.getElementById("po-input-" + cat); if(inp && !o.amount) setTimeout(() => { try { inp.focus(); } catch(e){} }, 60); }
+  }
+  try { scheduleAutosave(); } catch(e){}
+  renderTotals();
+}
+function updatePriceOverrideRow(t, cat){
+  const info = document.getElementById("po-info-" + cat); if(!info) return;
+  const o = (state.priceOverrides && state.priceOverrides[cat]) || {};
+  const calc = (() => { const r = computeCategoryRaw(cat); return r.labour + r.material; })();
+  const ov = priceOverrideFor(cat);
+  const row = document.getElementById("po-row-" + cat); if(row) row.classList.toggle("active", ov != null);
+  if(!o.on){ info.innerHTML = ""; return; }
+  if(ov == null){ info.innerHTML = `Calculated price <b>${fmt(calc)}</b> — type your price to replace it.`; return; }
+  const disc = (t.catDisc && t.catDisc[cat]) || 0;
+  info.innerHTML = `Calculated <s>${fmt(calc)}</s> → your price <b>${fmt(ov)}</b>` +
+    (o.final ? ` · <span class="po-final">final, no discounts</span>` : (disc > 0.5 ? ` · discount −${fmt(disc)}` : ` · discounts apply if switched on`));
+}
+
 /* Live status text under the input — called from renderTotals. */
 function updateProposedSubtotalRow(t, cat){
   const row = document.getElementById("ps-row-" + cat);
@@ -8869,6 +8969,7 @@ function computeTotals(){
   let discountableBase = 0;
   Object.keys(perCat).forEach(cat => {
     if(cat === "miscellaneous" && _bypassMisc) return;       // bypass discounts
+    if(priceOverrideFinal(cat)) return;                        // override marked "final price"
     // Priced by hand: only the parts NOT covered by the proposed price get
     // the standard listing/custom discount.
     if(proposed[cat] != null){ discountableBase += proposedCover[cat].uncovered; return; }
@@ -8906,6 +9007,7 @@ function computeTotals(){
     const raw = perCat[cat].labour + perCat[cat].material;
     if(proposed[cat] != null) catDisc[cat] = (proposedCover[cat].covered - proposed[cat]) + proposedCover[cat].uncovered * globalRate;
     else if(cat === "miscellaneous" && bypass) catDisc[cat] = 0;
+    else if(priceOverrideFinal(cat)) catDisc[cat] = 0;
     else catDisc[cat] = raw * globalRate;
   });
   const discount = globalDisc + proposedDisc;
@@ -9283,6 +9385,7 @@ function renderTotals(){
       }
     }
     if(proposedSubtotalEnabled(cat)) updateProposedSubtotalRow(t, cat);
+    try { updatePriceOverrideRow(t, cat); } catch(e){}
     if(extraChargesEnabled(cat)) updateExtraChargesDisplay(cat);
   });
 
@@ -9397,6 +9500,7 @@ function breakdownRows(cat){
         <div class="bd-xc-rows"></div>
         <div class="breakdown" style="font-weight:600"><span>Subtotal</span><span class="bd-t">$0</span></div>
         ${proposedSubtotalRowHtml(cat)}
+        ${priceOverrideHtml(cat)}
         ${extraChargesBoxHtml(cat)}
       </div>
     `;
@@ -9412,6 +9516,7 @@ function breakdownRows(cat){
         <div class="bd-xc-rows"></div>
         <div class="breakdown" style="font-weight:600"><span>Subtotal</span><span class="bd-t">$0</span></div>
         ${proposedSubtotalRowHtml(cat)}
+        ${priceOverrideHtml(cat)}
         ${extraChargesBoxHtml(cat)}
       </div>
     `;
@@ -9424,6 +9529,7 @@ function breakdownRows(cat){
       <div class="bd-xc-rows"></div>
         <div class="breakdown" style="font-weight:600"><span>Subtotal</span><span class="bd-t">$0</span></div>
         ${proposedSubtotalRowHtml(cat)}
+        ${priceOverrideHtml(cat)}
         ${extraChargesBoxHtml(cat)}
     </div>
   `;
@@ -10151,6 +10257,7 @@ function renderMiscellaneous(){
       <div id="misc-summary-rows">${items.map((it,i) => renderMiscSummaryRow(it,i)).join("") || `<div class="breakdown" style="color:var(--muted);font-style:italic;"><span>No items added yet.</span><span></span></div>`}</div>
       <div class="breakdown disc bd-discount-row" style="display:none"><span><span class="pill pill-d">Discount</span> <span class="bd-d-note" style="margin-left:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;"></span></span><span class="bd-d">-$0</span></div>
       <div class="breakdown" style="font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:4px;"><span>Subtotal</span><span class="bd-t">$0</span></div>
+      ${priceOverrideHtml("miscellaneous")}
     </div>
   `;
 }
@@ -13804,6 +13911,12 @@ function buildEstimateSummary(){
       const { labour, material } = computeBathroomRoom(b);
       return { title:`Bathroom #${i+1}`, bullets, total: labour + material };
     });
+    // Price override: share the typed price across the rooms in proportion.
+    const _bov = priceOverrideFor("bathroom");
+    if(_bov != null){
+      const rawSum = subblocks.reduce((a, x) => a + x.total, 0);
+      subblocks.forEach(x => { x.total = rawSum > 0 ? x.total * _bov / rawSum : _bov / subblocks.length; });
+    }
     const catTotal = subblocks.reduce((a,s) => a + s.total, 0);
     sections.push({ cat:"bathroom", title:"Bathrooms", subblocks, total: catTotal });
   }
@@ -13922,7 +14035,9 @@ function buildEstimateSummary(){
       const desc = (it.description || "").trim();
       // Each item gets a single bullet: "Name — Qty Unit @ $rate (= $total)".
       // Description, if present, is appended on the same line in italics.
-      const main = `${escapeHtml(name)} — ${qty} ${escapeHtml(unit)} @ ${fmt(rate)} = <b>${fmt(total)}</b>`;
+      const main = priceOverrideFor("miscellaneous") != null
+        ? `${escapeHtml(name)} — ${qty} ${escapeHtml(unit)}`
+        : `${escapeHtml(name)} — ${qty} ${escapeHtml(unit)} @ ${fmt(rate)} = <b>${fmt(total)}</b>`;
       bullets.push(desc ? `${main} <i style="color:var(--muted);">— ${escapeHtml(desc)}</i>` : main);
     });
     if(bullets.length === 0) bullets.push("No items configured yet.");
@@ -18000,7 +18115,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-03-v28b-invoice-fields";
+window.RTS_BUILD = "2026-12-04-v29-price-override";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -18050,7 +18165,19 @@ function rtsIsPhoneInput(el){
   if(!el || el.tagName !== "INPUT" || el.type === "number" || el.type === "email") return false;
   return el.type === "tel" || el.getAttribute("data-phone") === "1" || /(^|[^a-z])phone/i.test((el.id || "") + " " + (el.name || ""));
 }
+const RTS_X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+function rtsPrepCloseButtons(root){
+  (root || document).querySelectorAll("button:not(.rts-x)").forEach(b => {
+    if(b.children.length) return;
+    const t = (b.textContent || "").trim();
+    if(t === "×" || t === "✕" || t === "✖" || t === "x" && b.classList.contains("x")){
+      b.classList.add("rts-x"); b.innerHTML = RTS_X_SVG;
+      if(!b.getAttribute("aria-label")) b.setAttribute("aria-label", b.getAttribute("title") || "Close");
+    }
+  });
+}
 function rtsPrepInputs(root){
+  try { rtsPrepCloseButtons(root); } catch(e){}
   try {
     (root || document).querySelectorAll("textarea.inv-li-desc").forEach(t => { if(!t.dataset.rtsGrow){ t.dataset.rtsGrow = "1"; rtsAutoGrow(t); } });
     (root || document).querySelectorAll("input").forEach(el => {
@@ -29936,6 +30063,7 @@ function blkBadges(cat, t){
   const xs = (typeof extraChargeList === "function") ? extraChargeList(cat).filter(it => extraChargeAmount(it) > 0) : [];
   if(xs.length && state.enabled[cat]) b.push(["+" + xs.length + " extra" + (xs.length === 1 ? "" : "s"), ""]);
   if(cat === "miscellaneous" && miscBypassActive()) b.push(["Not discounted", "warn"]);
+  if(priceOverrideFor(cat) != null) b.push([priceOverrideFinal(cat) ? "Fixed price · final" : "Fixed price", ""]);
   return b.map(x => `<span class="blk-badge ${x[1]}">${x[0]}</span>`).join("");
 }
 
