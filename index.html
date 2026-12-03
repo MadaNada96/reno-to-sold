@@ -891,6 +891,11 @@
   .inv-tabs button.active{color:var(--gold-bright);border-bottom-color:var(--gold);}
   .inv-tabs button.active b{background:rgba(212,175,106,.2);color:var(--gold-bright);}
   .inv-tab-actions{display:flex;gap:6px;padding-bottom:8px;flex-wrap:wrap;}
+  .si-pills{display:flex;flex-wrap:wrap;gap:6px;}
+  .si-pills button{background:var(--panel-2);border:1px solid var(--line-strong);color:var(--ink);font:inherit;font-size:12px;font-weight:600;padding:7px 12px;border-radius:18px;cursor:pointer;}
+  .si-pills button.on{background:var(--gold-grad);color:#0a0a0a;border-color:transparent;}
+  .inv-si-card{border-style:dashed !important;}
+  .inv-si-card .ms-name{color:var(--gold-bright);}
   .inv-act{font-size:11.5px;padding:6px 10px;border-radius:8px;white-space:nowrap;}
   .inv-act.gold{border-color:var(--gold-deep);color:var(--gold-bright);}
   .inv-panel{min-height:120px;}
@@ -1957,7 +1962,31 @@
   .estimate-toolbar .et-title{
     font-size:13px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:#e8c989;
   }
-  .estimate-toolbar .et-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .estimate-toolbar .et-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .estimate-toolbar .et-actions button{ display:inline-flex; align-items:center; gap:6px; }
+  .estimate-toolbar .et-actions button:disabled{ opacity:.7; cursor:progress; }
+  .ce-status{ flex-basis:100%; font-size:11.5px; color:#f5c878; text-align:right; }
+  .sc-head{font-size:17px;font-weight:800;color:var(--ink-strong);margin-bottom:12px;}
+  .sc-head.good{color:#8fd3a2;} .sc-head.bad{color:#f08c8c;}
+  .sc-head small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:3px;}
+  .sc-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13px;}
+  .sc-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .sc-ic{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--panel-2);color:var(--muted);}
+  .sc-row.ok .sc-ic{background:rgba(110,190,130,.18);color:#8fd3a2;}
+  .sc-row.bad .sc-ic{background:rgba(226,109,109,.18);color:#f08c8c;}
+  .sc-row.bad b{color:#f08c8c;}
+  .sc-log{margin-top:14px;font-size:11.5px;color:var(--muted);}
+  .sc-log summary{cursor:pointer;color:var(--gold-bright);}
+  .sc-log div{padding:4px 0;border-top:1px solid var(--line);word-break:break-word;}
+  .ce-spin{ width:12px; height:12px; border-radius:50%; border:2px solid rgba(0,0,0,.25); border-top-color:#0a0a0a; display:inline-block; animation:ceSpin .8s linear infinite; }
+  @keyframes ceSpin{ to{ transform:rotate(360deg); } }
+  @media (max-width:700px){
+    .estimate-toolbar{ padding:10px 12px; }
+    .estimate-toolbar .et-title{ display:none; }
+    .estimate-toolbar .et-actions{ width:100%; }
+    .estimate-toolbar .et-actions button{ flex:1 1 auto; justify-content:center; padding:9px 10px; font-size:12.5px; }
+    .ce-status{ text-align:left; }
+  }
 
   /* body.pdf-export is no longer used for live-DOM PDF capture — the email
      PDF now renders inside a hidden 760px-wide iframe to guarantee a
@@ -4796,6 +4825,17 @@
 
   /* Dashboard block */
   #dashTasks{margin-bottom:16px;}
+  .tk-dash-acts{display:flex;align-items:center;gap:6px;}
+  .tk-dash-x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:16px;padding:0;}
+  .tk-dash-x:hover{color:var(--gold-bright);border-color:var(--gold-deep);}
+  .tk-dash-min{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:border-color .15s;}
+  .tk-dash-min:hover{border-color:var(--gold-deep);}
+  .tk-dash-min > i:first-child{color:var(--gold-bright);font-size:16px;}
+  .tk-dash-min b{color:var(--gold-bright);letter-spacing:.12em;text-transform:uppercase;font-size:11px;}
+  .tk-dash-min span{color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tk-dash-min em{font-style:normal;}
+  .tk-dash-min em.late{color:#f08c8c;font-weight:700;}
+  .tk-dash-chev{color:var(--muted);font-size:15px;}
   .tk-dash{background:var(--panel);border:1px solid var(--gold-deep);border-radius:14px;padding:14px 16px;box-shadow:var(--gold-glow);}
   .tk-dash-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
   .tk-dash-h b{display:block;font-size:13px;color:var(--gold-bright);letter-spacing:.1em;text-transform:uppercase;}
@@ -5080,6 +5120,11 @@
       <button class="sb-item" data-admin-only="true" data-label="Submissions" onclick="openSubmissionsModal(); closeMobileSidebar();">
         <i class="ti ti-inbox" aria-hidden="true"></i>
         <span class="sb-item-label">Submissions<span id="sbSubmissionsBadge" style="display:none;margin-left:6px;background:#c98e2a;color:#0a0a0a;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;letter-spacing:0;"></span></span>
+      </button>
+
+      <button class="sb-item" data-team-only="true" data-label="System check" onclick="rtsSystemCheck(); closeMobileSidebar();">
+        <i class="ti ti-heartbeat" aria-hidden="true"></i>
+        <span class="sb-item-label">System check</span>
       </button>
 
       <button class="sb-item" data-admin-only="true" data-label="Manage users" onclick="openUsersModal(); closeMobileSidebar();">
@@ -5841,9 +5886,11 @@
   <div class="estimate-toolbar no-print">
     <div class="et-title">Client Estimate</div>
     <div class="et-actions">
-      <button onclick="closeClientEstimate()">&larr; Back to Detailed renovation estimator</button>
+      <button onclick="closeClientEstimate()">&larr; Back</button>
       <button onclick="openEmailEstimateModal()">Email to Client</button>
-      <button class="primary" onclick="printEstimate()">Print / Save as PDF</button>
+      <button onclick="cePrint()"><i class="ti ti-printer" aria-hidden="true"></i> Print</button>
+      <button class="primary" id="ceDownloadBtn" onclick="ceDownload()"><i class="ti ti-download" aria-hidden="true"></i> Download PDF</button>
+      <span id="ceStatus" class="ce-status" style="display:none;"></span>
     </div>
   </div>
   <div class="estimate-sheet" id="estimateSheet"></div>
@@ -11988,18 +12035,244 @@ const COMPANY_INFO = {
   hstNumber: "76868 2965 RT0001"
 };
 
+/* ===================================================================
+   Print / PDF (v27) — built so it can't silently fail in front of a client.
+   1. The estimate opens as a full-screen preview (always works, even
+      offline) — you can hand the phone/iPad to the client.
+   2. A real PDF file is generated in the background the moment the
+      preview opens. "Download PDF" is then instant and works on iPhone,
+      iPad, Android and desktop (no print dialog needed).
+   3. "Print" uses the browser print dialog. On phones/tablets it prints
+      the visible preview directly (hidden-iframe printing is unreliable
+      there); on desktop it uses the clean iframe (no URL header).
+   4. If the PDF libraries didn't load from the CDN, they're re-loaded from
+      a backup CDN automatically (ensurePdfLibs).
+   Every step is wrapped: a failure shows a clear message + a retry, and
+   the other options stay available.
+   =================================================================== */
+const CE = { blob: null, url: "", busy: false, err: "", token: 0 };
+function rtsIsTouchDevice(){
+  try {
+    const ua = navigator.userAgent || "";
+    if(/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+    if(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true;   // iPadOS reports as Mac
+  } catch(e){}
+  return false;
+}
 function openClientEstimate(){
-  // Nothing is editable on the estimate — render the sheet into a hidden
-  // iframe with its own about:blank document, then trigger that iframe's
-  // print dialog. This is the only reliable way to suppress the browser's
-  // auto-inserted URL/page-title header — the iframe's URL is about:blank
-  // and its document title is empty, so most browsers render a clean
-  // header/footer (or omit them entirely).
-  renderClientEstimate();
-  printEstimateViaIframe();
+  try {
+    renderClientEstimate();
+  } catch(e){
+    console.error("renderClientEstimate:", e); rtsLogError("print:render", e);
+    brandedAlert("The client estimate couldn't be built: " + (e && e.message ? e.message : e) + "\n\nYour estimate is safe. Please try again — if it keeps happening, run Admin → System check.");
+    return;
+  }
+  document.body.classList.add("show-estimate");
+  try { const v = document.getElementById("estimateView"); if(v) v.scrollTop = 0; } catch(e){}
+  ceStartPdf();
 }
 function closeClientEstimate(){
   document.body.classList.remove("show-estimate");
+}
+function ceFilename(){
+  const base = (state.propAddress || state.propName || "estimate");
+  try { return "Estimate-" + sanitizeFilename(base) + ".pdf"; } catch(e){ return "Estimate.pdf"; }
+}
+function ceSetButtons(){
+  const dl = document.getElementById("ceDownloadBtn"), st = document.getElementById("ceStatus");
+  if(dl){
+    dl.disabled = CE.busy;
+    dl.innerHTML = CE.busy ? '<span class="ce-spin"></span> Preparing PDF…'
+      : CE.err ? '<i class="ti ti-refresh" aria-hidden="true"></i> Retry PDF'
+      : '<i class="ti ti-download" aria-hidden="true"></i> Download PDF';
+  }
+  if(st){ st.textContent = CE.err ? "PDF didn't generate (" + CE.err + "). Print still works." : ""; st.style.display = CE.err ? "" : "none"; }
+}
+/* Build the estimate PDF in the background. Same renderer as Email to Client. */
+async function ceStartPdf(){
+  const my = ++CE.token;
+  if(CE.url){ try { URL.revokeObjectURL(CE.url); } catch(e){} }
+  CE.blob = null; CE.url = ""; CE.err = ""; CE.busy = true; ceSetButtons();
+  try {
+    const blob = await buildClientEstimatePdfBlob();
+    if(my !== CE.token) return;                      // a newer request replaced this one
+    if(!blob || blob.size < 2000) throw new Error("empty PDF");
+    CE.blob = blob; CE.url = URL.createObjectURL(blob);
+  } catch(e){
+    if(my !== CE.token) return;
+    console.error("estimate PDF:", e); rtsLogError("print:pdf", e);
+    CE.err = (e && e.message ? e.message : String(e)).slice(0, 80);
+  }
+  CE.busy = false; ceSetButtons();
+}
+function ceDownload(){
+  if(CE.busy) return;
+  if(!CE.blob){ ceStartPdf(); return; }
+  rtsDeliverBlob(CE.blob, ceFilename(), CE.url);
+}
+function cePrint(){
+  try { renderClientEstimate(); } catch(e){}
+  printEstimateViaIframe();
+}
+/* Hand a generated file to the user in the way that works on this device. */
+function rtsDeliverBlob(blob, filename, existingUrl){
+  const url = existingUrl || URL.createObjectURL(blob);
+  try {
+    if(/iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1)){
+      // iOS: open the PDF in a new tab — Safari shows it with Share / Print / Save to Files.
+      const w = window.open(url, "_blank");
+      if(!w) location.href = url;
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = url; a.download = filename || "document.pdf"; a.rel = "noopener";
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { a.remove(); } catch(e){} }, 1000);
+  } catch(e){
+    try { window.open(url, "_blank"); } catch(_){}
+  }
+}
+/* Shared by Print/PDF, Email to Client and the System check. */
+async function buildClientEstimatePdfBlob(){
+  if(typeof renderClientEstimate === "function") renderClientEstimate();
+  const sheetEl = document.getElementById("estimateSheet");
+  if(!sheetEl || !sheetEl.innerHTML.trim()) throw new Error("estimate sheet is empty");
+  return await pdfFromNodeViaIframe({
+    sourceEl: sheetEl,
+    bodyClasses: "show-estimate pdf-export",
+    extraCss: CLIENT_ESTIMATE_PDF_CSS,
+    pdfOptions: {
+      margin: [0.45, 0.45, 0.45, 0.45],
+      filename: ceFilename(),
+      image:  { type: 'jpeg', quality: 0.98 },
+      pagebreak: {
+        mode:   ['css', 'legacy'],
+        before: ['.es-summary-page', '.es-disclaimer-page'],
+        avoid:  ['.es-category-block', '.es-subblock', '.es-totals-wrap', '.es-savings-card', '.es-payments-wrap',
+                 '.es-summary-page', '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig']
+      }
+    }
+  });
+}
+const CLIENT_ESTIMATE_PDF_CSS = `
+  .estimate-view { display:block !important; position:static !important; background:#fff !important; overflow:visible !important; width:760px !important; max-width:760px !important; margin:0 !important; padding:0 !important; }
+  .estimate-toolbar { display:none !important; }
+  .estimate-sheet { margin:0 !important; padding:0 !important; max-width:760px !important; width:760px !important; box-shadow:none !important; background:#fff !important; }
+  .es-category-head, .es-cat-total .v, .es-savings-card, .es-payments-table tr.pm-total td {
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+  }
+  .es-savings-card .es-sav-amount { text-shadow:none !important; }
+`;
+/* Make sure html2canvas + jsPDF are available. If the primary CDN failed
+   (network hiccup, blocked domain), load them from backup CDNs. */
+const RTS_PDF_LIB_FALLBACKS = {
+  html2canvas: ["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js", "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"],
+  jspdf: ["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", "https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"]
+};
+function rtsLoadScript(src){
+  return new Promise((res, rej) => {
+    const sc = document.createElement("script"); sc.src = src; sc.async = true;
+    sc.onload = () => res(); sc.onerror = () => rej(new Error("couldn't load " + src));
+    document.head.appendChild(sc);
+    setTimeout(() => rej(new Error("timeout loading " + src)), 15000);
+  });
+}
+async function ensurePdfLibs(){
+  const hasH2C = () => typeof window.html2canvas === "function";
+  const hasPDF = () => !!((window.jspdf && (window.jspdf.jsPDF || window.jspdf.default)) || window.jsPDF);
+  for(const [ok, key] of [[hasH2C, "html2canvas"], [hasPDF, "jspdf"]]){
+    if(ok()) continue;
+    for(const src of RTS_PDF_LIB_FALLBACKS[key]){
+      try { await rtsLoadScript(src); if(ok()) break; } catch(e){ console.warn(e.message); }
+    }
+  }
+  return hasH2C() && hasPDF();
+}
+/* ===================================================================
+   System check (v27) — run before a client meeting. Exercises the parts
+   that must never fail in front of a client, on a copy of a real estimate,
+   without saving anything: PDF tools, estimate math, client estimate,
+   estimate PDF, invoice PDF, printing, saved data. ~10 seconds.
+   =================================================================== */
+async function rtsSystemCheck(){
+  let m = document.getElementById("sysCheckModal");
+  if(!m){ m = document.createElement("div"); m.className = "modal-bg"; m.id = "sysCheckModal"; m.onclick = (e) => { if(e.target === m) m.classList.remove("show"); }; document.body.appendChild(m); }
+  const rows = [];
+  const paint = (done) => {
+    const ok = rows.filter(r => r.ok === true).length, bad = rows.filter(r => r.ok === false).length;
+    m.innerHTML = `<div class="modal" style="max-width:560px;">
+      <h3><span>System check</span><span class="small-stack"><button class="ghost" onclick="document.getElementById('sysCheckModal').classList.remove('show')">Close</button></span></h3>
+      <div class="modal-body">
+        <div class="sc-head ${done ? (bad ? "bad" : "good") : ""}">${!done ? "Checking…" : bad ? `${bad} problem${bad === 1 ? "" : "s"} found` : "Everything works ✓"}<small>${done ? `${ok} of ${rows.length} checks passed · build ${escapeHtml(window.RTS_BUILD || "")}` : "Nothing is saved or sent during the check."}</small></div>
+        ${rows.map(r => `<div class="sc-row ${r.ok === true ? "ok" : r.ok === false ? "bad" : "run"}"><span class="sc-ic">${r.ok === true ? "✓" : r.ok === false ? "✕" : "…"}</span><div><b>${escapeHtml(r.name)}</b>${r.note ? `<small>${escapeHtml(r.note)}</small>` : ""}</div></div>`).join("")}
+        ${done ? rtsRecentErrorsHtml() : ""}
+      </div></div>`;
+    m.classList.add("show");
+  };
+  const check = async (name, fn) => {
+    const r = { name, ok: null, note: "" }; rows.push(r); paint(false);
+    try { const out = await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), 45000))]); r.ok = true; r.note = out ? String(out) : ""; }
+    catch(e){ r.ok = false; r.note = (e && e.message ? e.message : String(e)).slice(0, 160); rtsLogError("syscheck:" + name, e); }
+    paint(false);
+  };
+  // Use the open estimate if it has content, otherwise a copy of the newest saved one.
+  const real = state;
+  let sample = null;
+  const hasContent = (st) => st && st.enabled && Object.keys(st.enabled).some(k => st.enabled[k]);
+  if(!hasContent(state)){
+    try { const e = (loadSavedList() || []).find(x => hasContent(x.state)); if(e) sample = JSON.parse(JSON.stringify(e.state)); } catch(e){}
+  }
+  const swapIn = () => { if(sample){ state = sample; } };
+  const swapOut = () => { if(sample){ state = real; try { renderClientEstimate(); } catch(e){} } };
+  try {
+    await check("PDF tools loaded", async () => { if(!(await ensurePdfLibs())) throw new Error("html2canvas / jsPDF didn't load — check the internet connection"); return "ready"; });
+    await check("Saved estimates readable", async () => { const l = loadSavedList() || []; return l.length + " on this device"; });
+    if(!hasContent(state) && !sample){
+      rows.push({ name: "Estimate checks", ok: null, note: "Open or save an estimate with at least one section to test the estimate PDF." });
+    } else {
+      swapIn();
+      await check("Estimate math", async () => { const t = computeTotals(); if(!(t.total >= 0) || !isFinite(t.total)) throw new Error("total is " + t.total); return "$" + Math.round(t.total).toLocaleString("en-US") + " · " + ((state.propAddress || state.propName || "").trim() || "estimate"); });
+      await check("Client estimate builds", async () => { renderClientEstimate(); const el = document.getElementById("estimateSheet"); if(!el || el.innerText.trim().length < 50) throw new Error("estimate sheet is empty"); return el.innerText.length + " characters"; });
+      await check("Estimate PDF (Print/PDF + Email)", async () => { const b = await buildClientEstimatePdfBlob(); if(!b || b.size < 5000) throw new Error("PDF too small"); return Math.round(b.size / 1024) + " KB"; });
+      await check("Invoice PDF", async () => {
+        const amt = Math.round((invoiceContractValue() || 1000) * 10) / 100;
+        const inv = { id: "syscheck", number: "RTS-TEST-0000", milestone: "standalone", milestoneLabel: "System check (not saved)", milestoneDesc: "", percent: 10,
+          lineItems: [{ id: "x", desc: "Test line", amount: amt }], amount: amt, hstRate: 0.13, hstAmount: _r2(amt * 0.13), total: _r2(amt * 1.13),
+          status: "draft", issuedDate: todayISO(), dueDate: todayISO(), credits: [] };
+        const el = buildInvoicePdfEl(inv); document.body.appendChild(el);
+        try { const b = await pdfFromElement({ sourceEl: el, filename: "check.pdf", marginInches: 0.4, fitOnePage: true }); if(!b || b.size < 5000) throw new Error("PDF too small"); return Math.round(b.size / 1024) + " KB"; }
+        finally { el.remove(); }
+      });
+      swapOut(); sample = null;
+    }
+    await check("Printing available", async () => {
+      if(typeof window.print !== "function") throw new Error("this browser can't print — use Download PDF");
+      const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;"; document.body.appendChild(f);
+      try { f.contentWindow.document.open(); f.contentWindow.document.write("<p>ok</p>"); f.contentWindow.document.close(); } finally { f.remove(); }
+      return rtsIsTouchDevice() ? "phone/tablet: prints the preview" : "desktop: clean print frame";
+    });
+    await check("Cloud connection", async () => {
+      if(typeof supa === "undefined" || !supa) throw new Error("not connected — work saves on this device and syncs later");
+      if(typeof currentUser === "undefined" || !currentUser) throw new Error("not signed in");
+      return navigator.onLine ? "online · signed in" : "offline — will sync when back online";
+    });
+  } finally { if(sample) swapOut(); }
+  paint(true);
+}
+function rtsRecentErrorsHtml(){
+  let arr = []; try { arr = JSON.parse(localStorage.getItem("rts_error_log") || "[]"); } catch(e){}
+  if(!arr.length) return "";
+  return `<details class="sc-log"><summary>Recent errors on this device (${arr.length})</summary>${arr.slice(0, 8).map(x => `<div><span>${escapeHtml((x.at || "").replace("T", " ").slice(0, 16))}</span> <b>${escapeHtml(x.where || "")}</b> ${escapeHtml(x.msg || "")}</div>`).join("")}
+    <button class="ghost" style="margin-top:8px;" onclick="try{localStorage.removeItem('rts_error_log')}catch(e){};this.closest('details').remove()">Clear log</button></details>`;
+}
+
+/* Small local error log (last 40) so problems can be diagnosed later. */
+function rtsLogError(where, e){
+  try {
+    const k = "rts_error_log", arr = JSON.parse(localStorage.getItem(k) || "[]");
+    arr.unshift({ at: new Date().toISOString(), where, msg: String(e && e.message || e).slice(0, 300), build: window.RTS_BUILD || "" });
+    localStorage.setItem(k, JSON.stringify(arr.slice(0, 40)));
+  } catch(_){}
 }
 
 /* Generic helper: print a DOM node into a hidden iframe so the browser
@@ -12011,6 +12284,16 @@ function closeClientEstimate(){
    so they survive (critical for the Contractor Bid sheet's fillable fields). */
 function printNodeViaIframe(sourceEl, bodyClasses, extraCss){
   if(!sourceEl){ return; }
+  /* Phones/tablets: hidden-iframe printing is unreliable (iOS often prints a
+     blank page or the wrong page). Print the visible overlay instead — the
+     @media print rules for body.show-estimate / body.show-contractor already
+     lay it out for paper. Must run synchronously inside the tap. */
+  if(rtsIsTouchDevice()){
+    const cls = String(bodyClasses || "").split(/\s+/).filter(c => /^show-/.test(c));
+    cls.forEach(c => document.body.classList.add(c));
+    try { window.print(); } catch(e){ rtsLogError("print:window", e); brandedAlert("Your browser blocked printing. Use “Download PDF” instead, then print or share the PDF."); }
+    return;
+  }
 
   // Clone so we can serialize without mutating the live DOM
   const clone = sourceEl.cloneNode(true);
@@ -12074,13 +12357,23 @@ ${sourceHtml}
   idoc.open(); idoc.write(doc); idoc.close();
 
   const tryPrint = () => {
-    try { win.focus(); win.print(); } catch(e){ /* ignore */ }
-    setTimeout(() => { try{ iframe.remove(); }catch(e){} }, 1500);
+    try { win.focus(); win.print(); }
+    catch(e){
+      rtsLogError("print:iframe", e);
+      // Fall back to printing the page itself.
+      try { window.print(); } catch(_){ brandedAlert("Your browser blocked printing. Use “Download PDF” instead."); }
+    }
+    // The iframe is NOT removed here: Safari's print dialog is asynchronous and
+    // removing the frame early printed a blank page. It's 1px, invisible, and
+    // replaced on the next print.
   };
+  let printed = false;
+  const once = () => { if(printed) return; printed = true; tryPrint(); };
   if(idoc.fonts && idoc.fonts.ready && typeof idoc.fonts.ready.then === "function"){
-    idoc.fonts.ready.then(() => setTimeout(tryPrint, 80));
+    idoc.fonts.ready.then(() => setTimeout(once, 80), () => setTimeout(once, 80));
+    setTimeout(once, 2500);        // never hang if fonts.ready doesn't settle
   } else {
-    setTimeout(tryPrint, 350);
+    setTimeout(once, 350);
   }
 }
 
@@ -13901,11 +14194,7 @@ function renderClientEstimate(){
   el.innerHTML = html;
 }
 
-function printEstimate(){
-  // Re-render in case the estimator was just edited, then print via iframe
-  renderClientEstimate();
-  printEstimateViaIframe();
-}
+function printEstimate(){ cePrint(); }
 
 /* ============================================================
    Email Estimate to Client
@@ -14110,6 +14399,7 @@ async function pdfFromElement({
   // they're always available as globals. We also fall back to the
   // html2pdf bundle's internal references if for some reason the
   // standalone scripts didn't load.
+  try { await ensurePdfLibs(); } catch(e){}
   const html2canvasFn =
     (typeof window !== "undefined" && typeof window.html2canvas === "function" && window.html2canvas) ||
     (typeof html2canvas === "function" && html2canvas) ||
@@ -14242,11 +14532,18 @@ async function pdfFromElement({
       font-feature-settings: normal !important;
       font-kerning: normal !important;
     }
-    ${extraCss || ""}
+    ${rtsScopeCss(extraCss || "", ".__pdf_wrapper")}
   `;
   wrapper.appendChild(styleEl);
   wrapper.appendChild(clone);
-  document.body.appendChild(wrapper);
+  /* v27: the hidden copy sits inside a zero-size, fixed holder. Fixed boxes
+     don't widen the page, so phones no longer zoom out / switch to the
+     desktop layout while a PDF is being built (the preview looked broken). */
+  const holder = document.createElement("div");
+  holder.setAttribute("aria-hidden", "true");
+  holder.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:visible;z-index:-9999;pointer-events:none;";
+  holder.appendChild(wrapper);
+  document.body.appendChild(holder);
 
   let pdfBlob;
   try {
@@ -14437,11 +14734,44 @@ async function pdfFromElement({
 
     pdfBlob = pdf.output("blob");
   } finally {
-    try { wrapper.remove(); } catch(_){}
+    try { holder.remove(); } catch(_){}
   }
   // Tag the blob with filename (filename is on the caller side; we just
   // return the blob, the caller chooses what to do with it).
   return pdfBlob;
+}
+
+/* v27: callers' extraCss used to be injected into the page as-is, so while a
+   PDF was being generated rules like ".estimate-toolbar{display:none}" also hit
+   the live screen (the Print/PDF preview lost its buttons and went 760px wide
+   on phones). Prefix every selector with the wrapper class so it only touches
+   the hidden copy being captured. */
+function rtsScopeCss(css, scope){
+  try {
+    css = String(css || "").replace(/\/\*[\s\S]*?\*\//g, "");
+    let out = "", i = 0;
+    while(i < css.length){
+      const open = css.indexOf("{", i); if(open === -1){ out += css.slice(i); break; }
+      const sel = css.slice(i, open).trim();
+      if(sel.charAt(0) === "@"){            // keep @-blocks (balanced braces) untouched
+        let depth = 0, j = open;
+        for(; j < css.length; j++){ if(css[j] === "{") depth++; else if(css[j] === "}"){ depth--; if(depth === 0) break; } }
+        out += css.slice(i, j + 1) + "\n"; i = j + 1; continue;
+      }
+      const close = css.indexOf("}", open); if(close === -1) break;
+      const scoped = sel.split(",").map(x => x.trim()).filter(Boolean).map(x => {
+        // :where() adds no specificity, so these rules keep exactly the weight
+        // they had before — only their reach changes.
+        const w = ":where(" + scope + ")";
+        if(/^(html|body)$/i.test(x)) return w;
+        if(/^(html|body)[.\s]/i.test(x)) return w + x.replace(/^(html|body)/i, "");
+        return w + " " + x;
+      }).join(", ");
+      out += scoped + " {" + css.slice(open + 1, close) + "}\n";
+      i = close + 1;
+    }
+    return out;
+  } catch(e){ return ""; }
 }
 
 /* Back-compat shim — legacy callers used pdfFromNodeViaIframe(). Route
@@ -14598,8 +14928,8 @@ async function sendEstimateEmail(){
     setEmailStatus("Please add a subject.", "error");
     return;
   }
-  if(typeof html2pdf !== "function"){
-    setEmailStatus("PDF generator failed to load. Refresh the page and try again.", "error");
+  if(!(await ensurePdfLibs())){
+    setEmailStatus("The PDF tools couldn't load (network). Check your connection and try again.", "error");
     return;
   }
   if(!supa){
@@ -14630,39 +14960,8 @@ async function sendEstimateEmail(){
     // Use the iframe-isolated helper so the captured canvas is exactly the
     // 760px-wide letter-page-friendly width — no viewport stretching, no
     // right-edge clipping.
-    const blob = await pdfFromNodeViaIframe({
-      sourceEl: sheetEl,
-      bodyClasses: "show-estimate pdf-export",
-      extraCss: `
-        /* Inside the iframe, force the estimate-view to behave like a normal
-           block element (NOT position:fixed) so the sheet flows naturally. */
-        .estimate-view { display:block !important; position:static !important; background:#fff !important; overflow:visible !important; width:760px !important; max-width:760px !important; margin:0 !important; padding:0 !important; }
-        .estimate-toolbar { display:none !important; }
-        .estimate-sheet { margin:0 !important; padding:0 !important; max-width:760px !important; width:760px !important; box-shadow:none !important; background:#fff !important; }
-        /* Kill print-only color overrides (we're not in @media print) and
-           force the gold/black theme to render in the rasterized canvas. */
-        .es-category-head, .es-cat-total .v, .es-savings-card, .es-payments-table tr.pm-total td {
-          -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
-        }
-        /* No glow on dollar amounts in PDF (becomes a muddy halo). */
-        .es-savings-card .es-sav-amount { text-shadow:none !important; }
-      `,
-      pdfOptions: {
-        margin: [0.45, 0.45, 0.45, 0.45],
-        filename,
-        image:  { type: 'jpeg', quality: 0.98 },
-        pagebreak: {
-          mode:   ['css', 'legacy'],
-          before: ['.es-summary-page', '.es-disclaimer-page'],
-          avoid:  [
-            '.es-category-block', '.es-subblock',
-            '.es-totals-wrap', '.es-savings-card', '.es-payments-wrap',
-            '.es-summary-page',
-            '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig'
-          ]
-        }
-      }
-    });
+    const blob = await buildClientEstimatePdfBlob();
+    if(!blob || blob.size < 2000) throw new Error("PDF came out empty");
 
     const pdfBase64 = await blobToBase64(blob);
     const sizeKB = Math.round(blob.size / 1024);
@@ -17558,7 +17857,71 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-11-08-v26d-quick-delete";
+window.RTS_BUILD = "2026-12-02-v27-reliability";
+/* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
+   has no dash key), and every number field opens the number keypad with a
+   decimal point. Applies to fields rendered later too (MutationObserver). */
+function rtsFormatPhone(v){
+  let d = String(v || "").replace(/\D/g, ""), pre = "";
+  if(d.length > 10 && d[0] === "1"){ pre = "1-"; d = d.slice(1); }
+  const a = d.slice(0, 3), b = d.slice(3, 6), c = d.slice(6, 10), x = d.slice(10);
+  let out = a;
+  if(b) out += "-" + b;
+  if(c) out += "-" + c;
+  if(x) out += " x" + x;
+  return pre + out;
+}
+function rtsIsPhoneInput(el){
+  if(!el || el.tagName !== "INPUT" || el.type === "number" || el.type === "email") return false;
+  return el.type === "tel" || el.getAttribute("data-phone") === "1" || /(^|[^a-z])phone/i.test((el.id || "") + " " + (el.name || ""));
+}
+function rtsPrepInputs(root){
+  try {
+    (root || document).querySelectorAll("input").forEach(el => {
+      if(el.dataset.rtsPrep) return; el.dataset.rtsPrep = "1";
+      if(el.type === "number"){
+        if(el.getAttribute("inputmode") !== "decimal") el.setAttribute("inputmode", "decimal");
+        if(!el.hasAttribute("step") || el.getAttribute("step") === "1") el.setAttribute("step", "any");
+      } else if(rtsIsPhoneInput(el)){
+        el.setAttribute("inputmode", "tel");
+        if(!el.getAttribute("autocomplete") || el.getAttribute("autocomplete") === "off") el.setAttribute("autocomplete", "tel");
+        if(el.value && /^\+?\d[\d\s().-]{8,}$/.test(el.value) && !/[a-z]/i.test(el.value)) el.value = rtsFormatPhone(el.value);
+      }
+    });
+  } catch(e){}
+}
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if(!rtsIsPhoneInput(el)) return;
+  const v = el.value;
+  if(/[a-z@]/i.test(v)) return;                       // not a phone number — leave it
+  const pos = el.selectionStart == null ? v.length : el.selectionStart;
+  let digitsBefore = v.slice(0, pos).replace(/\D/g, "").length;
+  // Backspace right after a dash: remove the digit before it too.
+  const prev = el.dataset.prevPhone || "";
+  if(ev.inputType === "deleteContentBackward" && v.replace(/\D/g, "") === prev.replace(/\D/g, "") && digitsBefore > 0){
+    const d = v.replace(/\D/g, "");
+    el.value = rtsFormatPhone(d.slice(0, digitsBefore - 1) + d.slice(digitsBefore));
+    digitsBefore -= 1;
+  } else {
+    el.value = rtsFormatPhone(v);
+  }
+  let i = 0, seen = 0; const nv = el.value;
+  while(i < nv.length && seen < digitsBefore){ if(/\d/.test(nv[i])) seen++; i++; }
+  try { el.setSelectionRange(i, i); } catch(e){}
+  el.dataset.prevPhone = el.value;
+}, true);
+(function(){
+  const run = () => rtsPrepInputs(document);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  try {
+    let q = false;
+    new MutationObserver(() => { if(q) return; q = true; requestAnimationFrame(() => { q = false; run(); }); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  } catch(e){}
+})();
+window.addEventListener("error", (ev) => { try { if(typeof rtsLogError === "function") rtsLogError("window", ev.error || ev.message); } catch(e){} });
+window.addEventListener("unhandledrejection", (ev) => { try { if(typeof rtsLogError === "function") rtsLogError("promise", ev.reason); } catch(e){} });
 console.log("[build] " + window.RTS_BUILD);
 const SUPABASE_URL = "https://icrnvnmvcdpmhnjorefs.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljcm52bm12Y2RwbWhuam9yZWZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2ODQwMDgsImV4cCI6MjA5NDI2MDAwOH0.YoeBndWsky8vAW6mLeMziPeH2j2C6c_3VdAvOG_i0kA";
@@ -29408,7 +29771,11 @@ function renderBlocks(){
   const t = computeTotals();
   const f = fmt;
   const cats = Object.keys(CATEGORY_META);
-  const starting = !state._id;
+  /* The start screen stays up until "Start estimate" is pressed. Autosave gives a
+     new estimate an _id as soon as name/address/sqft are in, so _id alone isn't
+     enough — typing the seller's name used to throw you into the estimate. */
+  if(!state._id && BLK.startRef !== state) BLK.startRef = state;
+  const starting = !state._id || BLK.startRef === state;
   v.classList.toggle("blk-starting", starting);
 
   // ---- summary bar ----
@@ -29526,6 +29893,7 @@ async function blkStartEstimate(){
   const ok = (state.propName || "").trim() && (state.propAddress || "").trim() && String(state.propSqft || "").trim();
   if(!ok){ saveEstimate(); return; }        // shows exactly what's missing
   Object.keys(CATEGORY_META).forEach(c => { state.enabled[c] = true; });
+  BLK.startRef = null;
   saveEstimate({ silent:true });
   blkRestore("propertyInfoPanel");
   try { renderAll(); } catch(e){ renderTotals(); }
@@ -30479,12 +30847,22 @@ function renderDashTasks(){
   host.style.display = "";
   const b = tkBuckets(), rows = b.overdue.concat(b.today, b.week).slice(0, 6);
   const total = b.overdue.length + b.today.length + b.week.length;
+  const collapsed = tkDashCollapsed();
+  const summary = `${b.overdue.length ? `<em class="late">${b.overdue.length} overdue</em> · ` : ""}${b.today.length + b.week.length} due this week`;
+  if(collapsed){
+    host.innerHTML = `<button class="tk-dash-min" onclick="tkDashToggle(false)" title="Show this week's tasks">
+      <i class="ti ti-list-check" aria-hidden="true"></i><b>Tasks</b><span>${summary}</span><i class="ti ti-chevron-down tk-dash-chev" aria-hidden="true"></i></button>`;
+    return;
+  }
   host.innerHTML = `<div class="tk-dash">
-    <div class="tk-dash-h"><div><b>This week's tasks</b><span>${b.overdue.length ? `<em class="late">${b.overdue.length} overdue</em> · ` : ""}${b.today.length + b.week.length} due this week</span></div>
-      <button class="tk-btn" onclick="TK.view='all';navigateTo('tasks')">Open Tasks →</button></div>
+    <div class="tk-dash-h"><div><b>This week's tasks</b><span>${summary}</span></div>
+      <div class="tk-dash-acts"><button class="tk-btn" onclick="TK.view='all';navigateTo('tasks')">Open Tasks →</button>
+      <button class="tk-dash-x" onclick="tkDashToggle(true)" title="Minimize" aria-label="Minimize tasks"><i class="ti ti-chevron-up" aria-hidden="true"></i></button></div></div>
     ${rows.length ? rows.map(r => tkRow(r, true)).join("") + (total > rows.length ? `<div class="tk-more">+ ${total - rows.length} more this week</div>` : "") : `<div class="tk-empty sm">Nothing due this week. Create a task plan from any saved estimate in Tasks.</div>`}
   </div>`;
 }
+function tkDashCollapsed(){ try { return localStorage.getItem("rts_dash_tasks_min") === "1"; } catch(e){ return false; } }
+function tkDashToggle(min){ try { localStorage.setItem("rts_dash_tasks_min", min ? "1" : "0"); } catch(e){} renderDashTasks(); }
 (function(){
   const _rd = renderDashboard;
   renderDashboard = function(){ const r = _rd.apply(this, arguments); try { renderDashTasks(); } catch(e){ console.warn("renderDashTasks:", e); } return r; };
@@ -31338,7 +31716,7 @@ function renderInvoicing(){
   const creditBar = credit > 0.005
     ? `<div class="inv-credit-bar"><span><b>${fmt(credit)}</b> received but not applied to an invoice yet</span><span class="inv-sub">Use “Apply payment” on an invoice to put it toward that invoice.</span></div>` : "";
   const invRows = creditBar + invTable(invoices.filter(i => !isChangeOrder(i)),
-    "No invoices yet. Open the Payment schedule tab and click a milestone to create the first one.");
+    "No invoices yet. Click a milestone in the Payment schedule tab, or “+ New invoice” to bill any amount under your own name.");
   const coRows = creditBar + invTable(invoices.filter(isChangeOrder),
     "No change orders yet. Use “+ Change order / extra” to bill extra work. Each one is its own invoice (plus HST) and is added to the project total.");
 
@@ -31378,7 +31756,13 @@ function renderInvoicing(){
   const panel = _invTab === "invoices" ? invRows
     : _invTab === "changes" ? coRows
     : _invTab === "payments" ? creditBar + (payments.length ? `<div class="inv-subhead">Payments</div>` : "") + payRows + creditRows
-    : `<div class="inv-milestones">${milestonesHtml}</div>`;
+    : `<div class="inv-milestones">${milestonesHtml}
+        <div class="inv-milestone-card inv-si-card" onclick="openStandaloneInvoice()">
+          <div class="ms-pct">Your own split</div>
+          <div class="ms-name">+ Custom invoice</div>
+          <div class="inv-sub">Name it anything and bill any amount — e.g. one or two invoices for the whole project.</div>
+        </div></div>
+      ${invoices.some(isStandaloneInvoice) ? `<div class="inv-sub" style="margin-top:10px;">Custom invoices issued: ${invoices.filter(isStandaloneInvoice).map(i => escapeHtml(i.milestoneLabel)).join(", ")} — see the Invoices tab. Not yet invoiced: <b>$${Math.round(contractUninvoicedPre() * 1.13).toLocaleString("en-US")}</b> incl. HST.</div>` : ""}`;
 
   body.innerHTML = `
     ${back}
@@ -31393,7 +31777,8 @@ function renderInvoicing(){
       <div class="inv-tab-actions">
         <button class="inv-act" onclick="openAddCredit()">+ Add credit</button>
         <button class="inv-act" onclick="openRecordPayment()">+ Record payment</button>
-        <button class="inv-act gold" onclick="createCustomInvoice()">+ Change order / extra</button>
+        <button class="inv-act" onclick="createCustomInvoice()">+ Change order / extra</button>
+        <button class="inv-act gold" onclick="openStandaloneInvoice()">+ New invoice</button>
       </div>
     </div>
     <div class="inv-panel">${panel}</div>`;
@@ -31827,6 +32212,109 @@ async function createCustomInvoice(){
   openInvoiceDetail(inv.id);
 }
 
+/* ---- Standalone invoices (v27) ----------------------------------------
+   An invoice you name yourself, for any amount, outside the payment
+   schedule (e.g. "Deposit 50%", "Final invoice"). It bills the CONTRACT —
+   unlike a change order it does NOT add to the project total. Stored as
+   milestone "standalone" with line items, so it's fully editable after.
+   ---------------------------------------------------------------------- */
+function isStandaloneInvoice(inv){ return !!inv && inv.milestone === "standalone"; }
+function contractUninvoicedPre(){
+  const billed = activeInvoices().filter(i => !isChangeOrder(i)).reduce((a, i) => a + (+i.amount || 0), 0);
+  return _r2(Math.max(0, invoiceContractValue() - billed));
+}
+const SI = { mode: "pct", val: "", name: "", desc: "" };
+function openStandaloneInvoice(){
+  SI.mode = "pct"; SI.val = ""; SI.name = ""; SI.desc = "";
+  let m = document.getElementById("standaloneInvModal");
+  if(!m){
+    m = document.createElement("div"); m.className = "modal-bg"; m.id = "standaloneInvModal";
+    m.onclick = (e) => { if(e.target === m) m.classList.remove("show"); };
+    document.body.appendChild(m);
+  }
+  const f = (n) => "$" + (+n || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  m.innerHTML = `
+    <div class="modal" style="max-width:560px;">
+      <h3><span>New invoice</span><span class="small-stack"><button class="ghost" onclick="document.getElementById('standaloneInvModal').classList.remove('show')">Cancel</button></span></h3>
+      <div class="modal-body">
+        <div class="rp-hst" style="margin:0 0 12px;">Bill the project in your own way — one invoice, two, or any split. It doesn't change the project total (use <b>Change order / extra</b> for added work).</div>
+        <div class="rp-grid">
+          <div style="grid-column:1/-1;"><label>Invoice name</label><input type="text" id="siName" placeholder="e.g. Deposit, Progress payment, Final invoice" oninput="SI.name=this.value;siUpdate()"></div>
+          <div style="grid-column:1/-1;"><label>Amount</label>
+            <div class="si-pills">
+              <button data-m="pct" onclick="siMode('pct')">% of project</button>
+              <button data-m="amt" onclick="siMode('amt')">Dollar amount</button>
+              <button data-m="rest" onclick="siMode('rest')">Everything not yet invoiced</button>
+            </div></div>
+          <div id="siValWrap"><label id="siValLbl">Percent</label><input type="number" inputmode="decimal" step="any" min="0" id="siVal" placeholder="e.g. 50" oninput="SI.val=this.value;siUpdate()"></div>
+          <div style="grid-column:1/-1;"><label>Description on the invoice (optional)</label><input type="text" id="siDesc" placeholder="Shown as the line item — defaults to the invoice name" oninput="SI.desc=this.value"></div>
+        </div>
+        <div class="rp-hst" id="siInfo"></div>
+        <div class="rp-actions"><button class="primary" id="siGo" onclick="createStandaloneInvoice()">Create invoice</button></div>
+        <div class="inv-sub" style="margin-top:8px;">Project (pre-HST) ${f(invoiceContractValue())} · not yet invoiced ${f(contractUninvoicedPre())}</div>
+      </div>
+    </div>`;
+  m.classList.add("show");
+  siMode("pct");
+  setTimeout(() => { const n = document.getElementById("siName"); if(n) n.focus(); }, 50);
+}
+function siMode(mode){
+  SI.mode = mode;
+  document.querySelectorAll("#standaloneInvModal .si-pills button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+  const w = document.getElementById("siValWrap"), l = document.getElementById("siValLbl"), v = document.getElementById("siVal");
+  if(w) w.style.display = mode === "rest" ? "none" : "";
+  if(l) l.textContent = mode === "pct" ? "Percent of the project (pre-HST)" : "Amount $ (before HST)";
+  if(v) v.placeholder = mode === "pct" ? "e.g. 50" : "e.g. 25000";
+  siUpdate();
+}
+function siAmount(){
+  const v = parseFloat(String(SI.val || "").replace(/[^0-9.]/g, "")) || 0;
+  if(SI.mode === "pct") return _r2(invoiceContractValue() * v / 100);
+  if(SI.mode === "amt") return _r2(v);
+  return contractUninvoicedPre();
+}
+function siUpdate(){
+  const el = document.getElementById("siInfo"); if(!el) return;
+  const f = (n) => "$" + (+n || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const a = siAmount(), hst = _r2(a * INVOICE_HST_RATE_DEFAULT), rest = contractUninvoicedPre();
+  el.innerHTML = a > 0
+    ? `${f(a)} + HST ${f(hst)} = <b>${f(a + hst)}</b>${a > rest + 0.5 ? `<br><span style="color:#ff9b6a;">That's more than the ${f(rest)} not yet invoiced on this project.</span>` : ""}`
+    : (SI.mode === "rest" ? `Everything is already invoiced.` : `Enter ${SI.mode === "pct" ? "a percentage" : "an amount"}.`);
+  const go = document.getElementById("siGo"); if(go) go.disabled = !(a > 0);
+}
+async function createStandaloneInvoice(){
+  const name = (SI.name || "").trim();
+  if(!name){ brandedAlert("Give the invoice a name (e.g. Deposit, Final invoice)."); return; }
+  const amount = siAmount();
+  if(!(amount > 0)){ brandedAlert("Enter an amount for this invoice."); return; }
+  const hstAmount = _r2(amount * INVOICE_HST_RATE_DEFAULT);
+  const now = new Date().toISOString(), issued = todayISO();
+  const pct = SI.mode === "pct" ? (parseFloat(SI.val) || 0) : (invoiceContractValue() > 0 ? _r2(amount / invoiceContractValue() * 100) : 0);
+  const inv = {
+    id: "inv_" + Date.now().toString(36) + "_" + Math.floor(Math.random()*1e6).toString(36),
+    number: nextInvoiceNumber(),
+    milestone: "standalone",
+    milestoneLabel: name,
+    milestoneDesc: "",
+    percent: pct,
+    lineItems: [ { id: newLineItemId(), desc: (SI.desc || "").trim() || name, amount } ],
+    amount, hstRate: INVOICE_HST_RATE_DEFAULT, hstAmount, total: _r2(amount + hstAmount),
+    status: "draft",
+    issuedDate: issued,
+    dueDate: addDaysISO(issued, INVOICE_DUE_DAYS_DEFAULT),
+    paidDate: "", paymentMethod: "", notes: "",
+    createdAt: now, updatedAt: now
+  };
+  if(!Array.isArray(state.invoices)) state.invoices = [];
+  state.invoices.push(inv);
+  applyCreditToInvoice(inv);
+  saveEstimate({ silent:true });
+  const m = document.getElementById("standaloneInvModal"); if(m) m.classList.remove("show");
+  _invTab = "invoices";
+  renderInvoicing();
+  openInvoiceDetail(inv.id);
+}
+
 /* ---- Line-item editing (custom invoices) ---- */
 function addInvoiceLineItem(invId){
   const inv = (state.invoices || []).find(x => x.id === invId);
@@ -31938,7 +32426,7 @@ function renderInvoiceDetail(inv){
   // Custom invoices are line-item driven. Migrate any legacy custom invoice
   // (created before line items existed) into a single seeded line item so the
   // editor + auto-total work uniformly.
-  const isCustom = inv.milestone === "custom";
+  const isCustom = inv.milestone === "custom" || inv.milestone === "standalone";
   if(isCustom && !Array.isArray(inv.lineItems)){
     inv.lineItems = (+inv.amount > 0)
       ? [ { id: newLineItemId(), desc: inv.milestoneLabel || "Item", amount: +inv.amount } ]
@@ -31983,10 +32471,10 @@ function renderInvoiceDetail(inv){
   const _paid = paidOnInvoice(inv);
   const _cred = creditsOnInvoice(inv);
   const _bal = invoiceBalance(inv);
-  const _ps = isCustom ? null : invoiceProjectSummary(inv);
+  const _ps = isChangeOrder(inv) ? null : invoiceProjectSummary(inv);
   const _psHtml = _ps ? `
     <div class="inv-proj-summary">
-      <div class="ips-title">Where this invoice fits${_ps.step ? ` <span>· milestone ${_ps.step} · ${_ps.pct}% of the estimate</span>` : ""}</div>
+      <div class="ips-title">Where this invoice fits${_ps.step ? ` <span>· milestone ${_ps.step} · ${_ps.pct}% of the estimate</span>` : (_ps.pct ? ` <span>· ${_ps.pct}% of the estimate</span>` : "")}</div>
       <div class="ips-row"><span>Total project cost (incl. HST)${_ps.coTotal > 0 ? ` <em>estimate ${fmtMoneyDec(_ps.estTotal)} + changes ${fmtMoneyDec(_ps.coTotal)}</em>` : ""}</span><b>${fmtMoneyDec(_ps.projectTotal)}</b></div>
       <div class="ips-row"><span>Paid to date</span><b>${fmtMoneyDec(_ps.paidToDate)}</b></div>
       <div class="ips-row"><span>Remaining after this invoice is paid</span><b>${fmtMoneyDec(_ps.remainingAfter)}</b></div>
@@ -32231,11 +32719,12 @@ function buildInvoicePdfEl(inv){
   const _bannerKicker = _pdfPs
     ? (_pdfPs.step ? "Milestone " + _pdfPs.step : "Milestone") + (_pdfPs.pct ? " &middot; " + _pdfPs.pct + "% of estimate" : "")
     : (inv.milestone === "custom" ? "Change order / extra" : "Invoice");
+  const _bannerKick2 = isStandaloneInvoice(inv) ? ("Invoice" + (inv.percent ? " &middot; " + inv.percent + "% of estimate" : "")) : _bannerKicker;
   const _banner = `
     <div style="display:flex;align-items:center;gap:14px;border:1.5px solid #d4af6a;background:#fbf5e6;border-radius:6px;padding:11px 14px;margin-bottom:14px;">
       ${_pdfPs && _pdfPs.step ? `<div style="flex:none;width:46px;height:46px;border-radius:50%;background:#0a0a0a;color:#d4af6a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">${escapeHtml(String(_pdfPs.step).split(" ")[0])}</div>` : ""}
       <div style="min-width:0;">
-        <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a8853f;font-weight:700;">${_bannerKicker}</div>
+        <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a8853f;font-weight:700;">${_bannerKick2}</div>
         <div style="font-size:16px;font-weight:800;color:#0a0a0a;line-height:1.3;">${escapeHtml(inv.milestoneLabel || "Invoice")}</div>
       </div>
     </div>`;
