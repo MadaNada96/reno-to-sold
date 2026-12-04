@@ -4936,6 +4936,25 @@
   /* Dashboard block */
   #dashTasks{margin-bottom:16px;}
   .tk-dash-acts{display:flex;align-items:center;gap:6px;}
+  .tk-dplans{display:flex;flex-direction:column;}
+  .tk-dplan{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 4px;color:var(--ink);font:inherit;cursor:pointer;}
+  .tk-dplan:hover{background:rgba(212,175,106,.04);}
+  .tk-dplan-main{flex:1;min-width:0;}
+  .tk-dplan-main b{display:block;font-size:14px;color:var(--ink-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tk-dplan-main span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tk-dplan-main .tk-prog{margin:8px 0 0;max-width:320px;}
+  .tk-dplan-side{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .tk-dplan-side i{color:var(--muted);font-size:18px;}
+  .tk-dash-pname{display:block;font-size:14px !important;letter-spacing:.02em !important;text-transform:none !important;color:var(--ink-strong) !important;margin-top:4px;}
+  .tk-dash .tk-back{margin:0 0 2px;}
+  .tk-lh{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;font:inherit;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright);padding:14px 4px 4px;text-align:left;}
+  .tk-lh b{color:var(--muted);font-weight:600;letter-spacing:0;}
+  .tk-lh.late{color:#f08c8c;}
+  .tk-done-tog{cursor:pointer;color:var(--muted);border-top:1px solid var(--line);margin-top:6px;}
+  .tk-done-tog i{font-size:14px;}
+  .tk-listwrap{padding-top:2px;}
+  .tk-listwrap .tk-lh:first-child, .tk-dash-list .tk-lh:first-child{padding-top:4px;}
+  @media (max-width:560px){ .tk-dplan{flex-wrap:wrap;gap:8px;} .tk-dplan-side{width:100%;} .tk-dplan-side i{margin-left:auto;} }
   .tk-dash-x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:16px;padding:0;}
   .tk-dash-x:hover{color:var(--gold-bright);border-color:var(--gold-deep);}
   .tk-dash-min{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:border-color .15s;}
@@ -18136,7 +18155,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-05-v30c-keep-scroll";
+window.RTS_BUILD = "2026-12-04-v31-task-list";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -30635,7 +30654,7 @@ function tkStats(plan, st){
     health: overdue.length ? "behind" : blocked.length ? "blocked" : "ontrack" };
 }
 /* ---------- data access (live estimate or a saved one) ---------- */
-const TK = { view: "all", tab: "blocks", group: "phase", panel: null, team: null, editing: null, create: null };
+const TK = { view: "all", tab: (function(){ try { return localStorage.getItem("rts_tk_tab") || "list"; } catch(e){ return "list"; } })(), group: "phase", panel: null, team: null, editing: null, create: null, dashPid: null, showDone: false };
 function tkCanUse(){ return !!(currentProfile && (isAdmin() || isStaff())); }
 function tkEntries(){
   let list = []; try { list = loadSavedList() || []; } catch(e){}
@@ -30801,7 +30820,7 @@ function tkRenderAll(){
 
 /* ---------- project view ---------- */
 function tkOpenProject(id){ tkClosePanel(); TK.view = id; if(typeof getCurrentRoute === "function" && getCurrentRoute() !== "tasks") navigateTo("tasks"); else renderTasks(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-function tkSetTab(t){ tkClosePanel(); TK.tab = t; renderTasks(); }
+function tkSetTab(t){ tkClosePanel(); TK.tab = t; try { localStorage.setItem("rts_tk_tab", t); } catch(e){} renderTasks(); }
 function tkRenderProject(id){
   const e = tkEntry(id), plan = tkPlan(id);
   const head = `<button class="tk-back" onclick="tkClosePanel();TK.view='all';renderTasks()">← All tasks</button>
@@ -30817,15 +30836,18 @@ function tkRenderProject(id){
     <div class="tk-kpi wide"><span>Next milestone</span><b class="sm">${s.nextMs ? tkEsc(s.nextMs.title) : "—"}</b><small>${s.nextMs ? tkFmtDate(s.nextMs.due) : ""}</small></div>
   </div>`;
   const tools = `<div class="tk-toolbar">
-    <div class="tk-tabs"><button class="${TK.tab !== "board" ? "on" : ""}" onclick="tkSetTab('blocks')">Blocks</button><button class="${TK.tab === "board" ? "on" : ""}" onclick="tkSetTab('board')">Board</button></div>
-    ${TK.tab !== "board" ? `<div class="tk-tabs sm"><button class="${TK.group === "phase" ? "on" : ""}" onclick="TK.group='phase';renderTasks()">By phase</button><button class="${TK.group === "cat" ? "on" : ""}" onclick="TK.group='cat';renderTasks()">By section</button></div>` : ""}
+    <div class="tk-tabs"><button class="${TK.tab === "list" ? "on" : ""}" onclick="tkSetTab('list')">List</button><button class="${TK.tab === "blocks" ? "on" : ""}" onclick="tkSetTab('blocks')">Blocks</button><button class="${TK.tab === "board" ? "on" : ""}" onclick="tkSetTab('board')">Board</button></div>
+    ${TK.tab === "blocks" ? `<div class="tk-tabs sm"><button class="${TK.group === "phase" ? "on" : ""}" onclick="TK.group='phase';renderTasks()">By phase</button><button class="${TK.group === "cat" ? "on" : ""}" onclick="TK.group='cat';renderTasks()">By section</button></div>` : ""}
     <div class="tk-acts">
       ${s.overdue.length ? `<button class="tk-btn" onclick="tkReplan('${tkEsc(id)}')" title="Push every unfinished task so nothing starts before today">Re-plan from today</button>` : ""}
       ${newSugs ? `<button class="tk-btn" onclick="tkOpenSync('${tkEsc(id)}')">Sync with estimate <b class="tk-dot">${newSugs}</b></button>` : ""}
       ${newSecs.length ? `<button class="tk-btn" onclick="tkAddSections('${tkEsc(id)}')" title="${tkEsc(newSecs.map(k => TK_CAT_TITLE()[k] || k).join(", "))}">Add new sections from estimate <b class="tk-dot">${newSecs.length}</b></button>` : ""}
       <button class="tk-btn gold" onclick="tkOpenEditor('${tkEsc(id)}', null)">+ Add task</button>
     </div></div>`;
-  return head + kpis + tools + (TK.tab === "board" ? (plan.items.length ? tkRenderBoard(e, plan) : `<div class="tk-empty">No tasks yet — open a block to add some.</div>`) : tkRenderBlocks(e, plan)) +
+  const view = TK.tab === "board" ? (plan.items.length ? tkRenderBoard(e, plan) : `<div class="tk-empty">No tasks yet — open a block to add some.</div>`)
+    : TK.tab === "blocks" ? tkRenderBlocks(e, plan)
+    : `<div class="tk-block tk-listwrap">${tkListHtml(e, plan)}</div>`;
+  return head + kpis + tools + view +
     `<div class="tk-foot"><a class="tk-link danger" onclick="tkDeletePlan('${tkEsc(id)}')">Delete this task plan</a></div>`;
 }
 /* ---------- blocks + slide-out panel ---------- */
@@ -31095,7 +31117,7 @@ function tkCreateGo(){
     else { s.tasks.items = s.tasks.items.concat(tkBuildItems(picked, s.tasks.items)); s.tasks.dismissed = (s.tasks.dismissed || []).concat(skipped); }
   });
   document.getElementById("tkCreateModal").classList.remove("show");
-  TK.view = c.id; TK.tab = "blocks"; if(c.mode === "create") TK.group = c.kind === "blank" ? "cat" : "phase";
+  TK.view = c.id; if(c.mode === "create") TK.group = c.kind === "blank" ? "cat" : "phase";
   if(getCurrentRoute() !== "tasks") navigateTo("tasks"); else renderTasks();
   try { flash(c.mode === "create" ? "Task plan created" : "Tasks added"); } catch(e){}
 }
@@ -31202,6 +31224,26 @@ function tkDeleteTask(){
 }
 
 /* ---------- dashboard block ---------- */
+/* Simple list of one plan's tasks — used by the project "List" tab and the
+   dashboard. Overdue first, then everything still to do in date order, then
+   a collapsible "Done" group. */
+function tkListHtml(e, plan){
+  const today = tkToday();
+  const items = (plan.items || []).slice();
+  const byDate = (a, b) => String(a.start || "").localeCompare(String(b.start || "")) || String(a.due || "").localeCompare(String(b.due || ""));
+  const open = items.filter(i => i.status !== "done");
+  const late = open.filter(i => i.due && i.due < today).sort(byDate);
+  const rest = open.filter(i => !(i.due && i.due < today)).sort(byDate);
+  const done = items.filter(i => i.status === "done").sort((a, b) => String(b.doneAt || "").localeCompare(String(a.doneAt || "")));
+  const row = (it) => tkRow({ e, it }, false);
+  const head = (t, n, cls) => `<div class="tk-lh ${cls || ""}">${t} <b>${n}</b></div>`;
+  if(!items.length) return `<div class="tk-empty sm">No tasks yet — use “+ Add task”.</div>`;
+  return (late.length ? head("Overdue", late.length, "late") + late.map(row).join("") : "")
+    + (rest.length ? head(late.length ? "Still to do" : "To do", rest.length) + rest.map(row).join("") : (late.length ? "" : `<div class="tk-empty sm">Everything's done ✓</div>`))
+    + (done.length ? `<button class="tk-lh tk-done-tog" onclick="TK.showDone=!TK.showDone;tkRefresh()">Done <b>${done.length}</b> <i class="ti ti-chevron-${TK.showDone ? "up" : "down"}" aria-hidden="true"></i></button>`
+        + (TK.showDone ? done.map(row).join("") : "") : "");
+}
+function tkDashOpen(pid){ TK.dashPid = pid; renderDashTasks(); try { document.getElementById("dashTasks").scrollIntoView({ block: "start", behavior: "smooth" }); } catch(e){} }
 function renderDashTasks(){
   const host = document.getElementById("dashTasks"); if(!host) return;
   if(!tkCanUse()){ host.style.display = "none"; host.innerHTML = ""; return; }
@@ -31215,11 +31257,39 @@ function renderDashTasks(){
       <i class="ti ti-list-check" aria-hidden="true"></i><b>Tasks</b><span>${summary}</span><i class="ti ti-chevron-down tk-dash-chev" aria-hidden="true"></i></button>`;
     return;
   }
+  const plans = tkEntries().filter(e => e.st.tasks && Array.isArray(e.st.tasks.items));
+  if(TK.dashPid && !plans.some(e => e.id === TK.dashPid)) TK.dashPid = null;
+  const minBtn = `<button class="tk-dash-x" onclick="tkDashToggle(true)" title="Minimize" aria-label="Minimize tasks"><i class="ti ti-chevron-up" aria-hidden="true"></i></button>`;
+  // One plan open: its task list, with a way back and a way into the full plan.
+  if(TK.dashPid){
+    const e = plans.find(x => x.id === TK.dashPid), plan = e.st.tasks, st = tkStats(plan, e.st);
+    host.innerHTML = `<div class="tk-dash">
+      <div class="tk-dash-h"><div><button class="tk-back" onclick="TK.dashPid=null;renderDashTasks()">← All task plans</button>
+          <b class="tk-dash-pname">${tkEsc(e.address || e.name)}</b>
+          <span>${st.done}/${st.total} done${st.overdue.length ? ` · <em class="late">${st.overdue.length} overdue</em>` : ""} · finish ${tkFmtDate(st.finish)}</span></div>
+        <div class="tk-dash-acts"><button class="tk-btn gold" onclick="tkOpenProject('${tkEsc(e.id)}')">Open task plan →</button>${minBtn}</div></div>
+      <div class="tk-dash-list">${tkListHtml(e, plan)}</div>
+    </div>`;
+    return;
+  }
+  // Every task plan, one row each.
+  const today = tkToday(), w = tkWeekBounds();
+  const prow = (e) => {
+    const p = e.st.tasks, st = tkStats(p, e.st);
+    const week = p.items.filter(i => i.status !== "done" && !(i.due && i.due < today) && i.start && i.start <= w.sun).length;
+    const nxt = st.open[0];
+    return `<button class="tk-dplan" onclick="tkDashOpen('${tkEsc(e.id)}')">
+      <div class="tk-dplan-main"><b>${tkEsc(e.address || e.name)}</b>
+        <span>${e.address && e.name ? tkEsc(e.name) + " · " : ""}${st.done}/${st.total} done · finish ${tkFmtDate(st.finish)}${nxt ? ` · next: ${tkEsc(nxt.title)}` : ""}</span>
+        <div class="tk-prog"><i style="width:${st.pct}%"></i></div></div>
+      <div class="tk-dplan-side">${st.overdue.length ? `<span class="tk-st late">${st.overdue.length} overdue</span>` : ""}${week ? `<span class="tk-st doing">${week} this week</span>` : ""}${!st.overdue.length && !week ? `<span class="tk-st done">${st.pct === 100 ? "Complete" : "On track"}</span>` : ""}<i class="ti ti-chevron-right" aria-hidden="true"></i></div>
+    </button>`;
+  };
+  const order = plans.slice().sort((a, b) => tkStats(b.st.tasks, b.st).overdue.length - tkStats(a.st.tasks, a.st).overdue.length);
   host.innerHTML = `<div class="tk-dash">
-    <div class="tk-dash-h"><div><b>This week's tasks</b><span>${summary}</span></div>
-      <div class="tk-dash-acts"><button class="tk-btn" onclick="TK.view='all';navigateTo('tasks')">Open Tasks →</button>
-      <button class="tk-dash-x" onclick="tkDashToggle(true)" title="Minimize" aria-label="Minimize tasks"><i class="ti ti-chevron-up" aria-hidden="true"></i></button></div></div>
-    ${rows.length ? rows.map(r => tkRow(r, true)).join("") + (total > rows.length ? `<div class="tk-more">+ ${total - rows.length} more this week</div>` : "") : `<div class="tk-empty sm">Nothing due this week. Create a task plan from any saved estimate in Tasks.</div>`}
+    <div class="tk-dash-h"><div><b>Task plans</b><span>${summary}${plans.length ? ` · ${plans.length} plan${plans.length === 1 ? "" : "s"}` : ""}</span></div>
+      <div class="tk-dash-acts"><button class="tk-btn" onclick="TK.view='all';navigateTo('tasks')">Open Tasks →</button>${minBtn}</div></div>
+    ${order.length ? `<div class="tk-dplans">${order.map(prow).join("")}</div>` : `<div class="tk-empty sm">No task plans yet. Create one from any saved estimate in Tasks.</div>`}
   </div>`;
 }
 function tkDashCollapsed(){ try { return localStorage.getItem("rts_dash_tasks_min") === "1"; } catch(e){ return false; } }
