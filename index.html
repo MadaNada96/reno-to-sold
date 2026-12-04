@@ -18136,7 +18136,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-04-v30-invoice-photos";
+window.RTS_BUILD = "2026-12-05-v30b-task-scroll";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -30908,6 +30908,11 @@ function tkPanelSiblings(){
 }
 function tkRenderPanel(){
   const P = TK.panel; if(!P) return; const { p } = tkPanelEls();
+  // Same panel being redrawn (ticking a task, editing…) → keep the scroll position.
+  const oldBody = p.querySelector(".tk-p-body");
+  const keepTop = (oldBody && p.dataset.panelKey === P.kind + ":" + P.key) ? oldBody.scrollTop : 0;
+  p.dataset.panelKey = P.kind + ":" + P.key;
+  requestAnimationFrame(() => { const b = p.querySelector(".tk-p-body"); if(b && keepTop) b.scrollTop = keepTop; });
   const sibs = tkPanelSiblings(), idx = sibs.findIndex(g => g.key === P.key);
   if(idx === -1){ tkClosePanel(); return; }
   const g = sibs[idx], prev = sibs[idx - 1], next = sibs[idx + 1];
@@ -30944,6 +30949,7 @@ function tkRenderPanel(){
       ${next ? `<button class="blk-nav next" onclick="tkOpenPanel('${next.kind}','${tkEsc(next.key)}')"><small>Next ›</small>${tkEsc(next.name)}</button>` : `<span style="flex:1"></span>`}
       <button class="tk-btn gold blk-done" onclick="tkClosePanel()">Done</button>`}
     </div>`;
+  { const b = p.querySelector(".tk-p-body"); if(b && keepTop) b.scrollTop = keepTop; }
 }
 function tkRenderBoard(e, plan){
   const today = tkToday();
@@ -30979,10 +30985,14 @@ async function tkDeletePlan(id){
   if(!(await brandedConfirm("Delete this project's task plan? Tasks, statuses and dates will be removed. The estimate isn't affected.", { confirmLabel:"Delete plan", destructive:true }))) return;
   tkMutate(id, (s) => { delete s.tasks; }); tkRefresh();
 }
+/* Re-draw after a change WITHOUT moving you: the page and the open panel keep
+   their scroll position, so you can tick tasks off one after another. */
 function tkRefresh(){
+  const y = window.scrollY;
   try { if(typeof getCurrentRoute === "function" && getCurrentRoute() === "tasks") renderTasks(); } catch(e){}
   try { renderDashTasks(); } catch(e){}
   try { if(TK.panel) tkRenderPanel(); } catch(e){}
+  if(Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
 }
 function tkOpenEstimate(id){ try { loadEstimate(id); } catch(e){} navigateTo("estimator"); }
 function tkFromEstimate(){
