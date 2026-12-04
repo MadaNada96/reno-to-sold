@@ -18136,7 +18136,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-05-v30b-task-scroll";
+window.RTS_BUILD = "2026-12-05-v30c-keep-scroll";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -31038,7 +31038,22 @@ function tkNewSuggestions(id){
 }
 function tkOpenCreate(id){ const e = tkEntry(id); if(!e) return; TK.create = { id, mode:"create", kind:"suggested", sugs: tkSuggest(e.st), off: new Set(), start: tkNextMonday() }; tkRenderCreate(); }
 function tkOpenSync(id){ TK.create = { id, mode:"sync", sugs: tkNewSuggestions(id), off: new Set() }; tkRenderCreate(); }
+/* Redraw a pop-up without losing your place: remembers how far each scrolling
+   area inside it was scrolled and puts it back (ticking a box used to jump to the top). */
+function rtsKeepScroll(root, draw){
+  const SEL = ".modal, .modal-body, .tk-cr-groups, #tkDepList";
+  const before = root ? Array.from(root.querySelectorAll(SEL)).map(el => el.scrollTop) : [];
+  draw();
+  if(!root) return;
+  const restore = () => Array.from(root.querySelectorAll(SEL)).forEach((el, i) => { if(before[i]) el.scrollTop = before[i]; });
+  restore(); requestAnimationFrame(restore);
+}
 function tkRenderCreate(){
+  const _m = document.getElementById("tkCreateModal");
+  if(_m && _m.classList.contains("show")) return rtsKeepScroll(_m, _tkRenderCreate);
+  return _tkRenderCreate();
+}
+function _tkRenderCreate(){
   const c = TK.create, m = tkModal("tkCreateModal"), titles = TK_CAT_TITLE(), e = tkEntry(c.id);
   const groups = []; c.sugs.forEach(s => { let g = groups.find(x => x.cat === s.cat); if(!g){ g = { cat: s.cat, items: [] }; groups.push(g); } g.items.push(s); });
   const n = c.sugs.filter(s => !c.off.has(s.key)).length, blank = c.mode === "create" && c.kind === "blank";
@@ -31126,6 +31141,11 @@ function tkOpenEditor(id, tid, preset){
   tkRenderEditor();
 }
 function tkRenderEditor(){
+  const _m = document.getElementById("tkEditModal");
+  if(_m && _m.classList.contains("show")) return rtsKeepScroll(_m, _tkRenderEditor);
+  return _tkRenderEditor();
+}
+function _tkRenderEditor(){
   const E = TK.editing, d = E.d, plan = tkPlan(E.id), m = tkModal("tkEditModal");
   const others = plan.items.filter(i => i.id !== d.id);
   const deps = (d.after || []).filter(a => String(a).indexOf("phase:") !== 0).map(a => others.find(o => o.id === a)).filter(Boolean);
