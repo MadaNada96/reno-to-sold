@@ -18302,7 +18302,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-07-v32-client-portal";
+window.RTS_BUILD = "2026-12-07-v32b-client-invite";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -36950,9 +36950,10 @@ async function cptInvite(){
       await dbUpdate("client_projects", { id: r.project.id }, { published: pub, published_at: pub.version }, { prefer: "return=minimal" });
       r.project.published = pub; r.project.published_at = pub.version;
     }
-    cpToast(r && r.emailed ? "Invite sent to " + email : "Client added — the email didn't send");
-    if(r && r.texted && !["off", "sent"].includes(r.texted)) setTimeout(() => cpToast("Text not sent: " + (r.texted === "not_configured" ? "texting isn't set up yet" : r.texted.replace("_", " "))), 1800);
-    cptManageRefresh();
+    cptCloseManage();
+    if(r && r.emailed) cpToast("Invitation email sent to " + email, 3200);
+    else brandedAlert("The client was added, but the invitation email didn't send. Open Client portal on this estimate and tap “Resend invite”.");
+    if(r && r.texted && !["off", "sent", "not_configured"].includes(r.texted)) setTimeout(() => cpToast("Text not sent: " + r.texted.replace("_", " ")), 3400);
   } catch(e){ btn.disabled = false; btn.innerHTML = '<i class="ti ti-send" aria-hidden="true"></i>Send invite'; brandedAlert(e.message || String(e)); }
 }
 async function cptResend(pid){
