@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <script>
+try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = location.hash; } catch(e){}
+</script>
+<script>
 /* v28 device detection — runs before anything renders so the right layout is used
    from the first frame. Sets classes on <html>:
      dev-touch / dev-ios
@@ -103,6 +106,135 @@
   html.bid-response-mode body > *:not(#bidResponseView){ display:none !important; }
   html.bid-response-mode #bidResponseView{ display:block !important; }
   #bidResponseView{ display:none; }
+
+  /* ===== Client portal (v32) ===== */
+  html.rts-client .app, html.rts-client #dashTour, html.rts-client .mobile-topbar{ display:none !important; }
+  #cpPortal{ display:none; position:fixed; inset:0; z-index:90; overflow:auto; -webkit-overflow-scrolling:touch;
+    background:radial-gradient(1200px 500px at 50% -200px, rgba(212,175,106,.10), transparent 70%), var(--bg); color:var(--ink);
+    font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  html.rts-client #cpPortal{ display:block; }
+  body.show-estimate #cpPortal{ display:none !important; }
+  .cp-wrap{ max-width:980px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  .cp-top{ display:flex; align-items:center; gap:12px; padding:6px 0 14px; border-bottom:1px solid var(--line); }
+  .cp-top img{ height:38px; width:auto; flex:none; }
+  .cp-top .cp-who{ min-width:0; flex:1 1 auto; }
+  .cp-top .cp-who b{ display:block; color:var(--gold-bright); font-size:15px; letter-spacing:.04em; overflow-wrap:anywhere; }
+  .cp-top .cp-who span{ display:block; color:var(--muted); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; }
+  .cp-top .cp-menu{ display:flex; gap:6px; flex:none; }
+  .cp-btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:8px 14px; border-radius:8px;
+    border:1px solid var(--line-strong); background:var(--panel-2); color:var(--ink); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:none; }
+  .cp-btn:hover{ border-color:var(--gold-deep); }
+  .cp-btn.gold{ background:var(--gold-grad); color:#0a0a0a; border-color:transparent; font-weight:800; letter-spacing:.04em; }
+  .cp-btn.ghost{ background:transparent; }
+  .cp-btn.danger{ color:var(--danger); }
+  .cp-btn.sm{ min-height:34px; padding:6px 10px; font-size:12px; }
+  .cp-btn[disabled]{ opacity:.55; cursor:default; }
+  .cp-btn i{ font-size:16px; }
+  .cp-tabs{ display:flex; gap:6px; overflow-x:auto; padding:12px 0; position:sticky; top:0; z-index:2; background:linear-gradient(var(--bg) 80%, transparent); scrollbar-width:none; }
+  .cp-tabs::-webkit-scrollbar{ display:none; }
+  .cp-tab{ flex:none; display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px; border:1px solid var(--line-strong);
+    background:var(--panel); color:var(--ink); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .cp-tab.on{ background:var(--gold-grad); color:#0a0a0a; border-color:transparent; }
+  .cp-tab .cp-dot{ min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--danger); color:#fff; font-size:10.5px; display:inline-flex; align-items:center; justify-content:center; }
+  .cp-card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 12px; }
+  .cp-card h3{ margin:0 0 10px; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-bright); display:flex; align-items:center; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+  .cp-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap:12px; margin-bottom:12px; }
+  .cp-stat{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-width:0; }
+  .cp-stat .k{ font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .cp-stat .v{ font-size:22px; font-weight:800; color:var(--gold-bright); margin-top:4px; overflow-wrap:anywhere; }
+  .cp-stat .s{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .cp-stat.warn .v{ color:#f0b35a; } .cp-stat.ok .v{ color:#8fd19e; }
+  .cp-bar{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; margin-top:8px; }
+  .cp-bar i{ display:block; height:100%; background:var(--gold-grad); }
+  .cp-muted{ color:var(--muted); font-size:12.5px; }
+  .cp-empty{ color:var(--muted); font-size:13px; text-align:center; padding:22px 10px; }
+  .cp-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line); min-width:0; flex-wrap:wrap; }
+  .cp-row:first-of-type{ border-top:0; }
+  .cp-row .m{ flex:1 1 220px; min-width:0; }
+  .cp-row .m b{ display:block; font-size:14px; overflow-wrap:anywhere; }
+  .cp-row .m span{ display:block; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .cp-row .m .cp-mine-tag, .cp-row .m .cp-pill{ display:inline-block; }
+  .cp-row .amt{ font-weight:800; white-space:nowrap; text-align:right; }
+  .cp-row .acts{ display:flex; gap:6px; flex-wrap:wrap; }
+  .cp-pill{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.04em; white-space:nowrap;
+    border:1px solid var(--line-strong); color:var(--ink); background:var(--panel-2); }
+  .cp-pill.gold{ border-color:var(--gold-deep); color:var(--gold-bright); }
+  .cp-pill.ok{ border-color:#3d7a4c; color:#8fd19e; } .cp-pill.warn{ border-color:#8a6a2a; color:#f0b35a; } .cp-pill.bad{ border-color:#7a3d3d; color:var(--danger); }
+  .cp-tl{ list-style:none; margin:0; padding:0; }
+  .cp-tl li{ position:relative; padding:0 0 14px 22px; }
+  .cp-tl li::before{ content:""; position:absolute; left:5px; top:5px; width:9px; height:9px; border-radius:50%; background:var(--gold); }
+  .cp-tl li::after{ content:""; position:absolute; left:9px; top:16px; bottom:0; width:1px; background:var(--line-strong); }
+  .cp-tl li:last-child::after{ display:none; }
+  .cp-tl b{ display:block; font-size:13.5px; overflow-wrap:anywhere; }
+  .cp-tl span{ font-size:11.5px; color:var(--muted); }
+  .cp-tl p{ margin:4px 0 0; font-size:13px; white-space:pre-line; color:var(--ink); }
+  /* tasks */
+  .cp-task{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; background:var(--panel-2); }
+  .cp-task.mine{ border:1.5px solid var(--gold); background:linear-gradient(90deg, rgba(212,175,106,.16), rgba(212,175,106,.03)); box-shadow:var(--gold-glow); }
+  .cp-task.done{ opacity:.62; } .cp-task.done .t{ text-decoration:line-through; }
+  .cp-task .t{ font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+  .cp-task .d{ font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+  .cp-task .b{ flex:1 1 auto; min-width:0; }
+  .cp-task .r{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  .cp-check{ flex:none; width:30px; height:30px; border-radius:8px; border:2px solid var(--gold); background:transparent; color:#0a0a0a; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .cp-check.on{ background:var(--gold); }
+  .cp-check i{ font-size:18px; }
+  .cp-mine-tag{ display:inline-block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:#0a0a0a; background:var(--gold); padding:2px 7px; border-radius:4px; margin-right:6px; vertical-align:1px; }
+  .cp-phase{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-deep); font-weight:800; margin:14px 0 8px; }
+  /* forms */
+  .cp-f label{ display:block; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:12px 0 5px; font-weight:700; }
+  .cp-f input[type=text], .cp-f input[type=email], .cp-f input[type=tel], .cp-f input[type=number], .cp-f select, .cp-f textarea{
+    width:100%; box-sizing:border-box; background:var(--bg); color:var(--ink); border:1px solid var(--line-strong); border-radius:8px; padding:11px 12px; font:inherit; font-size:16px; }
+  .cp-f textarea{ min-height:110px; resize:vertical; }
+  .cp-seg{ display:flex; gap:6px; flex-wrap:wrap; }
+  .cp-seg button{ flex:1 1 90px; min-height:40px; border-radius:8px; border:1px solid var(--line-strong); background:var(--bg); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .cp-seg button.on{ border-color:var(--gold); background:rgba(212,175,106,.14); color:var(--gold-bright); }
+  .cp-ph{ display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; margin-top:8px; }
+  .cp-ph div{ position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:var(--panel-2); border:1px solid var(--line); }
+  .cp-ph img{ width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in; }
+  .cp-ph button{ position:absolute; top:4px; right:4px; width:26px; height:26px; border-radius:50%; border:0; background:rgba(0,0,0,.7); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .cp-toggle{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .cp-toggle:first-child{ border-top:0; }
+  .cp-toggle span{ font-size:13.5px; } .cp-toggle small{ display:block; color:var(--muted); font-size:11.5px; }
+  .cp-sw{ flex:none; position:relative; width:46px; height:26px; border-radius:13px; background:var(--line-strong); border:0; cursor:pointer; padding:0; }
+  .cp-sw::after{ content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
+  .cp-sw.on{ background:var(--gold); } .cp-sw.on::after{ left:23px; }
+  /* overlay sheets */
+  .cp-sheet{ position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.72); backdrop-filter:blur(4px); display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:max(16px, env(safe-area-inset-top)) 12px 24px; }
+  .cp-sheet > .cp-sheet-in{ width:100%; max-width:760px; background:var(--panel); border:1px solid var(--gold-deep); border-radius:14px; box-shadow:var(--shadow); color:var(--ink); }
+  .cp-sheet-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--panel); border-radius:14px 14px 0 0; z-index:1; }
+  .cp-sheet-h b{ color:var(--gold-bright); font-size:14px; letter-spacing:.08em; text-transform:uppercase; min-width:0; overflow-wrap:anywhere; }
+  .cp-sheet-b{ padding:14px 16px 18px; }
+  .cp-x{ flex:none; width:36px; height:36px; border-radius:8px; border:1px solid var(--line-strong); background:transparent; color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .cp-doc{ background:#fff; color:#0a0a0a; border-radius:8px; overflow:hidden; }
+  .cp-doc-scale{ transform-origin:top left; }
+  .cp-sig{ width:100%; height:170px; background:#fff; border-radius:8px; border:1px solid var(--line-strong); touch-action:none; display:block; }
+  .cp-approved{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; border:1.5px solid #3d7a4c; background:rgba(61,122,76,.12); border-radius:10px; padding:12px 14px; }
+  .cp-approved img{ height:54px; background:#fff; border-radius:6px; padding:2px 6px; }
+  .cp-note{ border-left:3px solid var(--gold); background:rgba(212,175,106,.08); padding:10px 12px; border-radius:0 8px 8px 0; font-size:13px; margin:10px 0; }
+  .cp-toast{ position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:2000; background:#000; color:var(--gold-bright); border:1px solid var(--gold); border-radius:8px; padding:11px 18px; font-size:13px; font-weight:600; max-width:90vw; text-align:center; box-shadow:var(--shadow); }
+  #estimateView .cp-only{ display:none; }
+  html.rts-client #estimateView .cp-only{ display:inline-flex; }
+  html.rts-client #estimateView .et-actions button[onclick="openEmailEstimateModal()"]{ display:none !important; }
+  /* admin side */
+  .sb-item .cp-badge{ margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--danger); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  #view-client-hub .cp-wrap{ padding-top:4px; }
+  .cp-req{ border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; background:var(--panel); }
+  .cp-req.new{ border-color:var(--gold-deep); box-shadow:var(--gold-glow); }
+  .cp-req-h{ display:flex; gap:10px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+  .cp-req-h b{ font-size:15px; overflow-wrap:anywhere; }
+  .cp-req-meta{ font-size:12px; color:var(--muted); margin-top:3px; overflow-wrap:anywhere; }
+  .cp-req-body{ font-size:13.5px; white-space:pre-line; margin:10px 0 4px; overflow-wrap:anywhere; }
+  .cp-price{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap:10px; align-items:end; margin-top:10px; }
+  .cp-unseen{ border-left:3px solid var(--gold); padding-left:10px; }
+  @media (max-width:560px){
+    .cp-top img{ height:26px; }
+    .cp-top .cp-who b{ font-size:13px; line-height:1.3; }
+    .cp-top .cp-who span{ font-size:10px; }
+    .cp-top .cp-menu .cp-btn span{ display:none; }
+    .cp-stat .v{ font-size:19px; }
+    .cp-row .amt{ text-align:left; }
+  }
 </style>
 <script>
 // Brokerage invitation links: #accept_invite=<id> — remember it, then
@@ -5303,6 +5435,11 @@
         <span class="sb-item-label">Tasks</span>
       </button>
 
+      <button class="sb-item" data-route="client-hub" data-team-only="true" data-label="Client portal" onclick="navigateTo('client-hub')">
+        <i class="ti ti-users-group" aria-hidden="true"></i>
+        <span class="sb-item-label">Client portal</span>
+      </button>
+
       <button class="sb-item" data-route="invoicing" data-feature="invoicing" data-label="Invoicing" onclick="navigateTo('invoicing')">
         <i class="ti ti-receipt" aria-hidden="true"></i>
         <span class="sb-item-label">Invoicing</span>
@@ -5381,6 +5518,9 @@
 
       <!-- Tasks view (v26) — project plans built from each estimate. Team only. -->
       <div id="view-tasks" class="view"></div>
+
+      <!-- Client portal hub (v32) — extra-work queue, client activity, clients. Team only. -->
+      <div id="view-client-hub" class="view"></div>
 
       <!-- My Submissions view — agents see their own submitted estimates with status. -->
       <div id="view-my-submissions" class="view">
@@ -5617,6 +5757,10 @@
           </button>
           <button onclick="openClientEstimate()">Print / PDF</button>
           <button onclick="openEmailEstimateModal()">Email to Client</button>
+          <button class="import-pdf-link" data-team-only="true" onclick="cpManageCurrent()" title="Invite the client to their portal, share the estimate, manage access">
+            <i class="ti ti-users-group" aria-hidden="true" style="font-size:15px;"></i>
+            <span>Client portal</span>
+          </button>
           <button data-admin-only="true" onclick="openContractorBid()" title="Send this estimate's scope to subcontractors and collect their pricing">
             <i class="ti ti-briefcase" style="font-size:14px;vertical-align:-2px;margin-right:5px;" aria-hidden="true"></i>Contractor Bid
           </button>
@@ -6091,6 +6235,7 @@
     <div class="et-actions">
       <button onclick="closeClientEstimate()">&larr; Back</button>
       <button onclick="openEmailEstimateModal()">Email to Client</button>
+      <button class="cp-only" onclick="cpEmailEstimate()"><i class="ti ti-mail" aria-hidden="true"></i> Email to me</button>
       <button onclick="cePrint()"><i class="ti ti-printer" aria-hidden="true"></i> Print</button>
       <button class="primary" id="ceDownloadBtn" onclick="ceDownload()"><i class="ti ti-download" aria-hidden="true"></i> Download PDF</button>
       <span id="ceStatus" class="ce-status" style="display:none;"></span>
@@ -7506,6 +7651,7 @@ window.addEventListener("beforeunload", () => { try { autosaveNow(); } catch(e){
 
 function saveEstimate(opts){
   opts = opts || {};
+  if(typeof cpIsClient === "function" && cpIsClient()) return;   // v32: client accounts are read-only
   /* Validation — require property name AND address AND sqft before
      saving a new estimate. This stops the "Untitled property" rows
      that used to clutter the Saved list. We only enforce on FIRST
@@ -7537,6 +7683,7 @@ function saveEstimate(opts){
   if(!opts.silent && !opts.auto) flash("Saved estimate: " + name);
   // Mirror to cloud if signed in (fire-and-forget — local save is the source of truth offline)
   if(currentUser && supa){ upsertCloudEstimate(entry); }
+  try { if(typeof cpQueueSync === "function") cpQueueSync(id); } catch(e){}   // v32: keep the client portal copy current
   // Keep any linked Expense Tracker project in sync with the estimate's
   // name / address / invoice. No-op if the user hasn't created a linked
   // tracker yet — does NOT auto-create one here, only updates existing.
@@ -12399,7 +12546,7 @@ function ceDownload(){
   rtsDeliverBlob(CE.blob, ceFilename(), CE.url);
 }
 function cePrint(){
-  try { renderClientEstimate(); } catch(e){}
+  try { if(!(typeof cpIsClient === "function" && cpIsClient())) renderClientEstimate(); } catch(e){}
   printEstimateViaIframe();
 }
 /* Hand a generated file to the user in the way that works on this device. */
@@ -12422,7 +12569,7 @@ function rtsDeliverBlob(blob, filename, existingUrl){
 }
 /* Shared by Print/PDF, Email to Client and the System check. */
 async function buildClientEstimatePdfBlob(){
-  if(typeof renderClientEstimate === "function") renderClientEstimate();
+  if(typeof renderClientEstimate === "function" && !(typeof cpIsClient === "function" && cpIsClient())) renderClientEstimate();
   const sheetEl = document.getElementById("estimateSheet");
   if(!sheetEl || !sheetEl.innerHTML.trim()) throw new Error("estimate sheet is empty");
   return await pdfFromNodeViaIframe({
@@ -18155,7 +18302,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-04-v31-task-list";
+window.RTS_BUILD = "2026-12-07-v32-client-portal";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -18333,6 +18480,7 @@ const ALL_FEATURES = [
 function canUse(feature){
   if(!currentProfile) return false;
   if(currentProfile.suspended) return false;
+  if(currentProfile.role === "client") return false;      // v32: clients only see the client portal
   // Subscription expiry check (admins exempt — their expiry is NULL)
   if(currentProfile.role !== "admin" && currentProfile.subscription_expires_at){
     if(new Date(currentProfile.subscription_expires_at) < new Date()) return false;
@@ -20890,6 +21038,10 @@ function applyAuthGate(){
   if(reason !== "not_signed_in"){ try { maybeAcceptBrokerageInvite(); } catch(e){} }
   if(!reason){
     if(overlay) overlay.style.display = "none";
+    try {
+      if(typeof cpIsClient === "function" && cpIsClient()) cpEnterClient();
+      else { if(typeof cpLeaveClient === "function") cpLeaveClient(); if(typeof cptStart === "function") cptStart(); }
+    } catch(e){ console.error("client portal gate:", e); }
     return;
   }
   if(!overlay){
@@ -23566,7 +23718,7 @@ async function confirmSubmissionDecision(){
 /* PRE-LISTING PACKAGES — the whole tool lives in packages/prelisting.js
    (loaded at the bottom of this file). Only small hooks stay here. */
 
-const VALID_ROUTES = ["dashboard", "estimator", "my-submissions", "bids", "invoicing", "tracker", "trim", "materials", "suppliers", "tasks", "packages", "brokerage", "brk-agents", "brk-seats", "brk-branding"];
+const VALID_ROUTES = ["dashboard", "client-hub", "estimator", "my-submissions", "bids", "invoicing", "tracker", "trim", "materials", "suppliers", "tasks", "packages", "brokerage", "brk-agents", "brk-seats", "brk-branding"];
 const DEFAULT_ROUTE = "dashboard";
 /* Tool routes — these use existing overlay/modal code rather than
    .view containers. The router opens/closes them via helper hooks
@@ -23635,6 +23787,7 @@ function closeAllToolOverlays(){
 }
 
 function renderRoute(){
+  if(typeof cpIsClient === "function" && cpIsClient()){ cpEnterClient(); return; }   // v32: clients never see the app
   const route = getCurrentRoute();
   // Pre-Listing Packages may be hosting estimator cards with a swapped
   // global `state` — always hand the estimator its own state back first.
@@ -23646,6 +23799,7 @@ function renderRoute(){
   }
   if(route === "brokerage"){ history.replaceState({route:"brk-agents"}, "", "#/brk-agents"); return renderRoute(); }
   if(route === "suppliers" && currentProfile && !isAdmin()){ history.replaceState({route:"dashboard"}, "", "#/dashboard"); return renderRoute(); }
+  if(route === "client-hub" && currentProfile && !(isAdmin() || isStaff())){ history.replaceState({route:"dashboard"}, "", "#/dashboard"); return renderRoute(); }
   if(route === "tasks" && currentProfile && !(isAdmin() || isStaff())){ history.replaceState({route:"dashboard"}, "", "#/dashboard"); return renderRoute(); }
   // Internal tools: the sidebar hides them, and a typed URL must not open them either.
   const _toolFeature = { materials:"materials_catalog", bids:"contractor_bids", invoicing:"invoicing", tracker:"expense_tracker", trim:"trim_calculator" }[route];
@@ -23702,6 +23856,8 @@ function renderRoute(){
     try { openSuppliers(); } catch(e){ console.error("route suppliers:", e); }
   } else if(route === "tasks"){
     try { renderTasks(); } catch(e){ console.error("route tasks:", e); }
+  } else if(route === "client-hub"){
+    try { renderClientHub(); } catch(e){ console.error("route client-hub:", e); }
   } else if(route === "trim"){
     try { renderTrim(); } catch(e){ console.error("route trim:", e); }
   } else if(route === "materials"){
@@ -28716,6 +28872,7 @@ function localToCloud(e){
 
 async function upsertCloudEstimate(entry){
   if(!currentUser || !supa) return;
+  if(typeof cpIsClient === "function" && cpIsClient()) return;
   rtsPendingMark("estimate", entry && entry.id, true);
   try{
     /* Bypasses supa.from() which hangs on the supabase-js code path.
@@ -30677,6 +30834,7 @@ function tkMutate(id, fn){
     e.savedAt = new Date().toISOString();
     persistSavedList(list);
     try { if(currentUser && supa) upsertCloudEstimate(e); } catch(err){}
+    try { if(typeof cpQueueSync === "function") cpQueueSync(id); } catch(err){}
   }
 }
 
@@ -33298,7 +33456,7 @@ async function _phCropDataUrl(blob, aspect, pxW){
   } finally { URL.revokeObjectURL(url); }
 }
 /* PDF page 2: header + photo grid, drawn straight onto the PDF. */
-async function invAddPhotoPage(pdf, inv){
+async function invAddPhotoPage(pdf, inv, addrOverride){
   const list = (inv.photos || []).slice(0, INV_PHOTO_MAX);
   const blobs = [];
   for(const p of list){ const b = await invPhotoBlob(p); if(b) blobs.push(b); }
@@ -33311,7 +33469,7 @@ async function invAddPhotoPage(pdf, inv){
   pdf.text("PROJECT PHOTOS", M + 0.18, M + 0.31);
   pdf.setFontSize(9); pdf.setFont("helvetica", "normal"); pdf.setTextColor(232, 201, 137);
   pdf.text("Invoice " + (inv.number || "") + "  ·  " + blobs.length + " photo" + (blobs.length === 1 ? "" : "s"), PW - M - 0.18, M + 0.31, { align: "right" });
-  const addr = String(state.propAddress || state.propName || "").trim();
+  const addr = String(addrOverride != null ? addrOverride : (state.propAddress || state.propName || "")).trim();
   pdf.setTextColor(60, 60, 60); pdf.setFontSize(10);
   if(addr) pdf.text(addr, M, M + 0.78, { maxWidth: PW - 2 * M });
   pdf.setDrawColor(212, 175, 106); pdf.setLineWidth(0.02); pdf.line(M, M + 0.92, PW - M, M + 0.92);
@@ -35848,6 +36006,1147 @@ window.ET={ flushPending:flushPendingTracker, goHome:goHome, openNewProject:open
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+</script>
+<script>
+/* ===== Client portal (v32) ===== */
+/* ======================================================================
+   CLIENT PORTAL (v32)
+   A client (profiles.role = "client") sees ONLY this portal: their
+   property's published estimate, sent invoices, extra-work requests,
+   tasks (if Reno to Sold shares them), documents and updates. Everything
+   they can read is limited by the database (row-level security); the only
+   things they can change go through checked database functions.
+   Tables: client_projects, client_requests, client_events,
+           client_documents, client_payments   (bucket: client-docs)
+   ====================================================================== */
+const CP = { list: [], pid: null, tab: "home", events: [], reqs: [], docs: [], pays: [], loaded: false, timer: null,
+             form: null, busy: false, approvalDraw: false };
+const CP_TABS = [
+  ["home", "Overview", "ti-home"], ["estimate", "Estimate", "ti-file-text"], ["invoices", "Invoices", "ti-receipt"],
+  ["requests", "Extra work", "ti-hammer"], ["tasks", "Tasks", "ti-list-check"], ["docs", "Documents", "ti-folder"]
+];
+const CP_DOC_BUCKET = "client-docs";
+function cpIsClient(){ return !!(typeof currentProfile !== "undefined" && currentProfile && currentProfile.role === "client" && !currentProfile.suspended); }
+function cpIsTeam(){ return !!(typeof currentProfile !== "undefined" && currentProfile && (currentProfile.role === "admin" || currentProfile.role === "staff") && !currentProfile.suspended); }
+const cpEsc = (s) => escapeHtml(String(s == null ? "" : s));
+function cpMoney(n){ return "$" + (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function cpDate(iso, withTime){
+  if(!iso) return "";
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + "T12:00:00") : new Date(iso);
+  if(isNaN(d)) return String(iso);
+  const o = { month: "short", day: "numeric", year: "numeric" };
+  if(withTime){ o.hour = "numeric"; o.minute = "2-digit"; }
+  return d.toLocaleString("en-CA", o);
+}
+function cpAgo(iso){
+  const t = new Date(iso).getTime(); if(!t) return "";
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if(s < 60) return "just now"; if(s < 3600) return Math.floor(s / 60) + " min ago";
+  if(s < 86400) return Math.floor(s / 3600) + " h ago"; if(s < 7 * 86400) return Math.floor(s / 86400) + " d ago";
+  return cpDate(iso);
+}
+function cpToast(msg, ms){
+  const t = document.createElement("div"); t.className = "cp-toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => { try { t.remove(); } catch(e){} }, ms || 2600);
+}
+function cpRpc(fn, args){ return restFetch("rpc/" + fn, { method: "POST", body: args || {} }); }
+function cpProj(){ return CP.list.find(p => p.id === CP.pid) || null; }
+function cpDeep(){
+  const h = window.RTS_CP_DEEP || location.hash || "";
+  const q = h.indexOf("?") >= 0 ? new URLSearchParams(h.slice(h.indexOf("?") + 1)) : new URLSearchParams("");
+  return { p: q.get("p"), t: q.get("t"), paid: q.get("paid") };
+}
+function cpSetHash(){
+  try { history.replaceState(null, "", "#/client?p=" + encodeURIComponent(CP.pid || "") + (CP.tab && CP.tab !== "home" ? "&t=" + CP.tab : "")); } catch(e){}
+}
+
+/* ---------- storage (authenticated) ---------- */
+async function cpStorageGet(bucket, path){
+  const token = getStoredAuthToken(); if(!token || !path) return null;
+  try {
+    await refreshStoredAuthToken(false);
+    const r = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/authenticated/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/"),
+      { headers: { Authorization: "Bearer " + getStoredAuthToken(), apikey: SUPABASE_ANON_KEY } });
+    return r.ok ? await r.blob() : null;
+  } catch(e){ return null; }
+}
+async function cpStoragePut(bucket, path, blob, type){
+  await refreshStoredAuthToken(false);
+  const r = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+    method: "POST", headers: { Authorization: "Bearer " + getStoredAuthToken(), apikey: SUPABASE_ANON_KEY, "Content-Type": type || blob.type || "application/octet-stream", "x-upsert": "true" }, body: blob });
+  if(!r.ok){ const t = await r.text().catch(() => ""); throw new Error("Upload failed (" + r.status + ") " + t.slice(0, 120)); }
+  return true;
+}
+const _cpImgUrls = {};
+async function cpImgUrl(bucket, path){
+  const k = bucket + "/" + path;
+  if(_cpImgUrls[k]) return _cpImgUrls[k];
+  const b = await cpStorageGet(bucket, path); if(!b) return "";
+  return (_cpImgUrls[k] = URL.createObjectURL(b));
+}
+async function cpFillImgs(root){
+  const imgs = Array.from((root || document).querySelectorAll("img[data-cp-src]"));
+  for(const im of imgs){
+    const [bucket, ...rest] = im.getAttribute("data-cp-src").split("/");
+    const u = await cpImgUrl(bucket, rest.join("/")); if(u) im.src = u;
+    im.removeAttribute("data-cp-src");
+  }
+}
+function cpViewImage(src){
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.onclick = () => s.remove();
+  s.innerHTML = `<img src="${cpEsc(src)}" alt="" style="max-width:100%;max-height:90vh;margin:auto;border-radius:8px;display:block;">`;
+  document.body.appendChild(s);
+}
+
+/* ======================================================================
+   Entering client mode
+   ====================================================================== */
+function cpEnterClient(){
+  document.documentElement.classList.add("rts-client");
+  let host = document.getElementById("cpPortal");
+  if(!host){ host = document.createElement("div"); host.id = "cpPortal"; document.body.appendChild(host); }
+  if(!CP.loaded){ host.innerHTML = `<div class="cp-wrap"><div class="cp-empty" style="padding-top:30vh;">Loading your project…</div></div>`; cpLoad(true); }
+}
+function cpLeaveClient(){ document.documentElement.classList.remove("rts-client"); }
+function cpSignOut(){
+  try { for(let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if(k && (/^sb-/.test(k) || /^rts_profile/.test(k))) localStorage.removeItem(k); } } catch(e){}
+  location.hash = ""; location.reload();
+}
+
+async function cpLoad(first){
+  try {
+    const list = await restFetch("client_projects?select=*&order=created_at.desc");
+    CP.list = Array.isArray(list) ? list : [];
+  } catch(e){
+    console.error("portal load:", e);
+    if(first){ const h = document.getElementById("cpPortal"); if(h) h.innerHTML = `<div class="cp-wrap"><div class="cp-card" style="margin-top:20vh;text-align:center;">We couldn't load your project (${cpEsc(e.message || e)}).<br><br><button class="cp-btn gold" onclick="cpLoad(true)">Try again</button> <button class="cp-btn ghost" onclick="cpSignOut()">Sign out</button></div></div>`; }
+    return;
+  }
+  const d = cpDeep();
+  if(first){
+    if(d.p && CP.list.some(p => p.id === d.p)) CP.pid = d.p;
+    if(d.t && CP_TABS.some(t => t[0] === d.t)) CP.tab = d.t;
+  }
+  if(!CP.pid || !CP.list.some(p => p.id === CP.pid)) CP.pid = CP.list[0] ? CP.list[0].id : null;
+  CP.loaded = true;
+  if(CP.pid){
+    await cpLoadDetail();
+    if(first){
+      cpRpc("client_portal_seen", { p: CP.pid }).catch(() => {});
+      if(d.paid){
+        cpToast("Thank you — your payment was received.", 4200);
+        const inv = (cpProj().invoices || []).find(i => i.id === d.paid);
+        callFn("client-portal", { action: "notify_admin", project_id: CP.pid, title: "Card payment made", message: "Paid online by card" + (inv ? " — invoice " + inv.number : "") + ".", urgent: false }).catch(() => {});
+      }
+    }
+  }
+  window.RTS_CP_DEEP = null;
+  cpRender(); cpSetHash();
+  if(!CP.timer) CP.timer = setInterval(() => { if(document.visibilityState === "visible" && cpIsClient() && !document.querySelector(".cp-sheet")) cpRefresh(); }, 30000);
+}
+async function cpLoadDetail(){
+  const pid = encodeURIComponent(CP.pid);
+  const [ev, rq, dc] = await Promise.all([
+    restFetch("client_events?select=*&project_id=eq." + pid + "&order=created_at.desc&limit=60").catch(() => []),
+    restFetch("client_requests?select=*&project_id=eq." + pid + "&order=created_at.desc").catch(() => []),
+    restFetch("client_documents?select=*&project_id=eq." + pid + "&order=created_at.desc").catch(() => [])
+  ]);
+  CP.events = ev || []; CP.reqs = rq || []; CP.docs = dc || [];
+}
+async function cpRefresh(){
+  const before = JSON.stringify([CP.list, CP.events, CP.reqs, CP.docs].map(x => x && x.length) ) + JSON.stringify((cpProj() || {}).updated_at);
+  try {
+    const list = await restFetch("client_projects?select=*&order=created_at.desc");
+    if(Array.isArray(list)) CP.list = list;
+    if(CP.pid) await cpLoadDetail();
+  } catch(e){ return; }
+  const after = JSON.stringify([CP.list, CP.events, CP.reqs, CP.docs].map(x => x && x.length)) + JSON.stringify((cpProj() || {}).updated_at);
+  if(before !== after){ const y = (document.getElementById("cpPortal") || {}).scrollTop; cpRender(); const h = document.getElementById("cpPortal"); if(h && y) h.scrollTop = y; }
+}
+function cpGo(tab){ CP.tab = tab; cpRender(); cpSetHash(); const h = document.getElementById("cpPortal"); if(h) h.scrollTop = 0; }
+async function cpSwitch(pid){ CP.pid = pid; CP.tab = "home"; await cpLoadDetail(); cpRender(); cpSetHash(); cpRpc("client_portal_seen", { p: pid }).catch(() => {}); }
+
+/* ---------- derived ---------- */
+function cpMyOpenTasks(p){ return ((p.tasks && p.tasks.items) || []).filter(t => t.assignee && t.assignee.type === "client" && t.status !== "done"); }
+function cpTaskStats(p){
+  const items = (p.tasks && p.tasks.items) || [];
+  const done = items.filter(t => t.status === "done").length;
+  const finish = items.reduce((m, t) => (t.due && t.due > m ? t.due : m), "");
+  const today = new Date().toISOString().slice(0, 10);
+  const next = items.filter(t => t.status !== "done").sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9")))[0] || null;
+  return { total: items.length, done, pct: items.length ? Math.round(done / items.length * 100) : 0, finish, next, late: items.filter(t => t.status !== "done" && t.due && t.due < today).length };
+}
+function cpMoneySum(p){
+  const invs = Array.isArray(p.invoices) ? p.invoices : [];
+  const m = p.money || {};
+  const balance = invs.reduce((a, i) => a + (+i.balance || 0), 0);
+  const paid = invs.reduce((a, i) => a + (+i.paid || 0), 0);
+  const invoiced = invs.reduce((a, i) => a + (+i.net || +i.total || 0), 0);
+  return { contract: +m.contract || (p.published && +p.published.total) || 0, changeOrders: +m.changeOrders || 0, invoiced, paid, balance,
+           overdue: invs.filter(i => +i.balance > 0 && i.due && i.due < new Date().toISOString().slice(0, 10)).length };
+}
+function cpApprovalCurrent(p){ return !!(p.approval && p.published && String(p.approval.version) === String(p.published.version)); }
+function cpPendingCount(p){
+  return CP.reqs.filter(r => r.status === "priced").length + (p.published && !cpApprovalCurrent(p) ? 1 : 0) + (p.show_tasks ? cpMyOpenTasks(p).length : 0);
+}
+
+/* ======================================================================
+   Render
+   ====================================================================== */
+function cpRender(){
+  const host = document.getElementById("cpPortal"); if(!host) return;
+  const p = cpProj();
+  const name = (currentProfile && (currentProfile.first_name || (currentProfile.full_name || "").split(" ")[0])) || "";
+  const top = `<div class="cp-top">
+      <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" onerror="this.style.display='none'">
+      <div class="cp-who"><span>Client portal${name ? " · " + cpEsc(name) : ""}</span><b>${p ? rtsAddr(p.property_address || p.estimate_name || "Your project") : "Reno to Sold"}</b></div>
+      <div class="cp-menu">
+        ${CP.list.length > 1 ? `<button class="cp-btn sm" onclick="cpPickProject()" title="Switch property"><i class="ti ti-building" aria-hidden="true"></i><span>Properties</span></button>` : ""}
+        ${p ? `<button class="cp-btn sm" onclick="cpPrefs()" title="Notifications"><i class="ti ti-bell" aria-hidden="true"></i><span>Alerts</span></button>` : ""}
+        <button class="cp-btn sm ghost" onclick="cpSignOut()" title="Sign out"><i class="ti ti-logout" aria-hidden="true"></i><span>Sign out</span></button>
+      </div></div>`;
+  if(!p){
+    host.innerHTML = `<div class="cp-wrap">${top}<div class="cp-card" style="margin-top:24px;text-align:center;">
+      <h3 style="justify-content:center;">Welcome</h3><p class="cp-muted">Your project isn't connected yet. Reno to Sold will link it shortly — you'll get an email when it's ready.<br><br>Questions? Call 647-500-0270.</p></div></div>`;
+    return;
+  }
+  const tabs = CP_TABS.filter(t => t[0] !== "tasks" || p.show_tasks);
+  if(!tabs.some(t => t[0] === CP.tab)) CP.tab = "home";
+  const dots = { estimate: p.published && !cpApprovalCurrent(p) ? 1 : 0, invoices: (p.invoices || []).filter(i => +i.balance > 0).length,
+                 requests: CP.reqs.filter(r => r.status === "priced").length, tasks: p.show_tasks ? cpMyOpenTasks(p).length : 0 };
+  const tabBar = `<div class="cp-tabs" role="tablist">${tabs.map(t => `<button class="cp-tab ${CP.tab === t[0] ? "on" : ""}" onclick="cpGo('${t[0]}')"><i class="ti ${t[2]}" aria-hidden="true"></i>${t[1]}${dots[t[0]] ? `<span class="cp-dot">${dots[t[0]]}</span>` : ""}</button>`).join("")}</div>`;
+  let body = "";
+  try {
+    body = ({ home: cpHome, estimate: cpEstimateTab, invoices: cpInvoicesTab, requests: cpRequestsTab, tasks: cpTasksTab, docs: cpDocsTab }[CP.tab] || cpHome)(p);
+  } catch(e){ console.error("portal render", e); body = `<div class="cp-card">Something went wrong showing this page. <button class="cp-btn sm" onclick="cpRefresh()">Reload</button></div>`; }
+  host.innerHTML = `<div class="cp-wrap">${top}${tabBar}${body}</div>`;
+  cpFillImgs(host);
+}
+
+function cpTimeline(limit){
+  const ev = CP.events.slice(0, limit || 12);
+  if(!ev.length) return `<div class="cp-empty">Updates about your project will appear here.</div>`;
+  return `<ul class="cp-tl">${ev.map(e => `<li><b>${cpEsc(e.title || "Update")}</b><span>${cpDate(e.created_at, true)}${e.from_client ? " · you" : ""}</span>${e.body ? `<p>${cpEsc(e.body)}</p>` : ""}</li>`).join("")}</ul>`;
+}
+function cpHome(p){
+  const m = cpMoneySum(p), ts = cpTaskStats(p);
+  const mine = p.show_tasks ? cpMyOpenTasks(p) : [];
+  const priced = CP.reqs.filter(r => r.status === "priced");
+  const needs = [];
+  if(p.published && !cpApprovalCurrent(p)) needs.push(`<div class="cp-row"><div class="m"><b>${p.approval ? "Your estimate was updated — please review and approve" : "Review and approve your estimate"}</b><span>Published ${cpDate(p.published_at)}</span></div><button class="cp-btn gold sm" onclick="cpGo('estimate')">Review</button></div>`);
+  priced.forEach(r => needs.push(`<div class="cp-row"><div class="m"><b>Price ready: ${cpEsc(r.title)}</b><span>${cpMoney(r.price)} + HST</span></div><button class="cp-btn gold sm" onclick="cpGo('requests')">Decide</button></div>`));
+  (p.invoices || []).filter(i => +i.balance > 0).forEach(i => needs.push(`<div class="cp-row"><div class="m"><b>Invoice ${cpEsc(i.number)} — ${cpMoney(i.balance)} due</b><span>${i.due ? "Due " + cpDate(i.due) : ""}</span></div><button class="cp-btn sm" onclick="cpGo('invoices')">View</button></div>`));
+  mine.forEach(t => needs.push(`<div class="cp-row"><div class="m"><b><span class="cp-mine-tag">Your task</span>${cpEsc(t.title)}</b><span>${t.due ? "Due " + cpDate(t.due) : ""}</span></div><button class="cp-btn sm" onclick="cpGo('tasks')">Open</button></div>`));
+  return `
+    <div class="cp-grid">
+      <div class="cp-stat ${cpApprovalCurrent(p) ? "ok" : ""}"><div class="k">Estimate</div><div class="v">${p.published ? cpMoney(p.published.total) : "—"}</div>
+        <div class="s">${!p.published ? "Being prepared" : cpApprovalCurrent(p) ? "Approved " + cpDate(p.approval.at) : "Waiting for your approval"}</div></div>
+      <div class="cp-stat ${m.balance > 0 ? "warn" : ""}"><div class="k">Balance due</div><div class="v">${cpMoney(m.balance)}</div><div class="s">${cpMoney(m.paid)} paid of ${cpMoney(m.invoiced)} invoiced</div></div>
+      ${p.show_tasks && ts.total ? `<div class="cp-stat"><div class="k">Progress</div><div class="v">${ts.pct}%</div><div class="s">${ts.done} of ${ts.total} tasks done${ts.finish ? " · finish " + cpDate(ts.finish) : ""}</div><div class="cp-bar"><i style="width:${ts.pct}%"></i></div></div>` : ""}
+      ${p.show_tasks && ts.next ? `<div class="cp-stat"><div class="k">Up next</div><div class="v" style="font-size:16px;">${cpEsc(ts.next.title)}</div><div class="s">${ts.next.due ? cpDate(ts.next.due) : ""}</div></div>` : ""}
+    </div>
+    <div class="cp-card"><h3>Needs your attention</h3>${needs.length ? needs.join("") : `<div class="cp-empty">You're all caught up ✓</div>`}</div>
+    <div class="cp-card"><h3>Updates <button class="cp-btn sm" onclick="cpGo('requests');setTimeout(cpNewRequest,50)"><i class="ti ti-plus" aria-hidden="true"></i>Request extra work</button></h3>${cpTimeline(15)}</div>`;
+}
+
+/* ---------- Estimate ---------- */
+function cpEstimateTab(p){
+  if(!p.published) return `<div class="cp-card"><h3>Your estimate</h3><div class="cp-empty">Your estimate is being finalized. We'll email you as soon as it's ready to view.</div></div>`;
+  const cur = cpApprovalCurrent(p);
+  const appr = p.approval ? `<div class="cp-approved"><img src="${cpEsc(p.approval.sig)}" alt="Signature"><div><b>${cur ? "Approved" : "Approved an earlier version"}</b><div class="cp-muted">${cpEsc(p.approval.name)} · ${cpDate(p.approval.at, true)}${p.approval.total ? " · " + cpMoney(p.approval.total) : ""}</div></div></div>` : "";
+  return `
+    <div class="cp-card"><h3>Your estimate <span class="cp-pill gold">${cpMoney(p.published.total)} incl. HST</span></h3>
+      <p class="cp-muted" style="margin:0 0 12px;">Last updated ${cpDate(p.published_at, true)}. This is a read-only copy.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="cp-btn gold" onclick="cpOpenEstimate()"><i class="ti ti-eye" aria-hidden="true"></i>View estimate</button>
+        <button class="cp-btn" onclick="cpOpenEstimate('pdf')"><i class="ti ti-download" aria-hidden="true"></i>Download PDF</button>
+        <button class="cp-btn" onclick="cpOpenEstimate('print')"><i class="ti ti-printer" aria-hidden="true"></i>Print</button>
+        <button class="cp-btn" onclick="cpEmailEstimate()"><i class="ti ti-mail" aria-hidden="true"></i>Email to me</button>
+      </div></div>
+    <div class="cp-card"><h3>Approval</h3>
+      ${appr}
+      ${cur ? `<p class="cp-muted" style="margin:10px 0 0;">Thank you — Reno to Sold has your signed approval.</p>`
+            : `<p style="margin:${appr ? "12px" : "0"} 0 12px;font-size:13.5px;">${p.approval ? "The estimate changed after you approved it. Please review the new version and approve again." : "Once you've reviewed the estimate, approve it here with your e-signature."}</p>
+               <button class="cp-btn gold" onclick="cpApprove()"><i class="ti ti-signature" aria-hidden="true"></i>Approve &amp; sign</button>`}
+    </div>`;
+}
+function cpLoadEstimateSheet(){
+  const p = cpProj(); if(!p || !p.published) return false;
+  const sheet = document.getElementById("estimateSheet"); if(!sheet) return false;
+  sheet.innerHTML = p.published.html || "";
+  try { state.propAddress = p.property_address || ""; state.propName = p.estimate_name || ""; } catch(e){}
+  return true;
+}
+function cpOpenEstimate(mode){
+  if(!cpLoadEstimateSheet()) return;
+  document.body.classList.add("show-estimate");
+  try { const v = document.getElementById("estimateView"); if(v) v.scrollTop = 0; } catch(e){}
+  if(mode === "print") cePrint();            // must stay inside the tap for phones
+  ceStartPdf().then(() => {
+    if(mode === "pdf") ceDownload();
+  });
+}
+async function cpEstimateBlob(){
+  if(CE.blob && !CE.busy) return CE.blob;
+  cpLoadEstimateSheet();
+  return await buildClientEstimatePdfBlob();
+}
+async function cpEmailMe(blob, filename, subject, body){
+  const to = (currentUser && currentUser.email) || (currentProfile && currentProfile.email);
+  if(!to){ brandedAlert("We don't have your email address."); return; }
+  const b64 = await blobToBase64(blob);
+  await callFn("email-estimate", { to: [to], subject, body, pdfBase64: b64, filename });
+  cpToast("Sent to " + to);
+}
+async function cpEmailEstimate(){
+  const p = cpProj(); if(!p) return;
+  cpToast("Preparing your PDF…", 1800);
+  try {
+    const blob = await cpEstimateBlob();
+    await cpEmailMe(blob, ceFilename(), "Your estimate — " + (p.property_address || p.estimate_name || ""),
+      "Hi,\n\nHere's a copy of your Reno to Sold estimate for " + (p.property_address || "your property") + ".\n\nYou can view it any time in your client portal: https://renotosold.homes/#/client?p=" + p.id + "\n\nReno to Sold Inc.");
+  } catch(e){ brandedAlert("Couldn't email the estimate: " + (e.message || e)); }
+}
+
+/* e-signature */
+function cpApprove(){
+  const p = cpProj(); if(!p) return;
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cpApproveSheet";
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:560px;"><div class="cp-sheet-h"><b>Approve &amp; sign</b><button class="cp-x" onclick="document.getElementById('cpApproveSheet').remove()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="cp-sheet-b cp-f">
+      <div class="cp-note">I have reviewed the estimate for <b>${cpEsc(p.property_address || p.estimate_name || "this property")}</b> totalling <b>${cpMoney(p.published.total)}</b> (incl. HST) dated ${cpDate(p.published_at)}, and I approve it.</div>
+      <label for="cpSigName">Your full name</label><input type="text" id="cpSigName" autocomplete="name" value="${cpEsc((currentProfile && currentProfile.full_name) || "")}">
+      <label>Sign below <button type="button" class="cp-btn sm ghost" style="float:right;min-height:26px;padding:2px 8px;margin-top:-6px;" onclick="cpSigClear()">Clear</button></label>
+      <canvas id="cpSigPad" class="cp-sig"></canvas>
+      <label style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);font-weight:500;margin-top:14px;"><input type="checkbox" id="cpSigAgree" style="width:20px;height:20px;flex:none;margin:0;"> I agree that this electronic signature is the same as my handwritten signature.</label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;"><button class="cp-btn ghost" onclick="document.getElementById('cpApproveSheet').remove()">Cancel</button><button class="cp-btn gold" id="cpSigGo" onclick="cpApproveSubmit()">Approve estimate</button></div>
+    </div></div>`;
+  document.body.appendChild(s);
+  cpSigInit();
+}
+function cpSigInit(){
+  const c = document.getElementById("cpSigPad"); if(!c) return;
+  const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext("2d"); g.scale(dpr, dpr); g.lineWidth = 2.4; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#111";
+  let down = false, last = null; CP.approvalDraw = false;
+  const pt = (e) => { const b = c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  c.onpointerdown = (e) => { down = true; last = pt(e); try { c.setPointerCapture(e.pointerId); } catch(_){} e.preventDefault(); };
+  c.onpointermove = (e) => { if(!down) return; const q = pt(e); g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(q.x, q.y); g.stroke(); last = q; CP.approvalDraw = true; e.preventDefault(); };
+  c.onpointerup = c.onpointercancel = () => { down = false; };
+}
+function cpSigClear(){ const c = document.getElementById("cpSigPad"); if(c){ c.getContext("2d").clearRect(0, 0, c.width, c.height); CP.approvalDraw = false; } }
+function cpSigDataUrl(){
+  const c = document.getElementById("cpSigPad");
+  const o = document.createElement("canvas"), w = 600, h = Math.round(600 * c.height / c.width);
+  o.width = w; o.height = h; const g = o.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(c, 0, 0, w, h);
+  return o.toDataURL("image/png");
+}
+async function cpApproveSubmit(){
+  const p = cpProj(); const name = (document.getElementById("cpSigName").value || "").trim();
+  if(!name){ brandedAlert("Please type your full name."); return; }
+  if(!CP.approvalDraw){ brandedAlert("Please sign in the box."); return; }
+  if(!document.getElementById("cpSigAgree").checked){ brandedAlert("Please tick the box to agree to sign electronically."); return; }
+  const btn = document.getElementById("cpSigGo"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const a = await cpRpc("client_approve_estimate", { p: p.id, signer: name, sig: cpSigDataUrl() });
+    p.approval = a;
+    callFn("client-portal", { action: "notify_admin", project_id: p.id, title: "Estimate approved", message: name + " approved and signed the estimate (" + cpMoney(p.published.total) + ").", urgent: true }).catch(() => {});
+    document.getElementById("cpApproveSheet").remove();
+    await cpLoadDetail(); cpRender(); cpToast("Approved — thank you!");
+  } catch(e){ btn.disabled = false; btn.textContent = "Approve estimate"; brandedAlert("Couldn't save your approval: " + (e.message || e)); }
+}
+
+/* ---------- Invoices ---------- */
+function cpInvStatus(i){
+  const today = new Date().toISOString().slice(0, 10);
+  if(+i.balance <= 0.004) return `<span class="cp-pill ok">Paid</span>`;
+  if(i.due && i.due < today) return `<span class="cp-pill bad">Overdue</span>`;
+  if(+i.paid > 0) return `<span class="cp-pill warn">Part paid</span>`;
+  return `<span class="cp-pill gold">Due ${i.due ? cpDate(i.due) : ""}</span>`;
+}
+function cpInvoicesTab(p){
+  const invs = Array.isArray(p.invoices) ? p.invoices : [];
+  const m = cpMoneySum(p);
+  const rows = invs.map(i => `<div class="cp-row">
+      <div class="m"><b>${cpEsc(i.label || "Invoice")}${i.changeOrder ? ` <span class="cp-pill">Change order</span>` : ""}</b><span>${cpEsc(i.number)} · issued ${cpDate(i.issued)}</span></div>
+      <div class="amt">${cpMoney(i.net != null ? i.net : i.total)}<div class="cp-muted" style="font-weight:500;">${+i.balance > 0 ? cpMoney(i.balance) + " due" : "paid"}</div></div>
+      ${cpInvStatus(i)}
+      <div class="acts" style="flex-basis:100%;">
+        <button class="cp-btn sm" onclick="cpViewInvoice('${cpEsc(i.id)}')"><i class="ti ti-eye" aria-hidden="true"></i>View</button>
+        <button class="cp-btn sm" onclick="cpInvoicePdf('${cpEsc(i.id)}','download')"><i class="ti ti-download" aria-hidden="true"></i>PDF</button>
+        <button class="cp-btn sm" onclick="cpInvoicePdf('${cpEsc(i.id)}','print')"><i class="ti ti-printer" aria-hidden="true"></i>Print</button>
+        <button class="cp-btn sm" onclick="cpInvoicePdf('${cpEsc(i.id)}','email')"><i class="ti ti-mail" aria-hidden="true"></i>Email to me</button>
+        ${+i.balance > 0 ? `<button class="cp-btn sm gold" onclick="cpPay('${cpEsc(i.id)}')"><i class="ti ti-credit-card" aria-hidden="true"></i>Pay ${cpMoney(i.balance)} by card</button>` : ""}
+      </div></div>`).join("");
+  return `
+    <div class="cp-grid">
+      <div class="cp-stat"><div class="k">Project total</div><div class="v">${cpMoney(m.contract + m.changeOrders)}</div><div class="s">${m.changeOrders ? cpMoney(m.contract) + " estimate + " + cpMoney(m.changeOrders) + " extras" : "incl. HST"}</div></div>
+      <div class="cp-stat"><div class="k">Invoiced</div><div class="v">${cpMoney(m.invoiced)}</div><div class="s">${invs.length} invoice${invs.length === 1 ? "" : "s"}</div></div>
+      <div class="cp-stat ok"><div class="k">Paid</div><div class="v">${cpMoney(m.paid)}</div></div>
+      <div class="cp-stat ${m.balance > 0 ? "warn" : ""}"><div class="k">Balance due</div><div class="v">${cpMoney(m.balance)}</div><div class="s">${m.overdue ? m.overdue + " overdue" : ""}</div></div>
+    </div>
+    <div class="cp-card"><h3>Invoices</h3>${rows || `<div class="cp-empty">No invoices yet. They'll appear here as soon as they're sent.</div>`}</div>`;
+}
+function cpInvById(id){ const p = cpProj(); return p && (p.invoices || []).find(i => i.id === id); }
+function cpInvoiceEl(i){
+  const wrap = document.createElement("div");
+  wrap.innerHTML = i.html || "<div style='padding:40px'>Invoice</div>";
+  const el = wrap.firstElementChild || wrap;
+  return el;
+}
+function cpViewInvoice(id){
+  const i = cpInvById(id); if(!i) return;
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cpInvSheet";
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:880px;"><div class="cp-sheet-h"><b>Invoice ${cpEsc(i.number)}</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><button class="cp-btn sm" onclick="cpInvoicePdf('${cpEsc(id)}','download')"><i class="ti ti-download" aria-hidden="true"></i></button><button class="cp-btn sm" onclick="cpInvoicePdf('${cpEsc(id)}','print')"><i class="ti ti-printer" aria-hidden="true"></i></button><button class="cp-x" onclick="document.getElementById('cpInvSheet').remove()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div></div>
+    <div class="cp-sheet-b"><div class="cp-doc" id="cpInvDoc"></div>
+      ${(i.photos || []).length ? `<h3 style="color:var(--gold-bright);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:16px 0 8px;">Project photos</h3><div class="cp-ph">${i.photos.map(ph => `<div><img alt="" data-cp-src="invoice-photos/${cpEsc(ph.path)}" onclick="cpViewImage(this.src)"></div>`).join("")}</div>` : ""}
+    </div></div>`;
+  document.body.appendChild(s);
+  const host = document.getElementById("cpInvDoc"), el = cpInvoiceEl(i);
+  const inner = document.createElement("div"); inner.className = "cp-doc-scale"; inner.appendChild(el); host.appendChild(inner);
+  const fit = () => { inner.style.transform = ""; inner.style.width = ""; const w = el.scrollWidth || 816, avail = host.clientWidth; const k = Math.min(1, avail / w); inner.style.width = w + "px"; inner.style.transform = "scale(" + k + ")"; host.style.height = Math.ceil(el.scrollHeight * k) + "px"; };
+  requestAnimationFrame(fit); setTimeout(fit, 300);
+  cpFillImgs(s);
+}
+async function cpInvoiceBlob(i){
+  const el = cpInvoiceEl(i);
+  document.body.appendChild(el);
+  const photos = (i.photos || []).map(ph => ({ id: "cp_" + ph.path, path: ph.path }));
+  try {
+    return await pdfFromElement({
+      sourceEl: el, filename: (i.number || "invoice") + ".pdf", marginInches: 0.4, orientation: "portrait", pageFormat: "letter", fitOnePage: true,
+      afterPages: photos.length ? (pdf) => invAddPhotoPage(pdf, { number: i.number, photos }, (cpProj() || {}).property_address || "") : null
+    });
+  } finally { try { el.remove(); } catch(e){} }
+}
+async function cpInvoicePdf(id, mode){
+  const i = cpInvById(id); if(!i) return;
+  if(mode === "print" && rtsIsTouchDevice()){ mode = "download"; cpToast("Opening the PDF — use Share → Print", 3000); }
+  if(mode === "print"){
+    const el = cpInvoiceEl(i); const box = document.createElement("div"); box.appendChild(el);
+    try { printNodeViaIframe(box, "", "body{background:#fff !important;margin:0;} @page{size:letter;margin:0.4in;}"); } catch(e){ brandedAlert("Print failed: " + (e.message || e)); }
+    return;
+  }
+  cpToast("Preparing PDF…", 1800);
+  try {
+    const blob = await cpInvoiceBlob(i);
+    if(mode === "email"){
+      const p = cpProj();
+      await cpEmailMe(blob, (i.number || "invoice") + ".pdf", "Invoice " + i.number + " — " + (p.property_address || ""),
+        "Hi,\n\nHere's a copy of invoice " + i.number + " (" + cpMoney(i.net != null ? i.net : i.total) + ") for " + (p.property_address || "your property") + ".\n\nView all your invoices in your client portal: https://renotosold.homes/#/client?p=" + p.id + "&t=invoices\n\nReno to Sold Inc.");
+    } else rtsDeliverBlob(blob, (i.number || "invoice") + ".pdf");
+  } catch(e){ brandedAlert("Couldn't make the PDF: " + (e.message || e)); }
+}
+async function cpPay(id){
+  const p = cpProj(), i = cpInvById(id); if(!p || !i) return;
+  const ok = await brandedConfirm("Pay " + cpMoney(i.balance) + " on invoice " + i.number + " by card?\n\nYou'll go to Stripe's secure checkout page and come back here when you're done.", { title: "Pay by card", confirmLabel: "Continue to payment" });
+  if(!ok) return;
+  cpToast("Opening secure checkout…", 2500);
+  try {
+    const r = await callFn("client-portal", { action: "pay_invoice", project_id: p.id, invoice_id: id });
+    if(r && r.url) location.href = r.url;
+  } catch(e){ brandedAlert(e.message || "Card payment couldn't start. Please try again or contact Reno to Sold."); }
+}
+
+/* ---------- Extra-work requests ---------- */
+const CP_REQ_STATUS = { new: ["Sent — awaiting price", "gold"], priced: ["Price ready — your decision", "warn"], approved: ["Approved", "ok"], declined: ["Declined", "bad"], cancelled: ["Cancelled", ""] };
+function cpRequestsTab(p){
+  const list = CP.reqs.map(r => {
+    const st = CP_REQ_STATUS[r.status] || [r.status, ""];
+    const total = r.price != null ? (+r.price) * (1 + (+r.hst_rate || 0.13)) : 0;
+    return `<div class="cp-card" style="${r.status === "priced" ? "border-color:var(--gold);box-shadow:var(--gold-glow);" : ""}">
+      <h3 style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);"><span style="min-width:0;overflow-wrap:anywhere;">${cpEsc(r.title)}</span><span class="cp-pill ${st[1]}">${st[0]}</span></h3>
+      <div class="cp-muted">${r.area ? cpEsc(r.area) + " · " : ""}${{ low: "Not urgent", normal: "Normal priority", high: "Urgent" }[r.urgency] || ""}${r.timing ? " · " + cpEsc(r.timing) : ""} · sent ${cpDate(r.created_at)}</div>
+      ${r.details ? `<p style="white-space:pre-line;font-size:13.5px;margin:10px 0 0;overflow-wrap:anywhere;">${cpEsc(r.details)}</p>` : ""}
+      ${(r.photos || []).length ? `<div class="cp-ph">${r.photos.map(ph => `<div><img alt="" data-cp-src="${CP_DOC_BUCKET}/${cpEsc(ph)}" onclick="cpViewImage(this.src)"></div>`).join("")}</div>` : ""}
+      ${r.price != null ? `<div class="cp-note"><b>Price: ${cpMoney(r.price)} + HST = ${cpMoney(total)}</b>${r.price_note ? `<div style="white-space:pre-line;margin-top:4px;">${cpEsc(r.price_note)}</div>` : ""}</div>` : ""}
+      ${r.status === "priced" ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="cp-btn gold" onclick="cpDecide('${r.id}','approved')"><i class="ti ti-check" aria-hidden="true"></i>Approve ${cpMoney(total)}</button><button class="cp-btn" onclick="cpDecide('${r.id}','declined')">Decline</button></div>` : ""}
+      ${r.status === "new" ? `<button class="cp-btn sm ghost" onclick="cpDecide('${r.id}','cancelled')">Cancel request</button>` : ""}
+      ${r.status === "approved" ? `<p class="cp-muted" style="margin:8px 0 0;">Approved ${cpDate(r.decided_at)} — added to your project as a change order.</p>` : ""}
+    </div>`;
+  }).join("");
+  return `<div class="cp-card"><h3>Extra work <button class="cp-btn gold sm" onclick="cpNewRequest()"><i class="ti ti-plus" aria-hidden="true"></i>New request</button></h3>
+      <p class="cp-muted" style="margin:0;">Need something added or changed? Send a request with details and photos. Reno to Sold will price it, and you approve or decline it here.</p></div>${list}`;
+}
+function cpAreas(p){
+  const a = (p.published && Array.isArray(p.published.sections) ? p.published.sections : []).slice();
+  ["Whole home", "Exterior", "Other"].forEach(x => { if(!a.includes(x)) a.push(x); });
+  return a;
+}
+function cpNewRequest(){
+  const p = cpProj(); if(!p) return;
+  CP.form = { area: "", title: "", details: "", urgency: "normal", timing: "", photos: [] };
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cpReqSheet";
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:620px;"><div class="cp-sheet-h"><b>Request extra work</b><button class="cp-x" onclick="cpCloseReq()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="cp-sheet-b cp-f">
+      <label for="cpReqArea">Area</label>
+      <select id="cpReqArea" onchange="CP.form.area=this.value"><option value="">Choose an area…</option>${cpAreas(p).map(a => `<option>${cpEsc(a)}</option>`).join("")}</select>
+      <label for="cpReqTitle">What do you need?</label>
+      <input type="text" id="cpReqTitle" maxlength="140" placeholder="e.g. Add 2 pot lights in the hallway" oninput="CP.form.title=this.value">
+      <label for="cpReqDetails">Details</label>
+      <textarea id="cpReqDetails" placeholder="Describe the work: sizes, finishes, model numbers, anything that helps us price it." oninput="CP.form.details=this.value"></textarea>
+      <label>How urgent?</label>
+      <div class="cp-seg" id="cpReqUrg">${[["low", "Not urgent"], ["normal", "Normal"], ["high", "Urgent"]].map(u => `<button type="button" data-v="${u[0]}" class="${u[0] === "normal" ? "on" : ""}" onclick="CP.form.urgency='${u[0]}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${u[1]}</button>`).join("")}</div>
+      <label for="cpReqTiming">Preferred timing (optional)</label>
+      <input type="text" id="cpReqTiming" maxlength="120" placeholder="e.g. Before the floors go in / by Jan 15" oninput="CP.form.timing=this.value">
+      <label>Photos (optional, up to 6)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="cp-btn sm" style="margin:0;text-transform:none;letter-spacing:0;color:var(--ink);"><i class="ti ti-camera" aria-hidden="true"></i>Take photo<input type="file" accept="image/*" capture="environment" hidden onchange="cpReqAddPhotos(this)"></label>
+        <label class="cp-btn sm" style="margin:0;text-transform:none;letter-spacing:0;color:var(--ink);"><i class="ti ti-photo" aria-hidden="true"></i>Choose photos<input type="file" accept="image/*" multiple hidden onchange="cpReqAddPhotos(this)"></label>
+      </div>
+      <div class="cp-ph" id="cpReqPh"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;"><button class="cp-btn ghost" onclick="cpCloseReq()">Cancel</button><button class="cp-btn gold" id="cpReqGo" onclick="cpSubmitRequest()">Send request</button></div>
+    </div></div>`;
+  document.body.appendChild(s);
+}
+function cpCloseReq(){ const s = document.getElementById("cpReqSheet"); if(s) s.remove(); (CP.form && CP.form.photos || []).forEach(x => { try { URL.revokeObjectURL(x.url); } catch(e){} }); CP.form = null; }
+async function cpReqAddPhotos(input){
+  const files = Array.from(input.files || []); input.value = "";
+  for(const f of files){
+    if(CP.form.photos.length >= 6){ cpToast("Up to 6 photos"); break; }
+    try { const r = await invCompressPhoto(f); CP.form.photos.push({ blob: r.blob, url: URL.createObjectURL(r.blob) }); }
+    catch(e){ cpToast(e.message || "That photo couldn't be read"); }
+  }
+  cpReqDrawPhotos();
+}
+function cpReqDrawPhotos(){
+  const h = document.getElementById("cpReqPh"); if(!h) return;
+  h.innerHTML = CP.form.photos.map((x, i) => `<div><img src="${x.url}" alt=""><button type="button" onclick="CP.form.photos.splice(${i},1);cpReqDrawPhotos()" aria-label="Remove photo"><i class="ti ti-x" aria-hidden="true"></i></button></div>`).join("");
+}
+async function cpSubmitRequest(){
+  const p = cpProj(), f = CP.form; if(!p || !f) return;
+  f.title = (f.title || "").trim();
+  if(!f.title){ brandedAlert("Please say what you need (the second box)."); return; }
+  if(!f.area){ brandedAlert("Please choose the area of the home."); return; }
+  const btn = document.getElementById("cpReqGo"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const paths = [];
+    for(const ph of f.photos){
+      const path = p.id + "/requests/" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      await cpStoragePut(CP_DOC_BUCKET, path, ph.blob, "image/jpeg"); paths.push(path);
+    }
+    await dbInsert("client_requests", { project_id: p.id, client_user_id: currentUser.id, area: f.area, title: f.title.slice(0, 140),
+      details: (f.details || "").trim().slice(0, 4000) || null, urgency: f.urgency, timing: (f.timing || "").trim().slice(0, 120) || null, photos: paths }, { prefer: "return=minimal" });
+    callFn("client-portal", { action: "notify_admin", project_id: p.id, title: "New extra-work request: " + f.title,
+      message: [f.area, ({ low: "Not urgent", normal: "Normal priority", high: "URGENT" })[f.urgency], f.timing ? "Timing: " + f.timing : "", "", f.details || "", paths.length ? paths.length + " photo(s) attached" : ""].filter((x, i) => x || i === 3).join("\n"),
+      urgent: f.urgency === "high" }).catch(() => {});
+    cpCloseReq(); await cpLoadDetail(); CP.tab = "requests"; cpRender(); cpToast("Request sent — we'll price it and let you know.");
+  } catch(e){ btn.disabled = false; btn.textContent = "Send request"; brandedAlert("Couldn't send your request: " + (e.message || e)); }
+}
+async function cpDecide(id, decision){
+  const r = CP.reqs.find(x => x.id === id); if(!r) return;
+  const total = r.price != null ? (+r.price) * (1 + (+r.hst_rate || 0.13)) : 0;
+  const msg = decision === "approved" ? "Approve \"" + r.title + "\" for " + cpMoney(total) + " (incl. HST)?\n\nIt will be added to your project as a change order."
+            : decision === "declined" ? "Decline \"" + r.title + "\"?" : "Cancel this request?";
+  if(!(await brandedConfirm(msg, { title: decision === "approved" ? "Approve extra work" : decision === "declined" ? "Decline" : "Cancel request", confirmLabel: decision === "approved" ? "Approve" : decision === "declined" ? "Decline" : "Cancel request" }))) return;
+  try {
+    await cpRpc("client_decide_request", { r: id, decision, note: null });
+    callFn("client-portal", { action: "notify_admin", project_id: r.project_id, title: (decision === "approved" ? "Approved: " : decision === "declined" ? "Declined: " : "Cancelled: ") + r.title,
+      message: r.price != null ? cpMoney(r.price) + " + HST" : "", urgent: decision === "approved" }).catch(() => {});
+    await cpLoadDetail(); cpRender(); cpToast(decision === "approved" ? "Approved — thank you!" : "Done");
+  } catch(e){ brandedAlert(e.message || String(e)); }
+}
+
+/* ---------- Tasks ---------- */
+const CP_PHASES = { pre: "Pre-construction", demo: "Demolition & prep", rough: "Rough-ins & structure", close: "Inspections & close-up", finish: "Finishes", handover: "Close-out & handover" };
+function cpTaskRow(t, mine){
+  const today = new Date().toISOString().slice(0, 10);
+  const late = t.status !== "done" && t.due && t.due < today;
+  const st = t.status === "done" ? `<span class="cp-pill ok">Done</span>` : late ? `<span class="cp-pill bad">Overdue</span>` : t.status === "doing" ? `<span class="cp-pill gold">In progress</span>` : t.status === "blocked" ? `<span class="cp-pill warn">On hold</span>` : `<span class="cp-pill">To do</span>`;
+  const who = t.assignee && t.assignee.name ? (t.assignee.type === "client" ? "You" : t.assignee.type === "trade" ? "Trade: " + t.assignee.name : "Reno to Sold") : "";
+  return `<div class="cp-task ${mine ? "mine" : ""} ${t.status === "done" ? "done" : ""}">
+    ${mine ? `<button class="cp-check ${t.status === "done" ? "on" : ""}" onclick="cpTick('${cpEsc(t.id)}',${t.status !== "done"})" aria-label="${t.status === "done" ? "Mark not done" : "Mark done"}">${t.status === "done" ? `<i class="ti ti-check" aria-hidden="true"></i>` : ""}</button>` : ""}
+    <div class="b"><div class="t">${mine ? `<span class="cp-mine-tag">Yours</span>` : ""}${cpEsc(t.title)}</div>
+      <div class="d">${t.start && t.start !== t.due && !t.milestone ? cpDate(t.start) + " → " : ""}${t.due ? cpDate(t.due) : ""}${who ? " · " + cpEsc(who) : ""}</div>
+      ${t.detail ? `<div class="d" style="color:var(--ink);opacity:.85;">${cpEsc(t.detail)}</div>` : ""}</div>
+    <div class="r">${st}</div></div>`;
+}
+function cpTasksTab(p){
+  if(!p.show_tasks) return `<div class="cp-card"><div class="cp-empty">Tasks aren't shared for this project.</div></div>`;
+  const items = (p.tasks && p.tasks.items) || [];
+  if(!items.length) return `<div class="cp-card"><h3>Tasks</h3><div class="cp-empty">The project plan will appear here once it's scheduled.</div></div>`;
+  const ts = cpTaskStats(p);
+  const isMine = (t) => t.assignee && t.assignee.type === "client";
+  const mine = items.filter(isMine).sort((a, b) => (a.status === "done") - (b.status === "done") || String(a.due || "").localeCompare(String(b.due || "")));
+  const byDate = (a, b) => String(a.start || a.due || "").localeCompare(String(b.start || b.due || ""));
+  const phases = {}; items.slice().sort(byDate).forEach(t => { (phases[t.phase || "other"] = phases[t.phase || "other"] || []).push(t); });
+  const order = Object.keys(CP_PHASES).concat(Object.keys(phases).filter(k => !CP_PHASES[k]));
+  return `<div class="cp-grid"><div class="cp-stat"><div class="k">Progress</div><div class="v">${ts.pct}%</div><div class="s">${ts.done} of ${ts.total} done${ts.late ? ` · ${ts.late} overdue` : ""}</div><div class="cp-bar"><i style="width:${ts.pct}%"></i></div></div>
+      <div class="cp-stat"><div class="k">Estimated finish</div><div class="v" style="font-size:18px;">${ts.finish ? cpDate(ts.finish) : "—"}</div><div class="s">Updates live as the plan changes</div></div></div>
+    ${mine.length ? `<div class="cp-card" style="border-color:var(--gold);"><h3>Your to-dos <span class="cp-pill gold">${mine.filter(t => t.status !== "done").length} open</span></h3><p class="cp-muted" style="margin:0 0 10px;">These are yours — tick them off when they're done and Reno to Sold is notified.</p>${mine.map(t => cpTaskRow(t, true)).join("")}</div>` : ""}
+    <div class="cp-card"><h3>Project plan</h3>${order.filter(k => phases[k]).map(k => `<div class="cp-phase">${cpEsc(CP_PHASES[k] || "Other")}</div>${phases[k].map(t => cpTaskRow(t, isMine(t))).join("")}`).join("")}</div>`;
+}
+async function cpTick(id, done){
+  const p = cpProj(); if(!p || CP.busy) return;
+  CP.busy = true;
+  const it = ((p.tasks && p.tasks.items) || []).find(t => t.id === id);
+  const prev = it ? it.status : null;
+  if(it){ it.status = done ? "done" : "todo"; const y = (document.getElementById("cpPortal") || {}).scrollTop; cpRender(); const h = document.getElementById("cpPortal"); if(h) h.scrollTop = y; }
+  try {
+    const t = await cpRpc("client_toggle_task", { p: p.id, task_id: id, done });
+    if(t) p.tasks = t;
+    if(done && it) callFn("client-portal", { action: "notify_admin", project_id: p.id, title: "Client finished a task: " + it.title, message: "", urgent: false }).catch(() => {});
+    cpToast(done ? "Marked done ✓" : "Marked not done");
+  } catch(e){ if(it) it.status = prev; brandedAlert(e.message || String(e)); }
+  CP.busy = false;
+  const y = (document.getElementById("cpPortal") || {}).scrollTop; cpRender(); const h = document.getElementById("cpPortal"); if(h) h.scrollTop = y;
+}
+
+/* ---------- Documents ---------- */
+function cpDocIcon(m){ m = String(m || ""); return /pdf/.test(m) ? "ti-file-type-pdf" : /image/.test(m) ? "ti-photo" : /sheet|excel|csv/.test(m) ? "ti-file-spreadsheet" : /word|doc/.test(m) ? "ti-file-text" : "ti-file"; }
+function cpSize(n){ n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+function cpDocsTab(p){
+  return `<div class="cp-card"><h3>Documents</h3>${CP.docs.length ? CP.docs.map(d => `<div class="cp-row"><i class="ti ${cpDocIcon(d.mime)}" style="font-size:24px;color:var(--gold);" aria-hidden="true"></i>
+      <div class="m"><b>${cpEsc(d.name)}</b><span>${cpDate(d.created_at)}${d.size ? " · " + cpSize(d.size) : ""}</span></div>
+      <button class="cp-btn sm" onclick="cpOpenDoc('${d.id}')"><i class="ti ti-download" aria-hidden="true"></i>Open</button></div>`).join("")
+    : `<div class="cp-empty">Contracts, permits, warranties and other project documents will appear here.</div>`}</div>`;
+}
+async function cpOpenDoc(id, list){
+  const d = (list || CP.docs).find(x => x.id === id); if(!d) return;
+  cpToast("Opening…", 1500);
+  const b = await cpStorageGet(CP_DOC_BUCKET, d.path);
+  if(!b){ brandedAlert("That document couldn't be opened. Please try again."); return; }
+  rtsDeliverBlob(b, d.name);
+}
+
+/* ---------- Prefs / project picker ---------- */
+function cpPrefs(){
+  const p = cpProj(); if(!p) return;
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cpPrefSheet";
+  const sw = (k, on, label, sub) => `<div class="cp-toggle"><span>${label}<small>${sub}</small></span><button class="cp-sw ${on ? "on" : ""}" data-k="${k}" onclick="this.classList.toggle('on')" aria-label="${label}"></button></div>`;
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:480px;"><div class="cp-sheet-h"><b>Notifications</b><button class="cp-x" onclick="document.getElementById('cpPrefSheet').remove()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="cp-sheet-b">${sw("email", p.notify_email, "Email me updates", cpEsc(p.client_email))}${sw("sms", p.notify_sms, "Text me updates", p.client_phone ? cpEsc(p.client_phone) + " · short text with a link" : "No mobile number on file — ask Reno to Sold to add it")}
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="cp-btn gold" onclick="cpSavePrefs()">Save</button></div></div></div>`;
+  document.body.appendChild(s);
+}
+async function cpSavePrefs(){
+  const p = cpProj(), s = document.getElementById("cpPrefSheet");
+  const em = s.querySelector('[data-k="email"]').classList.contains("on"), sm = s.querySelector('[data-k="sms"]').classList.contains("on");
+  try { await cpRpc("client_set_prefs", { p: p.id, by_email: em, by_sms: sm }); p.notify_email = em; p.notify_sms = sm; s.remove(); cpToast("Saved"); }
+  catch(e){ brandedAlert(e.message || String(e)); }
+}
+function cpPickProject(){
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cpPickSheet";
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:520px;"><div class="cp-sheet-h"><b>Your properties</b><button class="cp-x" onclick="document.getElementById('cpPickSheet').remove()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="cp-sheet-b">${CP.list.map(p => `<div class="cp-row"><div class="m"><b>${rtsAddr(p.property_address || p.estimate_name || "Project")}</b><span>${p.published ? "Estimate " + cpMoney(p.published.total) : "Estimate in progress"}</span></div><button class="cp-btn sm ${p.id === CP.pid ? "" : "gold"}" onclick="document.getElementById('cpPickSheet').remove();cpSwitch('${p.id}')">${p.id === CP.pid ? "Open" : "Switch"}</button></div>`).join("")}</div></div>`;
+  document.body.appendChild(s);
+}
+
+/* ======================================================================
+   CLIENT PORTAL — Reno to Sold side (admin + staff)
+   • "Client portal" button on the estimate → invite / manage the client
+   • Client hub (sidebar): extra-work queue, client activity, all clients
+   • Auto-sync: saving an estimate pushes its SENT invoices, task plan and
+     money summary to the client's copy (drafts and internal numbers never go)
+   • Applies what clients did: ticked tasks → the task plan, approved
+     requests → a change order, card payments → a recorded payment
+   ====================================================================== */
+const CPT = { projects: [], reqs: [], events: [], loaded: false, loading: null, tab: "requests", timer: null, status: null,
+              syncT: {}, fp: {}, processing: false, showClosed: false };
+
+function cptStart(){
+  if(!cpIsTeam()) return;
+  if(!CPT.loaded && !CPT.loading) cptLoad();
+  if(!CPT.timer) CPT.timer = setInterval(() => { if(document.visibilityState === "visible" && cpIsTeam()) cptLoad(true); }, 60000);
+}
+async function cptLoad(quiet){
+  if(CPT.loading) return CPT.loading;
+  CPT.loading = (async () => {
+    try {
+      const [pr, rq, ev] = await Promise.all([
+        restFetch("client_projects?select=*&order=created_at.desc"),
+        restFetch("client_requests?select=*&order=created_at.desc&limit=300"),
+        restFetch("client_events?select=*&from_client=eq.true&order=created_at.desc&limit=150")
+      ]);
+      CPT.projects = pr || []; CPT.reqs = rq || []; CPT.events = ev || []; CPT.loaded = true;
+      CPT.projects.forEach(p => { if(CPT.fp[p.id] == null) CPT.fp[p.id] = cptFingerprint(p); });
+    } catch(e){ if(!quiet) console.warn("client hub load:", e); }
+    finally { CPT.loading = null; }
+    cptBadge();
+    try { await cptProcess(); } catch(e){ console.warn("client hub process:", e); }
+    if(getCurrentRoute() === "client-hub" && !document.querySelector(".cp-sheet")) cptRender();
+  })();
+  return CPT.loading;
+}
+function cptProjFor(estId){ return CPT.projects.find(p => p.estimate_local_id === estId && p.status !== "archived") || null; }
+function cptProjById(id){ return CPT.projects.find(p => p.id === id) || null; }
+function cptBadgeCount(){
+  return CPT.reqs.filter(r => r.status === "new" || (!r.admin_seen && ["approved", "declined"].includes(r.status))).length
+       + CPT.events.filter(e => !e.admin_seen && !/^request_/.test(e.kind)).length;
+}
+function cptBadge(){
+  const btn = document.querySelector('.app-sidebar .sb-item[data-route="client-hub"]'); if(!btn) return;
+  let b = btn.querySelector(".cp-badge"); const n = cptBadgeCount();
+  if(!n){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement("span"); b.className = "cp-badge"; btn.appendChild(b); }
+  b.textContent = n > 99 ? "99+" : String(n);
+}
+
+/* ---------- change an estimate (live one or a saved one) ---------- */
+function cptMutate(id, fn){
+  if(state && state._id === id){
+    fn(state);
+    try { if(state.tasks && typeof tkSchedule === "function") tkSchedule(state.tasks); } catch(e){}
+    saveEstimate({ silent: true });
+    try { const r = getCurrentRoute(); if(r === "invoicing" && typeof renderInvoicing === "function") renderInvoicing(); if(r === "tasks" && typeof renderTasks === "function") renderTasks(); } catch(e){}
+    return true;
+  }
+  const list = loadSavedList(); const e = list.find(x => x.id === id); if(!e) return false;
+  e.state = e.state || {}; fn(e.state);
+  try { if(e.state.tasks && typeof tkSchedule === "function") tkSchedule(e.state.tasks); } catch(err){}
+  e.savedAt = new Date().toISOString(); persistSavedList(list);
+  try { if(currentUser && supa) upsertCloudEstimate(e); } catch(err){}
+  cpQueueSync(id);
+  return true;
+}
+function cptEstimateState(id){
+  if(state && state._id === id) return state;
+  const e = (loadSavedList() || []).find(x => x.id === id);
+  return e ? (e.state || {}) : null;
+}
+/* Run fn with the global estimate swapped to `st` (renderers read the global). */
+function cpWithState(st, fn){
+  if(st === state) return fn();
+  const saved = state;
+  const m = freshState(); deepMerge(m, JSON.parse(JSON.stringify(st || {})));
+  try { migrateOldEstimate(m); } catch(e){}
+  m._id = st && st._id;
+  state = m;
+  try { return fn(); } finally { state = saved; }
+}
+
+/* ---------- apply what clients did ---------- */
+async function cptProcess(){
+  if(CPT.processing || !cpIsTeam()) return;
+  CPT.processing = true;
+  try {
+    // 1) Tasks the client ticked
+    const evs = await restFetch("client_events?select=*&kind=eq.task&applied=eq.false&order=created_at.asc&limit=100").catch(() => []);
+    for(const e of (evs || [])){
+      const p = cptProjById(e.project_id); if(!p) continue;
+      const pl = e.payload || {};
+      const ok = cptMutate(p.estimate_local_id, (st) => {
+        const it = st.tasks && Array.isArray(st.tasks.items) ? st.tasks.items.find(t => t.id === pl.task_id) : null;
+        if(!it) return;
+        if(pl.done){ it.status = "done"; it.doneAt = new Date().toISOString().slice(0, 10); }
+        else { it.status = (pl.prev && pl.prev !== "done") ? pl.prev : "todo"; it.doneAt = ""; }
+      });
+      if(ok) await dbUpdate("client_events", { id: e.id }, { applied: true }, { prefer: "return=minimal" }).catch(() => {});
+    }
+    // 2) Approved extra work → change order on the estimate
+    for(const r of CPT.reqs.filter(x => x.status === "approved" && !x.change_order_id)){
+      const p = cptProjById(r.project_id); if(!p) continue;
+      let invId = null, invNo = null;
+      const ok = cptMutate(p.estimate_local_id, (st) => {
+        if(!Array.isArray(st.invoices)) st.invoices = [];
+        const exists = st.invoices.find(i => i.clientRequestId === r.id);
+        if(exists){ invId = exists.id; invNo = exists.number; return; }
+        const now = new Date().toISOString(), issued = todayISO();
+        const pre = Math.round((+r.price || 0) * 100) / 100, rate = (r.hst_rate != null ? +r.hst_rate : INVOICE_HST_RATE_DEFAULT);
+        const hst = Math.round(pre * rate * 100) / 100;
+        invId = "inv_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 1e6).toString(36);
+        invNo = cpWithState(st, () => nextInvoiceNumber());
+        st.invoices.push({
+          id: invId, number: invNo, milestone: "custom", milestoneLabel: r.title, milestoneDesc: "",
+          percent: 0,
+          lineItems: [{ id: newLineItemId(), desc: [r.area ? r.area + ": " + r.title : r.title, r.details || ""].filter(Boolean).join("\n").slice(0, 1500), amount: pre }],
+          amount: pre, hstRate: rate, hstAmount: hst, total: Math.round((pre + hst) * 100) / 100,
+          status: "draft", issuedDate: issued, dueDate: addDaysISO(issued, INVOICE_DUE_DAYS_DEFAULT),
+          paidDate: "", paymentMethod: "", notes: "Requested and approved by the client in the client portal on " + cpDate(r.decided_at) + ".",
+          clientRequestId: r.id, createdAt: now, updatedAt: now
+        });
+      });
+      if(ok && invId){
+        await dbUpdate("client_requests", { id: r.id }, { change_order_id: invId, updated_at: new Date().toISOString() }, { prefer: "return=minimal" }).catch(() => {});
+        r.change_order_id = invId;
+        callFn("client-portal", { action: "notify_client", project_id: p.id, kind: "change_order", tab: "requests",
+          title: "Change order added: " + r.title, message: "Thanks for approving \"" + r.title + "\" (" + cpMoney(r.price) + " + HST). It's been added to your project as change order " + invNo + "." }).catch(() => {});
+      }
+    }
+    // 3) Card payments made in the portal → recorded payments
+    const pays = await restFetch("client_payments?select=*&applied=eq.false&order=paid_at.asc").catch(() => []);
+    for(const y of (pays || [])){
+      const p = cptProjById(y.project_id); if(!p) continue;
+      const ok = cptMutate(p.estimate_local_id, (st) => {
+        if(!Array.isArray(st.payments)) st.payments = [];
+        if(st.payments.some(x => x.stripeSession === y.stripe_session_id)) return;
+        st.payments.push({ id: "pay_" + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36), date: String(y.paid_at || "").slice(0, 10) || todayISO(),
+          amount: +y.amount, method: "Card (client portal)", note: "Stripe " + (y.stripe_payment_intent || y.stripe_session_id || ""), stripeSession: y.stripe_session_id,
+          allocations: [{ invoiceId: y.invoice_id, amount: +y.amount }], createdAt: new Date().toISOString() });
+        st.paymentsV = 2;
+        const inv = (st.invoices || []).find(i => i.id === y.invoice_id);
+        if(inv && cpWithState(st, () => invoiceBalance(inv)) <= 0.004){ inv.status = "paid"; inv.paidDate = String(y.paid_at || "").slice(0, 10); inv.paymentMethod = "Card"; }
+      });
+      if(ok) await dbUpdate("client_payments", { id: y.id }, { applied: true }, { prefer: "return=minimal" }).catch(() => {});
+    }
+  } finally { CPT.processing = false; }
+}
+
+/* ---------- snapshot + auto-sync ---------- */
+function cpSnapshot(st){
+  return cpWithState(st, () => {
+    const invs = activeInvoices().filter(i => i.status !== "draft").map(i => {
+      let html = "";
+      try { const el = buildInvoicePdfEl(i); html = el.outerHTML; } catch(e){ console.warn("invoice snapshot", e); }
+      return { id: i.id, number: i.number, label: i.milestoneLabel || "Invoice", changeOrder: isChangeOrder(i), issued: i.issuedDate || "", due: i.dueDate || "",
+               total: +i.total || 0, net: invoiceNet(i), paid: paidOnInvoice(i), balance: invoiceBalance(i), status: i.status,
+               photos: (i.photos || []).filter(ph => ph.path).map(ph => ({ path: ph.path })), html };
+    });
+    const mo = projectMoney();
+    const tasks = state.tasks && Array.isArray(state.tasks.items) ? { startDate: state.tasks.startDate || "", items: state.tasks.items.map(t => ({
+      id: t.id, phase: t.phase || "", cat: t.cat || "", title: t.title || "", detail: t.detail || "",
+      assignee: t.assignee && t.assignee.type ? { type: t.assignee.type, name: t.assignee.name || "" } : null,
+      status: t.status || "todo", start: t.start || "", due: t.due || "", milestone: !!t.milestone, doneAt: t.doneAt || "" })) } : null;
+    return { invoices: invs, tasks, money: { contract: mo.estTotal, changeOrders: mo.coTotal, credits: mo.credits, projectTotal: mo.projectTotal },
+             photo_paths: [].concat(...invs.map(i => i.photos.map(ph => ph.path))) };
+  });
+}
+function cptFingerprint(o){ try { return JSON.stringify([o.invoices, o.tasks, o.money]).length + ":" + JSON.stringify([o.invoices, o.tasks, o.money]).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7); } catch(e){ return ""; } }
+function cpQueueSync(estId){
+  if(!estId || !cpIsTeam()) return;
+  clearTimeout(CPT.syncT[estId]);
+  CPT.syncT[estId] = setTimeout(() => cpSyncNow(estId).catch(e => console.warn("client sync:", e)), 2500);
+}
+async function cpSyncNow(estId, opts){
+  opts = opts || {};
+  if(!CPT.loaded) await cptLoad(true);
+  const p = cptProjFor(estId); if(!p) return false;
+  const st = cptEstimateState(estId); if(!st) return false;
+  // Apply anything the client did first, so we never overwrite it.
+  const [pe, pp] = await Promise.all([
+    restFetch("client_events?select=id&kind=eq.task&applied=eq.false&project_id=eq." + p.id).catch(() => []),
+    restFetch("client_payments?select=id&applied=eq.false&project_id=eq." + p.id).catch(() => [])
+  ]);
+  if((pe && pe.length) || (pp && pp.length)){ await cptProcess(); return cpSyncNow(estId, opts); }
+  const snap = cpSnapshot(st), fp = cptFingerprint(snap);
+  if(!opts.force && CPT.fp[p.id] === fp) return false;
+  const oldIds = new Set((p.invoices || []).map(i => i.id));
+  await dbUpdate("client_projects", { id: p.id }, Object.assign({}, snap, { updated_at: new Date().toISOString() }), { prefer: "return=minimal" });
+  const added = snap.invoices.filter(i => !oldIds.has(i.id));
+  Object.assign(p, snap); CPT.fp[p.id] = fp;
+  for(const i of added){
+    callFn("client-portal", { action: "notify_client", project_id: p.id, kind: "invoice", tab: "invoices",
+      title: "New invoice " + i.number, message: (i.label || "Invoice") + " — " + cpMoney(i.net) + (i.due ? ", due " + cpDate(i.due) : "") + ". You can view, download or pay it by card in your portal.",
+      sms: "Invoice " + i.number + " for " + cpMoney(i.net) + (i.due ? ", due " + cpDate(i.due) : "") }).catch(() => {});
+  }
+  return true;
+}
+
+/* ---------- publish the estimate ---------- */
+function cpPublishData(st){
+  return cpWithState(st, () => {
+    renderClientEstimate();
+    const sheet = document.getElementById("estimateSheet");
+    const html = sheet ? sheet.innerHTML : "";
+    const sections = sheet ? Array.from(sheet.querySelectorAll(".es-category-head")).map(n => n.textContent.trim()).filter(Boolean) : [];
+    const total = Math.round((computeTotals().total || 0) * 100) / 100;
+    return { html, total, sections: Array.from(new Set(sections)), version: new Date().toISOString(), title: (state.propName || state.propAddress || "Estimate") };
+  });
+}
+async function cptPublish(pid){
+  const p = cptProjById(pid); if(!p) return;
+  if(state && state._id === p.estimate_local_id) saveEstimate({ silent: true });
+  const st = cptEstimateState(p.estimate_local_id);
+  if(!st){ brandedAlert("This estimate isn't on this device yet. Open it from Saved estimates, then try again."); return; }
+  const first = !p.published;
+  const notify = await brandedConfirm((first ? "Share this estimate with " : "Update the estimate copy for ") + (p.client_name || p.client_email) + "?\n\n"
+    + (p.approval ? "They approved an earlier version — they'll be asked to review and approve again.\n\n" : "")
+    + "They'll get an email" + (p.notify_sms ? " and a text" : "") + " letting them know.", { title: first ? "Share estimate" : "Update client copy", confirmLabel: first ? "Share estimate" : "Update & notify" });
+  if(!notify) return;
+  try {
+    const pub = cpPublishData(st);
+    if(!pub.html) throw new Error("the estimate sheet came out empty");
+    await dbUpdate("client_projects", { id: p.id }, { published: pub, published_at: pub.version, estimate_name: st.propName || p.estimate_name, property_address: st.propAddress || p.property_address, updated_at: pub.version }, { prefer: "return=minimal" });
+    p.published = pub; p.published_at = pub.version;
+    await cpSyncNow(p.estimate_local_id, { force: true }).catch(() => {});
+    await callFn("client-portal", { action: "notify_client", project_id: p.id, kind: "estimate", tab: "estimate",
+      title: first ? "Your estimate is ready" : "Your estimate was updated",
+      message: "Total " + cpMoney(pub.total) + " (incl. HST). Review it in your portal — you can download, print, and approve it with your e-signature.",
+      sms: (first ? "Your estimate is ready" : "Your estimate was updated") + " (" + cpMoney(pub.total) + ")" }).catch(e => brandedAlert("Shared, but the notification didn't send: " + (e.message || e)));
+    cpToast(first ? "Estimate shared with client" : "Client copy updated");
+    cptManageRefresh();
+  } catch(e){ brandedAlert("Couldn't share the estimate: " + (e.message || e)); }
+}
+
+/* ======================================================================
+   Manage one client (from the estimate toolbar or the hub)
+   ====================================================================== */
+async function cpManageCurrent(){
+  if(!state || !state._id){ brandedAlert("Save this estimate first, then invite the client."); return; }
+  saveEstimate({ silent: true });
+  cptManage(state._id);
+}
+let _cptManageId = null;
+async function cptManage(estId){
+  _cptManageId = estId;
+  if(!CPT.loaded) await cptLoad(true);
+  if(!CPT.status) callFn("client-portal", { action: "status" }).then(s => { CPT.status = s; cptManageRefresh(); }).catch(() => {});
+  let s = document.getElementById("cptSheet");
+  if(!s){ s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cptSheet"; s.onclick = (e) => { if(e.target === s) cptCloseManage(); }; document.body.appendChild(s); }
+  cptManageRefresh();
+}
+function cptCloseManage(){ const s = document.getElementById("cptSheet"); if(s) s.remove(); _cptManageId = null; if(getCurrentRoute() === "client-hub") cptRender(); }
+function cptManageRefresh(){
+  const s = document.getElementById("cptSheet"); if(!s || !_cptManageId) return;
+  const estId = _cptManageId, st = cptEstimateState(estId) || {}, p = cptProjFor(estId);
+  const addr = st.propAddress || (p && p.property_address) || st.propName || "Estimate";
+  const smsNote = CPT.status ? (CPT.status.sms_ready ? "" : " — texting isn't switched on yet (Twilio keys needed)") : "";
+  const y = (s.querySelector(".cp-sheet-in") || {}).scrollTop;
+  let body;
+  if(!p){
+    const sel = (Array.isArray(st.sellers) ? st.sellers : []).find(x => x && (x.email || x.name)) || {};
+    body = `<div class="cp-f">
+      <p class="cp-muted" style="margin:0 0 6px;">Your client gets an email to create their account. They'll only ever see this property: the estimate you share, sent invoices, their requests, documents${" "}and — if you turn it on — the task plan.</p>
+      <label for="cptName">Client name</label><input type="text" id="cptName" value="${cpEsc(sel.name || "")}" autocomplete="off">
+      <label for="cptEmail">Client email</label><input type="email" id="cptEmail" value="${cpEsc(sel.email || "")}" autocomplete="off">
+      <label for="cptPhone">Mobile (for texts)</label><input type="tel" id="cptPhone" value="${cpEsc(sel.phone || "")}" autocomplete="off">
+      <div style="margin-top:12px;">
+        <div class="cp-toggle"><span>Show the task plan<small>Live tasks; theirs are highlighted and they can tick them off</small></span><button class="cp-sw" data-k="show_tasks" onclick="this.classList.toggle('on')"></button></div>
+        <div class="cp-toggle"><span>Email updates<small>New invoices, prices, estimate updates</small></span><button class="cp-sw on" data-k="notify_email" onclick="this.classList.toggle('on')"></button></div>
+        <div class="cp-toggle"><span>Text updates<small>Short text with a link${smsNote}</small></span><button class="cp-sw" data-k="notify_sms" onclick="this.classList.toggle('on')"></button></div>
+        <div class="cp-toggle"><span>Share the estimate now<small>Otherwise share it later with “Update client copy”</small></span><button class="cp-sw on" data-k="publish" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;"><button class="cp-btn ghost" onclick="cptCloseManage()">Cancel</button><button class="cp-btn gold" id="cptInviteGo" onclick="cptInvite()"><i class="ti ti-send" aria-hidden="true"></i>Send invite</button></div></div>`;
+  } else {
+    const sw = (k, label, sub) => `<div class="cp-toggle"><span>${label}<small>${sub}</small></span><button class="cp-sw ${p[k] ? "on" : ""}" onclick="cptSetFlag('${p.id}','${k}',!this.classList.contains('on'))"></button></div>`;
+    const reqs = CPT.reqs.filter(r => r.project_id === p.id);
+    const st8 = p.status === "invited" ? `<span class="cp-pill warn">Invited ${cpDate(p.invited_at)}</span>` : `<span class="cp-pill ok">Active${p.last_seen_at ? " · seen " + cpAgo(p.last_seen_at) : ""}</span>`;
+    const apprCur = cpApprovalCurrent(p);
+    body = `
+      <div class="cp-card" style="margin:0 0 12px;"><h3 style="text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px;">${cpEsc(p.client_name || p.client_email)} ${st8}</h3>
+        <div class="cp-muted">${cpEsc(p.client_email)}${p.client_phone ? " · " + cpEsc(p.client_phone) : ""}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="cp-btn sm" onclick="cptResend('${p.id}')"><i class="ti ti-mail-forward" aria-hidden="true"></i>Resend invite</button><button class="cp-btn sm" onclick="cptSendUpdate('${p.id}')"><i class="ti ti-message" aria-hidden="true"></i>Send an update</button><button class="cp-btn sm danger" onclick="cptRemove('${p.id}')"><i class="ti ti-user-off" aria-hidden="true"></i>Remove access</button></div></div>
+      <div class="cp-card" style="margin:0 0 12px;"><h3>Estimate</h3>
+        <div class="cp-muted">${p.published ? "Client copy from " + cpDate(p.published_at, true) + " · " + cpMoney(p.published.total) : "Not shared yet — the client can't see the estimate."}</div>
+        ${p.approval ? `<div class="cp-approved" style="margin-top:10px;"><img src="${cpEsc(p.approval.sig)}" alt=""><div><b>${apprCur ? "Approved" : "Approved an older version"}</b><div class="cp-muted">${cpEsc(p.approval.name)} · ${cpDate(p.approval.at, true)} · ${cpMoney(p.approval.total)}</div></div></div>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="cp-btn gold sm" onclick="cptPublish('${p.id}')"><i class="ti ti-upload" aria-hidden="true"></i>${p.published ? "Update client copy" : "Share estimate"}</button>
+          <button class="cp-btn sm" onclick="cptSyncClick('${p.estimate_local_id}')"><i class="ti ti-refresh" aria-hidden="true"></i>Sync invoices &amp; tasks</button></div>
+        <p class="cp-muted" style="margin:8px 0 0;">Sent invoices and the task plan update automatically when you save. Edits to the estimate stay private until you press “Update client copy”.</p></div>
+      <div class="cp-card" style="margin:0 0 12px;"><h3>Settings</h3>${sw("show_tasks", "Show the task plan", "Live; their tasks are highlighted and tickable")}${sw("notify_email", "Email updates", cpEsc(p.client_email))}${sw("notify_sms", "Text updates", (p.client_phone ? cpEsc(p.client_phone) : "No mobile number") + smsNote)}</div>
+      <div class="cp-card" style="margin:0 0 12px;"><h3>Documents <label class="cp-btn sm" style="margin:0;"><i class="ti ti-upload" aria-hidden="true"></i>Upload<input type="file" hidden multiple onchange="cptUploadDocs('${p.id}',this)"></label></h3><div id="cptDocs" class="cp-muted">Loading…</div></div>
+      <div class="cp-card" style="margin:0;"><h3>Extra-work requests</h3>${reqs.length ? reqs.map(r => `<div class="cp-row"><div class="m"><b>${cpEsc(r.title)}</b><span>${cpEsc((CP_REQ_STATUS[r.status] || [r.status])[0])}${r.price != null ? " · " + cpMoney(r.price) + " + HST" : ""} · ${cpDate(r.created_at)}</span></div></div>`).join("") : `<div class="cp-empty">None yet.</div>`}
+        ${reqs.some(r => r.status === "new") ? `<button class="cp-btn sm gold" onclick="cptCloseManage();CPT.tab='requests';navigateTo('client-hub')">Price requests →</button>` : ""}</div>`;
+  }
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:640px;"><div class="cp-sheet-h"><b>Client portal · ${rtsAddr(addr)}</b><button class="cp-x" onclick="cptCloseManage()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div><div class="cp-sheet-b">${body}</div></div>`;
+  if(y) s.querySelector(".cp-sheet-in").scrollTop = y;
+  if(p) cptLoadDocs(p.id);
+}
+async function cptInvite(){
+  const estId = _cptManageId, st = cptEstimateState(estId) || {}, s = document.getElementById("cptSheet");
+  const v = (id) => (document.getElementById(id).value || "").trim();
+  const on = (k) => s.querySelector('[data-k="' + k + '"]').classList.contains("on");
+  const email = v("cptEmail");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ brandedAlert("Enter the client's email address."); return; }
+  const btn = document.getElementById("cptInviteGo"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const r = await callFn("client-portal", { action: "invite", estimate_local_id: estId, estimate_name: st.propName || "", property_address: st.propAddress || "",
+      client_name: v("cptName"), client_email: email, client_phone: v("cptPhone"), show_tasks: on("show_tasks"), notify_email: on("notify_email"), notify_sms: on("notify_sms") });
+    if(r && r.project){ CPT.projects = CPT.projects.filter(x => x.id !== r.project.id); CPT.projects.unshift(r.project); }
+    await cpSyncNow(estId, { force: true }).catch(() => {});
+    if(on("publish") && r && r.project){
+      const pub = cpPublishData(cptEstimateState(estId));
+      await dbUpdate("client_projects", { id: r.project.id }, { published: pub, published_at: pub.version }, { prefer: "return=minimal" });
+      r.project.published = pub; r.project.published_at = pub.version;
+    }
+    cpToast(r && r.emailed ? "Invite sent to " + email : "Client added — the email didn't send");
+    if(r && r.texted && !["off", "sent"].includes(r.texted)) setTimeout(() => cpToast("Text not sent: " + (r.texted === "not_configured" ? "texting isn't set up yet" : r.texted.replace("_", " "))), 1800);
+    cptManageRefresh();
+  } catch(e){ btn.disabled = false; btn.innerHTML = '<i class="ti ti-send" aria-hidden="true"></i>Send invite'; brandedAlert(e.message || String(e)); }
+}
+async function cptResend(pid){
+  const p = cptProjById(pid); if(!p) return;
+  try {
+    const r = await callFn("client-portal", { action: "invite", project_id: p.id, estimate_local_id: p.estimate_local_id, estimate_name: p.estimate_name, property_address: p.property_address,
+      client_name: p.client_name, client_email: p.client_email, client_phone: p.client_phone, show_tasks: p.show_tasks, notify_email: p.notify_email, notify_sms: p.notify_sms });
+    if(r && r.project) Object.assign(p, r.project, { published: p.published });
+    cpToast(r && r.emailed ? "Invite re-sent" : "The email didn't send");
+    cptManageRefresh();
+  } catch(e){ brandedAlert(e.message || String(e)); }
+}
+async function cptSetFlag(pid, k, val){
+  const p = cptProjById(pid); if(!p) return;
+  try { await dbUpdate("client_projects", { id: pid }, { [k]: val, updated_at: new Date().toISOString() }, { prefer: "return=minimal" }); p[k] = val; if(k === "show_tasks" && val) cpSyncNow(p.estimate_local_id, { force: true }).catch(() => {}); }
+  catch(e){ brandedAlert(e.message || String(e)); }
+  cptManageRefresh();
+}
+async function cptSyncClick(estId){
+  try { if(state && state._id === estId) saveEstimate({ silent: true }); const ch = await cpSyncNow(estId, { force: true }); cpToast(ch ? "Client copy synced" : "Already up to date"); }
+  catch(e){ brandedAlert("Sync failed: " + (e.message || e)); }
+  cptManageRefresh();
+}
+async function cptSendUpdate(pid){
+  const p = cptProjById(pid); if(!p) return;
+  const title = await brandedPrompt("Headline for the update (shown in their portal, email" + (p.notify_sms ? " and text" : "") + ")", "", { title: "Send an update" });
+  if(!title) return;
+  const msg = await brandedPrompt("Message (optional)", "", { title: "Send an update" });
+  try { await callFn("client-portal", { action: "notify_client", project_id: pid, kind: "update", title: title.trim(), message: (msg || "").trim() }); cpToast("Update sent"); }
+  catch(e){ brandedAlert(e.message || String(e)); }
+}
+async function cptRemove(pid){
+  const p = cptProjById(pid); if(!p) return;
+  if(!(await brandedConfirm("Remove " + (p.client_name || p.client_email) + "'s access to this property?\n\nThey won't see it in their portal any more. Nothing on your estimate changes.", { title: "Remove access", confirmLabel: "Remove access" }))) return;
+  try { await dbUpdate("client_projects", { id: pid }, { status: "archived", updated_at: new Date().toISOString() }, { prefer: "return=minimal" }); p.status = "archived"; cpToast("Access removed"); }
+  catch(e){ brandedAlert(e.message || String(e)); }
+  cptManageRefresh();
+}
+/* documents */
+async function cptLoadDocs(pid){
+  const host = document.getElementById("cptDocs"); if(!host) return;
+  const docs = await restFetch("client_documents?select=*&project_id=eq." + pid + "&order=created_at.desc").catch(() => null);
+  CPT.docs = docs || [];
+  if(!docs){ host.textContent = "Couldn't load documents."; return; }
+  host.innerHTML = docs.length ? docs.map(d => `<div class="cp-row"><i class="ti ${cpDocIcon(d.mime)}" style="font-size:22px;color:var(--gold);" aria-hidden="true"></i><div class="m"><b>${cpEsc(d.name)}</b><span>${cpDate(d.created_at)}${d.size ? " · " + cpSize(d.size) : ""}</span></div>
+      <div class="acts"><button class="cp-btn sm" onclick="cpOpenDoc('${d.id}',CPT.docs)">Open</button><button class="cp-btn sm danger" onclick="cptDeleteDoc('${pid}','${d.id}')" aria-label="Remove"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div>`).join("")
+    : `<div class="cp-empty" style="padding:10px;">Upload contracts, permits, warranties, selections…</div>`;
+}
+async function cptUploadDocs(pid, input){
+  const files = Array.from(input.files || []); input.value = "";
+  if(!files.length) return;
+  const big = files.find(f => f.size > 25 * 1048576); if(big){ brandedAlert(big.name + " is over 25 MB."); return; }
+  let n = 0;
+  for(const f of files){
+    try {
+      const path = pid + "/docs/" + Date.now().toString(36) + "_" + String(f.name).replace(/[^\w.\-]+/g, "_").slice(-80);
+      cpToast("Uploading " + f.name + "…");
+      await cpStoragePut(CP_DOC_BUCKET, path, f, f.type);
+      await dbInsert("client_documents", { project_id: pid, name: f.name, path, mime: f.type || null, size: f.size }, { prefer: "return=minimal" });
+      n++;
+    } catch(e){ brandedAlert("Couldn't upload " + f.name + ": " + (e.message || e)); }
+  }
+  if(n){
+    callFn("client-portal", { action: "notify_client", project_id: pid, kind: "document", tab: "docs", title: n === 1 ? "New document: " + files[0].name : n + " new documents",
+      message: "Open your portal to view or download " + (n === 1 ? "it" : "them") + "." }).catch(() => {});
+    cpToast(n === 1 ? "Uploaded — client notified" : n + " files uploaded — client notified");
+  }
+  cptLoadDocs(pid);
+}
+async function cptDeleteDoc(pid, id){
+  const d = (CPT.docs || []).find(x => x.id === id); if(!d) return;
+  if(!(await brandedConfirm("Remove \"" + d.name + "\" from the client's documents? This deletes the file.", { title: "Remove document", confirmLabel: "Remove" }))) return;
+  try {
+    await refreshStoredAuthToken(false);
+    await fetch(SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/" + CP_DOC_BUCKET, { method: "DELETE", headers: { Authorization: "Bearer " + getStoredAuthToken(), apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: [d.path] }) }).catch(() => {});
+    await dbDelete("client_documents", { id });
+  } catch(e){ brandedAlert(e.message || String(e)); }
+  cptLoadDocs(pid);
+}
+
+/* ======================================================================
+   Client hub page (#/client-hub)
+   ====================================================================== */
+function renderClientHub(){ cptRender(); if(!CPT.loaded || Date.now() - (CPT._t || 0) > 15000){ CPT._t = Date.now(); cptLoad(true); } }
+function cptRender(){
+  const host = document.getElementById("view-client-hub"); if(!host) return;
+  if(!cpIsTeam()){ host.innerHTML = ""; return; }
+  const nNew = CPT.reqs.filter(r => r.status === "new").length, nEv = CPT.events.filter(e => !e.admin_seen).length;
+  const tabs = [["requests", "Requests", nNew], ["activity", "Client activity", nEv], ["clients", "Clients", 0]];
+  let body = "";
+  if(!CPT.loaded) body = `<div class="cp-empty">Loading…</div>`;
+  else if(CPT.tab === "activity") body = cptActivity();
+  else if(CPT.tab === "clients") body = cptClients();
+  else body = cptRequests();
+  host.innerHTML = `<div class="cp-wrap" style="max-width:1000px;">
+    <h2 style="font-size:18px;font-weight:700;color:var(--gold-bright);letter-spacing:.06em;margin:6px 0 4px;text-transform:uppercase;">Client portal</h2>
+    <p class="cp-muted" style="margin:0 0 6px;">Price extra-work requests, see what clients did, and manage who has access.</p>
+    <div class="cp-tabs" style="position:static;background:none;">${tabs.map(t => `<button class="cp-tab ${CPT.tab === t[0] ? "on" : ""}" onclick="CPT.tab='${t[0]}';cptRender()">${t[1]}${t[2] ? `<span class="cp-dot">${t[2]}</span>` : ""}</button>`).join("")}
+      <button class="cp-tab" onclick="cptLoad().then(cptRender)" title="Refresh"><i class="ti ti-refresh" aria-hidden="true"></i></button></div>
+    ${body}</div>`;
+  cpFillImgs(host);
+}
+function cptWhere(pid){ const p = cptProjById(pid); return p ? (p.client_name || p.client_email) + " · " + (p.property_address || p.estimate_name || "") : ""; }
+function cptReqCard(r){
+  const st = CP_REQ_STATUS[r.status] || [r.status, ""];
+  const total = r.price != null ? (+r.price) * (1 + (+r.hst_rate || 0.13)) : 0;
+  const urg = { low: "Not urgent", normal: "Normal", high: "URGENT" }[r.urgency] || "";
+  return `<div class="cp-req ${r.status === "new" ? "new" : ""}">
+    <div class="cp-req-h"><div style="min-width:0;"><b>${cpEsc(r.title)}</b><div class="cp-req-meta">${cpEsc(cptWhere(r.project_id))}</div>
+      <div class="cp-req-meta">${r.area ? cpEsc(r.area) + " · " : ""}<span style="${r.urgency === "high" ? "color:var(--danger);font-weight:700;" : ""}">${urg}</span>${r.timing ? " · " + cpEsc(r.timing) : ""} · ${cpDate(r.created_at, true)}</div></div>
+      <span class="cp-pill ${st[1]}">${st[0]}</span></div>
+    ${r.details ? `<div class="cp-req-body">${cpEsc(r.details)}</div>` : ""}
+    ${(r.photos || []).length ? `<div class="cp-ph">${r.photos.map(ph => `<div><img alt="" data-cp-src="${CP_DOC_BUCKET}/${cpEsc(ph)}" onclick="cpViewImage(this.src)"></div>`).join("")}</div>` : ""}
+    ${r.status === "new" ? `<div class="cp-price cp-f">
+        <div><label for="cptP_${r.id}" style="margin-top:0;">Price before HST</label><input type="number" inputmode="decimal" step="any" min="0" id="cptP_${r.id}" placeholder="0.00" oninput="document.getElementById('cptT_${r.id}').textContent='= '+cpMoney((+this.value||0)*1.13)+' incl. HST'"></div>
+        <div class="cp-muted" id="cptT_${r.id}" style="padding-bottom:12px;">= $0.00 incl. HST</div></div>
+      <div class="cp-f"><label for="cptN_${r.id}">Note to the client (optional)</label><textarea id="cptN_${r.id}" style="min-height:70px;" placeholder="What's included, timing, anything they should know"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;"><button class="cp-btn sm ghost" onclick="cptDeclineReq('${r.id}')">Can't do this</button><button class="cp-btn gold" onclick="cptPrice('${r.id}')"><i class="ti ti-send" aria-hidden="true"></i>Send price to client</button></div>` : ""}
+    ${r.price != null && r.status !== "new" ? `<div class="cp-note">${cpMoney(r.price)} + HST = <b>${cpMoney(total)}</b>${r.price_note ? `<div style="white-space:pre-line;">${cpEsc(r.price_note)}</div>` : ""}</div>` : ""}
+    ${r.status === "approved" ? `<div class="cp-muted">${r.change_order_id ? "Change order created on the estimate (draft) — send it from Invoicing when you're ready." : "Creating the change order…"}</div>` : ""}
+    ${r.status === "priced" ? `<div style="display:flex;justify-content:flex-end;"><button class="cp-btn sm ghost" onclick="cptReprice('${r.id}')">Change price</button></div>` : ""}
+  </div>`;
+}
+function cptRequests(){
+  const by = (s) => CPT.reqs.filter(r => s.includes(r.status));
+  const nw = by(["new"]), pr = by(["priced"]), ap = by(["approved"]).slice(0, 25), cl = by(["declined", "cancelled"]);
+  // Seeing the list counts as seeing approvals/declines
+  const unseen = CPT.reqs.filter(r => !r.admin_seen && ["approved", "declined", "cancelled"].includes(r.status));
+  if(unseen.length) setTimeout(() => { unseen.forEach(r => { r.admin_seen = true; dbUpdate("client_requests", { id: r.id }, { admin_seen: true }, { prefer: "return=minimal" }).catch(() => {}); }); cptBadge(); }, 1500);
+  const sec = (t, arr, empty) => `<div class="cp-phase" style="font-size:12px;">${t} · ${arr.length}</div>${arr.length ? arr.map(cptReqCard).join("") : `<div class="cp-empty" style="padding:8px;">${empty}</div>`}`;
+  return sec("Needs a price", nw, "No new requests 🎉") + sec("Waiting for the client", pr, "Nothing waiting.") + sec("Approved", ap, "None yet.")
+    + (cl.length ? `<button class="cp-btn sm ghost" style="margin-top:8px;" onclick="CPT.showClosed=!CPT.showClosed;cptRender()">${CPT.showClosed ? "Hide" : "Show"} declined / cancelled (${cl.length})</button>${CPT.showClosed ? cl.map(cptReqCard).join("") : ""}` : "");
+}
+async function cptPrice(id, repricing){
+  const r = CPT.reqs.find(x => x.id === id); if(!r) return;
+  let price, note;
+  if(repricing){
+    const v = await brandedPrompt("New price before HST for \"" + r.title + "\"", String(r.price || ""), { title: "Change price" }); if(v == null) return;
+    price = +String(v).replace(/[^\d.]/g, ""); note = r.price_note || "";
+  } else {
+    price = +String((document.getElementById("cptP_" + id) || {}).value || "").replace(/[^\d.]/g, "");
+    note = ((document.getElementById("cptN_" + id) || {}).value || "").trim();
+  }
+  if(!(price > 0)){ brandedAlert("Enter the price before HST."); return; }
+  const total = price * 1.13;
+  if(!(await brandedConfirm("Send " + cpMoney(price) + " + HST = " + cpMoney(total) + " to " + (cptWhere(r.project_id).split(" · ")[0] || "the client") + " for \"" + r.title + "\"?", { title: "Send price", confirmLabel: "Send price" }))) return;
+  try {
+    await dbUpdate("client_requests", { id }, { status: "priced", price, hst_rate: 0.13, price_note: note || null, priced_at: new Date().toISOString(), admin_seen: true, updated_at: new Date().toISOString() }, { prefer: "return=minimal" });
+    Object.assign(r, { status: "priced", price, hst_rate: 0.13, price_note: note || null });
+    await callFn("client-portal", { action: "notify_client", project_id: r.project_id, kind: "request_priced", tab: "requests",
+      title: "Price ready: " + r.title, message: cpMoney(price) + " + HST = " + cpMoney(total) + "." + (note ? "\n\n" + note : "") + "\n\nApprove or decline it in your portal.",
+      sms: "Price for \"" + r.title + "\": " + cpMoney(total) + " incl. HST — approve or decline in your portal" }).catch(e => brandedAlert("Saved, but the client notification failed: " + (e.message || e)));
+    cpToast("Price sent"); cptBadge(); cptRender();
+  } catch(e){ brandedAlert(e.message || String(e)); }
+}
+function cptReprice(id){ cptPrice(id, true); }
+async function cptDeclineReq(id){
+  const r = CPT.reqs.find(x => x.id === id); if(!r) return;
+  const why = await brandedPrompt("Let the client know why (optional)", "", { title: "Can't do \"" + r.title + "\"" });
+  if(why == null) return;
+  try {
+    await dbUpdate("client_requests", { id }, { status: "declined", price_note: why || "Reno to Sold can't take this on.", decided_at: new Date().toISOString(), admin_seen: true, updated_at: new Date().toISOString() }, { prefer: "return=minimal" });
+    r.status = "declined";
+    callFn("client-portal", { action: "notify_client", project_id: r.project_id, kind: "request_declined", tab: "requests", title: "About your request: " + r.title, message: why || "Unfortunately we can't take this one on. Give us a call to talk about options." }).catch(() => {});
+    cptBadge(); cptRender();
+  } catch(e){ brandedAlert(e.message || String(e)); }
+}
+function cptActivity(){
+  const ev = CPT.events;
+  const unseen = ev.filter(e => !e.admin_seen).length;
+  return `<div class="cp-card"><h3>What clients did ${unseen ? `<button class="cp-btn sm" onclick="cptSeenAll()">Mark all as seen</button>` : ""}</h3>
+    ${ev.length ? `<ul class="cp-tl">${ev.map(e => `<li class="${e.admin_seen ? "" : "cp-unseen"}"><b>${cpEsc(e.title || e.kind)}</b><span>${cpEsc(cptWhere(e.project_id))} · ${cpDate(e.created_at, true)}</span></li>`).join("")}</ul>` : `<div class="cp-empty">Nothing yet.</div>`}</div>`;
+}
+async function cptSeenAll(){
+  try { await restFetch("client_events?admin_seen=eq.false&from_client=eq.true", { method: "PATCH", body: { admin_seen: true }, headers: { Prefer: "return=minimal" } }); CPT.events.forEach(e => e.admin_seen = true); }
+  catch(e){ brandedAlert(e.message || String(e)); }
+  cptBadge(); cptRender();
+}
+function cptClients(){
+  const act = CPT.projects.filter(p => p.status !== "archived"), arch = CPT.projects.filter(p => p.status === "archived");
+  const saved = (loadSavedList() || []).filter(e => !act.some(p => p.estimate_local_id === e.id));
+  return `<div class="cp-card"><h3>Clients with portal access <span class="cp-pill">${act.length}</span></h3>
+    ${act.length ? act.map(p => `<div class="cp-row"><div class="m"><b>${cpEsc(p.client_name || p.client_email)}</b><span>${cpEsc(p.property_address || p.estimate_name || "")} · ${p.status === "invited" ? "invited " + cpDate(p.invited_at) + ", hasn't signed in yet" : "last seen " + (p.last_seen_at ? cpAgo(p.last_seen_at) : "—")}</span></div>
+      ${p.published ? (cpApprovalCurrent(p) ? `<span class="cp-pill ok">Approved</span>` : `<span class="cp-pill gold">Estimate shared</span>`) : `<span class="cp-pill">Not shared</span>`}
+      <button class="cp-btn sm" onclick="cptManage('${cpEsc(p.estimate_local_id)}')">Manage</button></div>`).join("") : `<div class="cp-empty">No clients yet.</div>`}</div>
+    <div class="cp-card"><h3>Invite a client</h3><div class="cp-f"><select id="cptPick"><option value="">Choose a saved estimate…</option>${saved.map(e => `<option value="${cpEsc(e.id)}">${cpEsc(((e.state && (e.state.propAddress || e.state.propName)) || e.name || "Untitled"))}</option>`).join("")}</select></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="cp-btn gold" onclick="const v=document.getElementById('cptPick').value; if(v) cptManage(v); else brandedAlert('Choose an estimate first.')">Continue</button></div></div>
+    ${arch.length ? `<div class="cp-card"><h3>Access removed</h3>${arch.map(p => `<div class="cp-row"><div class="m"><b>${cpEsc(p.client_name || p.client_email)}</b><span>${cpEsc(p.property_address || "")}</span></div><button class="cp-btn sm" onclick="cptRestore('${p.id}')">Restore access</button></div>`).join("")}</div>` : ""}`;
+}
+async function cptRestore(pid){
+  try { await dbUpdate("client_projects", { id: pid }, { status: "active" }, { prefer: "return=minimal" }); const p = cptProjById(pid); if(p) p.status = "active"; cptRender(); }
+  catch(e){ brandedAlert(e.message || String(e)); }
+}
+
 </script>
 <!-- Pre-Listing Packages tool — its own file. Add ?pl=test to the URL to load
      packages/prelisting-test.js instead (test changes without affecting users). -->
