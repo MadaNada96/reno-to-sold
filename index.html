@@ -235,6 +235,13 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     .cp-stat .v{ font-size:19px; }
     .cp-row .amt{ text-align:left; }
   }
+  /* signatures stamped on the estimate (v32c) */
+  .es-sig .sig-line.has-sig{ height:48px; display:flex; align-items:flex-end; }
+  .es-sig .sig-line.has-sig img{ max-height:44px; max-width:100%; display:block; margin-bottom:2px; }
+  .es-sig .sig-line.has-date{ display:flex; align-items:flex-end; font-size:11px; font-weight:600; color:#0a0a0a; padding-bottom:3px; height:48px; box-sizing:border-box; }
+  .cp-sigprev{ background:#fff; border-radius:8px; padding:6px 10px; display:inline-flex; align-items:center; min-height:56px; }
+  .cp-sigprev img{ max-height:54px; display:block; }
+  .app-sidebar > *{ flex-shrink:0; }
 </style>
 <script>
 // Brokerage invitation links: #accept_invite=<id> — remember it, then
@@ -3968,6 +3975,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     width:200px;flex-shrink:0;background:var(--panel);border:1px solid var(--line);
     border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;gap:4px;
     position:sticky;top:14px;box-shadow:var(--shadow);transition:width .18s ease;
+    max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
   }
   .app-sidebar.collapsed{width:56px;}
   .app-sidebar .sb-head{
@@ -4052,7 +4060,10 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
       position:fixed;top:0;left:0;bottom:0;width:230px;border-radius:0;
       border-right:1px solid var(--line-strong);transform:translateX(-100%);
       transition:transform .25s ease;z-index:999;margin:0;padding:18px 12px;
+      overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+      height:100%;max-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom));
     }
+    .app-sidebar > *{ flex-shrink:0; }
     .app-sidebar.show-mobile{transform:translateX(0);}
     .app-sidebar.collapsed{width:230px;}  /* collapse toggle doesn't apply on mobile */
     .app-sidebar .sb-toggle{display:none;}
@@ -12568,8 +12579,10 @@ function rtsDeliverBlob(blob, filename, existingUrl){
   }
 }
 /* Shared by Print/PDF, Email to Client and the System check. */
-async function buildClientEstimatePdfBlob(){
-  if(typeof renderClientEstimate === "function" && !(typeof cpIsClient === "function" && cpIsClient())) renderClientEstimate();
+async function buildClientEstimatePdfBlob(opts){
+  opts = opts || {};
+  if(!opts.noRender && typeof renderClientEstimate === "function" && !(typeof cpIsClient === "function" && cpIsClient())) renderClientEstimate();
+  if(opts.signRts && typeof rtsStampSignatures === "function"){ try { const r = await cpLoadRtsSig(); if(r) rtsStampSignatures(document.getElementById("estimateSheet"), { rts: r }); } catch(e){} }
   const sheetEl = document.getElementById("estimateSheet");
   if(!sheetEl || !sheetEl.innerHTML.trim()) throw new Error("estimate sheet is empty");
   return await pdfFromNodeViaIframe({
@@ -15405,7 +15418,8 @@ async function sendEstimateEmail(){
     // Use the iframe-isolated helper so the captured canvas is exactly the
     // 760px-wide letter-page-friendly width — no viewport stretching, no
     // right-edge clipping.
-    const blob = await buildClientEstimatePdfBlob();
+    const blob = await buildClientEstimatePdfBlob({ signRts: true });   // v32c: Reno to Sold signature + date on emailed estimates
+    try { renderClientEstimate(); } catch(e){}
     if(!blob || blob.size < 2000) throw new Error("PDF came out empty");
 
     const pdfBase64 = await blobToBase64(blob);
@@ -18302,7 +18316,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-07-v32b-client-invite";
+window.RTS_BUILD = "2026-12-08-v32c-signatures";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -36274,6 +36288,7 @@ function cpLoadEstimateSheet(){
   const p = cpProj(); if(!p || !p.published) return false;
   const sheet = document.getElementById("estimateSheet"); if(!sheet) return false;
   sheet.innerHTML = p.published.html || "";
+  if(cpApprovalCurrent(p)) rtsStampSignatures(sheet, { client: p.approval });
   try { state.propAddress = p.property_address || ""; state.propName = p.estimate_name || ""; } catch(e){}
   return true;
 }
@@ -36661,6 +36676,7 @@ async function cptLoad(quiet){
         restFetch("client_events?select=*&from_client=eq.true&order=created_at.desc&limit=150")
       ]);
       CPT.projects = pr || []; CPT.reqs = rq || []; CPT.events = ev || []; CPT.loaded = true;
+      cpLoadRtsSig(true).catch(() => {});
       CPT.projects.forEach(p => { if(CPT.fp[p.id] == null) CPT.fp[p.id] = cptFingerprint(p); });
     } catch(e){ if(!quiet) console.warn("client hub load:", e); }
     finally { CPT.loading = null; }
@@ -36839,6 +36855,7 @@ function cpPublishData(st){
   return cpWithState(st, () => {
     renderClientEstimate();
     const sheet = document.getElementById("estimateSheet");
+    if(sheet && CP_SIG.rts) rtsStampSignatures(sheet, { rts: CP_SIG.rts });
     const html = sheet ? sheet.innerHTML : "";
     const sections = sheet ? Array.from(sheet.querySelectorAll(".es-category-head")).map(n => n.textContent.trim()).filter(Boolean) : [];
     const total = Math.round((computeTotals().total || 0) * 100) / 100;
@@ -36856,6 +36873,7 @@ async function cptPublish(pid){
     + "They'll get an email" + (p.notify_sms ? " and a text" : "") + " letting them know.", { title: first ? "Share estimate" : "Update client copy", confirmLabel: first ? "Share estimate" : "Update & notify" });
   if(!notify) return;
   try {
+    await cpLoadRtsSig();
     const pub = cpPublishData(st);
     if(!pub.html) throw new Error("the estimate sheet came out empty");
     await dbUpdate("client_projects", { id: p.id }, { published: pub, published_at: pub.version, estimate_name: st.propName || p.estimate_name, property_address: st.propAddress || p.property_address, updated_at: pub.version }, { prefer: "return=minimal" });
@@ -36921,6 +36939,8 @@ function cptManageRefresh(){
       <div class="cp-card" style="margin:0 0 12px;"><h3>Estimate</h3>
         <div class="cp-muted">${p.published ? "Client copy from " + cpDate(p.published_at, true) + " · " + cpMoney(p.published.total) : "Not shared yet — the client can't see the estimate."}</div>
         ${p.approval ? `<div class="cp-approved" style="margin-top:10px;"><img src="${cpEsc(p.approval.sig)}" alt=""><div><b>${apprCur ? "Approved" : "Approved an older version"}</b><div class="cp-muted">${cpEsc(p.approval.name)} · ${cpDate(p.approval.at, true)} · ${cpMoney(p.approval.total)}</div></div></div>` : ""}
+        ${apprCur ? `<div style="margin-top:10px;"><button class="cp-btn sm" onclick="cptSignedPdf('${p.id}')"><i class="ti ti-file-check" aria-hidden="true"></i>Download signed estimate</button></div>` : ""}
+        ${!CP_SIG.rts ? `<div class="cp-note" style="margin-top:10px;">Add your Reno to Sold signature once and it's stamped on every estimate you send. <button class="cp-btn sm" onclick="cptRtsSigEditor()">Add signature</button></div>` : ""}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="cp-btn gold sm" onclick="cptPublish('${p.id}')"><i class="ti ti-upload" aria-hidden="true"></i>${p.published ? "Update client copy" : "Share estimate"}</button>
           <button class="cp-btn sm" onclick="cptSyncClick('${p.estimate_local_id}')"><i class="ti ti-refresh" aria-hidden="true"></i>Sync invoices &amp; tasks</button></div>
         <p class="cp-muted" style="margin:8px 0 0;">Sent invoices and the task plan update automatically when you save. Edits to the estimate stay private until you press “Update client copy”.</p></div>
@@ -36946,6 +36966,7 @@ async function cptInvite(){
     if(r && r.project){ CPT.projects = CPT.projects.filter(x => x.id !== r.project.id); CPT.projects.unshift(r.project); }
     await cpSyncNow(estId, { force: true }).catch(() => {});
     if(on("publish") && r && r.project){
+      await cpLoadRtsSig();
       const pub = cpPublishData(cptEstimateState(estId));
       await dbUpdate("client_projects", { id: r.project.id }, { published: pub, published_at: pub.version }, { prefer: "return=minimal" });
       r.project.published = pub; r.project.published_at = pub.version;
@@ -37135,7 +37156,10 @@ async function cptSeenAll(){
 function cptClients(){
   const act = CPT.projects.filter(p => p.status !== "archived"), arch = CPT.projects.filter(p => p.status === "archived");
   const saved = (loadSavedList() || []).filter(e => !act.some(p => p.estimate_local_id === e.id));
-  return `<div class="cp-card"><h3>Clients with portal access <span class="cp-pill">${act.length}</span></h3>
+  const sigCard = `<div class="cp-card"><h3>Reno to Sold signature <button class="cp-btn sm" onclick="cptRtsSigEditor()">${CP_SIG.rts ? "Change" : "Add signature"}</button></h3>
+    ${CP_SIG.rts ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><span class="cp-sigprev"><img src="${cpEsc(CP_SIG.rts.sig)}" alt=""></span><span class="cp-muted">${cpEsc(CP_SIG.rts.name || "")} · stamped with the date on every estimate sent to a client</span></div>`
+      : `<p class="cp-muted" style="margin:0;">Sign once — it's added with the date to every estimate you send to a client (client portal and Email to Client).</p>`}</div>`;
+  return sigCard + `<div class="cp-card"><h3>Clients with portal access <span class="cp-pill">${act.length}</span></h3>
     ${act.length ? act.map(p => `<div class="cp-row"><div class="m"><b>${cpEsc(p.client_name || p.client_email)}</b><span>${cpEsc(p.property_address || p.estimate_name || "")} · ${p.status === "invited" ? "invited " + cpDate(p.invited_at) + ", hasn't signed in yet" : "last seen " + (p.last_seen_at ? cpAgo(p.last_seen_at) : "—")}</span></div>
       ${p.published ? (cpApprovalCurrent(p) ? `<span class="cp-pill ok">Approved</span>` : `<span class="cp-pill gold">Estimate shared</span>`) : `<span class="cp-pill">Not shared</span>`}
       <button class="cp-btn sm" onclick="cptManage('${cpEsc(p.estimate_local_id)}')">Manage</button></div>`).join("") : `<div class="cp-empty">No clients yet.</div>`}</div>
@@ -37146,6 +37170,91 @@ function cptClients(){
 async function cptRestore(pid){
   try { await dbUpdate("client_projects", { id: pid }, { status: "active" }, { prefer: "return=minimal" }); const p = cptProjById(pid); if(p) p.status = "active"; cptRender(); }
   catch(e){ brandedAlert(e.message || String(e)); }
+}
+
+/* ======================================================================
+   Signatures on the estimate (v32c)
+   • Client's e-signature + approval date → their seller line
+   • Reno to Sold's standard signature + today's date → the company line,
+     stamped automatically whenever an estimate goes to a client
+     (portal share / update, Email to Client)
+   ====================================================================== */
+const CP_SIG = { rts: null, loaded: false };
+async function cpLoadRtsSig(force){
+  if(CP_SIG.loaded && !force) return CP_SIG.rts;
+  if(!cpIsTeam()) return null;
+  try {
+    const rows = await restFetch("company_settings?select=value&key=eq.rts_signature");
+    CP_SIG.rts = rows && rows[0] && rows[0].value && rows[0].value.sig ? rows[0].value : null;
+    CP_SIG.loaded = true;
+  } catch(e){ console.warn("signature load:", e); }
+  return CP_SIG.rts;
+}
+function cpSigDate(iso){
+  const d = iso ? new Date(iso) : new Date();
+  return d.toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
+}
+/* Put signature images + dates into the estimate's signing block. */
+function rtsStampSignatures(root, opts){
+  if(!root) return;
+  opts = opts || {};
+  const rows = Array.from(root.querySelectorAll(".es-signatures .es-sig"));
+  if(!rows.length) return;
+  const put = (row, sig, date) => {
+    if(!row) return;
+    const lines = row.querySelectorAll(".sig-line");
+    if(sig && lines[0]){ lines[0].classList.add("has-sig"); lines[0].innerHTML = `<img src="${cpEsc(sig)}" alt="Signature">`; }
+    if(date && lines[1]){ lines[1].classList.add("has-date"); lines[1].textContent = date; }
+  };
+  const company = rows[rows.length - 1], sellers = rows.slice(0, -1);
+  if(opts.rts && opts.rts.sig) put(company, opts.rts.sig, cpSigDate(opts.rtsDate));
+  if(opts.client && opts.client.sig && sellers.length){
+    const nm = String(opts.client.name || "").trim().toLowerCase();
+    const row = sellers.find(r => nm && (r.textContent || "").toLowerCase().includes(nm)) || sellers[0];
+    put(row, opts.client.sig, cpSigDate(opts.client.at));
+  }
+}
+/* Signature pad for Reno to Sold's standard signature */
+function cptRtsSigEditor(){
+  const s = document.createElement("div"); s.className = "cp-sheet"; s.id = "cpApproveSheet";
+  s.innerHTML = `<div class="cp-sheet-in" style="max-width:560px;"><div class="cp-sheet-h"><b>Reno to Sold signature</b><button class="cp-x" onclick="document.getElementById('cpApproveSheet').remove()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="cp-sheet-b cp-f">
+      <p class="cp-muted" style="margin:0 0 6px;">Signed once, used on every estimate sent to a client (portal and Email to Client), with that day's date.</p>
+      <label for="cpSigName">Signed by</label><input type="text" id="cpSigName" value="${cpEsc((CP_SIG.rts && CP_SIG.rts.name) || (currentProfile && currentProfile.full_name) || "")}">
+      <label>Sign below <button type="button" class="cp-btn sm ghost" style="float:right;min-height:26px;padding:2px 8px;margin-top:-6px;" onclick="cpSigClear()">Clear</button></label>
+      <canvas id="cpSigPad" class="cp-sig"></canvas>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
+        ${CP_SIG.rts ? `<button class="cp-btn ghost danger" onclick="cptRtsSigSave(true)">Remove signature</button>` : ""}
+        <button class="cp-btn gold" id="cpSigGo" onclick="cptRtsSigSave()">Save signature</button></div>
+    </div></div>`;
+  document.body.appendChild(s);
+  cpSigInit();
+}
+async function cptRtsSigSave(remove){
+  const name = ((document.getElementById("cpSigName") || {}).value || "").trim();
+  if(!remove && !CP.approvalDraw){ brandedAlert("Please sign in the box."); return; }
+  const value = remove ? null : { sig: cpSigDataUrl(), name, at: new Date().toISOString() };
+  try {
+    await restFetch("company_settings?on_conflict=key", { method: "POST", body: { key: "rts_signature", value, updated_at: new Date().toISOString() },
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" } });
+    CP_SIG.rts = value; CP_SIG.loaded = true;
+    const s = document.getElementById("cpApproveSheet"); if(s) s.remove();
+    cpToast(remove ? "Signature removed" : "Signature saved — it'll be added to estimates you send");
+    if(getCurrentRoute() === "client-hub") cptRender();
+  } catch(e){ brandedAlert("Couldn't save the signature: " + (e.message || e)); }
+}
+/* Admin: download the estimate the client signed (both signatures) */
+async function cptSignedPdf(pid){
+  const p = cptProjById(pid); if(!p || !p.published) return;
+  const sheet = document.getElementById("estimateSheet"); if(!sheet) return;
+  cpToast("Preparing the signed PDF…", 2200);
+  try {
+    sheet.innerHTML = p.published.html;
+    rtsStampSignatures(sheet, { client: cpApprovalCurrent(p) ? p.approval : null });
+    const blob = await buildClientEstimatePdfBlob({ noRender: true });
+    rtsDeliverBlob(blob, "Signed-Estimate-" + sanitizeFilename(p.property_address || p.estimate_name || "estimate") + ".pdf");
+  } catch(e){ brandedAlert("Couldn't make the PDF: " + (e.message || e)); }
+  finally { try { renderClientEstimate(); } catch(e){} }
 }
 
 </script>
