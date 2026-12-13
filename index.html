@@ -5286,6 +5286,338 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   }
 
 </style>
+<style id="st-css">
+/* ======================================================================
+   STUDIO (v33) — room visualiser. Everything is prefixed st- .
+   ====================================================================== */
+html.st-open, html.st-open body{ overflow:hidden !important; }
+#stApp{ position:fixed; inset:0; z-index:1000; display:none; flex-direction:column; background:#09090a; color:#f5f1e6;
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-tap-highlight-color:transparent; }
+#stApp.on{ display:flex; }
+#stApp *{ box-sizing:border-box; }
+#stApp button{ font-family:inherit; color:inherit; cursor:pointer; -webkit-appearance:none; appearance:none; }
+#stApp button:disabled{ cursor:default; }
+#stApp ::-webkit-scrollbar{ width:8px; height:8px; } #stApp ::-webkit-scrollbar-thumb{ background:#2a2a30; border-radius:8px; }
+.st-serif{ font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; }
+
+/* ---------- top bar ---------- */
+.st-top{ flex:0 0 auto; height:calc(56px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 10px 0; display:flex; align-items:center; gap:8px;
+  border-bottom:1px solid #1d1d22; background:linear-gradient(180deg,#111114,#0b0b0d); }
+.st-ib{ width:40px; height:40px; flex:0 0 40px; border-radius:50%; border:1px solid transparent; background:transparent; display:grid; place-items:center; font-size:20px; color:#cfc9ba; transition:background .15s,border-color .15s; }
+.st-ib:hover{ background:#19191e; border-color:#2a2a30; }
+.st-brand{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:14px; padding-left:2px; }
+.st-brand b{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; font-size:21px; letter-spacing:.42em; color:#e8c989; text-transform:uppercase; flex:0 0 auto; }
+.st-title{ border:0; background:none; padding:6px 8px; margin:0; border-radius:8px; font-size:13px; color:#b9b3a4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; max-width:100%; text-align:left; }
+.st-title:hover{ background:#17171b; color:#f5f1e6; }
+.st-top-r{ flex:0 0 auto; display:flex; align-items:center; gap:4px; }
+.st-save{ font-size:11px; color:#6f6a5e; letter-spacing:.04em; margin-right:4px; white-space:nowrap; }
+.st-save.err{ color:#e26d6d; }
+
+/* ---------- buttons, chips ---------- */
+.st-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 20px; border-radius:999px; border:1px solid #34343c; background:#15151a; color:#f5f1e6;
+  font-size:13px; font-weight:600; letter-spacing:.05em; white-space:nowrap; transition:transform .12s, background .15s, border-color .15s, opacity .15s; }
+.st-btn:hover{ border-color:#d4af6a; }
+.st-btn:active{ transform:scale(.98); }
+.st-btn.gold{ background:linear-gradient(135deg,#e8c989 0%,#d4af6a 45%,#a8853f 100%); border-color:transparent; color:#17130a !important; box-shadow:0 6px 24px rgba(212,175,106,.22); }
+.st-btn.gold:hover{ filter:brightness(1.06); }
+.st-btn.ghost{ background:transparent; }
+.st-btn.sm{ min-height:36px; padding:0 14px; font-size:12px; }
+.st-btn.wide{ width:100%; }
+.st-btn:disabled{ opacity:.42; box-shadow:none; }
+.st-btn.danger{ color:#f0a3a3 !important; border-color:#4a2a2a; }
+.st-chips{ position:relative; display:flex; gap:8px; overflow-x:auto; padding:2px 16px 10px; margin:0 -16px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.st-chips::-webkit-scrollbar{ display:none; }
+.st-chip{ flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 14px; border-radius:999px; border:1px solid #2a2a30; background:#121216; color:#b9b3a4 !important; font-size:12px; font-weight:500; white-space:nowrap; transition:all .15s; }
+.st-chip:hover{ border-color:#4a4a54; color:#f5f1e6 !important; }
+.st-chip.on{ border-color:#d4af6a; color:#17130a !important; background:#e3c382; font-weight:600; }
+.st-chip i.dot{ width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,.25); flex:0 0 14px; background-size:cover; background-position:center; }
+.st-chip.sub{ border-style:dashed; }
+.st-seg{ display:inline-flex; padding:3px; border-radius:999px; background:#121216; border:1px solid #26262c; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+.st-seg::-webkit-scrollbar{ display:none; }
+.st-seg button{ border:0; background:transparent; height:32px; padding:0 14px; border-radius:999px; font-size:12px; font-weight:500; color:#a8a293 !important; white-space:nowrap; position:relative; }
+.st-seg button.on{ background:#2a2620; color:#e8c989 !important; box-shadow:inset 0 0 0 1px rgba(212,175,106,.45); }
+.st-seg button .up, .st-tag{ display:inline-block; margin-left:6px; font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:2px 6px; border-radius:999px; vertical-align:middle; }
+.st-seg button .up, .st-tag.up{ color:#e8c989; border:1px solid rgba(212,175,106,.5); }
+.st-tag.inc{ color:#9fc5a2; border:1px solid rgba(120,170,125,.45); }
+.st-eyebrow{ font-size:10px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#8a8579; margin:18px 0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.st-pbody > .st-eyebrow:first-child{ margin-top:4px; }
+.st-muted{ color:#8a8579; font-size:12px; line-height:1.5; }
+
+/* ---------- home ---------- */
+.st-home{ flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.st-hero{ position:relative; padding:clamp(36px,8vh,84px) 24px clamp(30px,6vh,60px); text-align:center; overflow:hidden;
+  background:radial-gradient(1200px 420px at 50% -10%, rgba(212,175,106,.16), transparent 70%), linear-gradient(180deg,#101013,#09090a); border-bottom:1px solid #18181c; }
+.st-hero h1{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(34px,6.4vw,62px); line-height:1.04; margin:0 0 12px; letter-spacing:.01em; color:#fbf7ec; }
+.st-hero h1 em{ font-style:italic; color:#e8c989; }
+.st-hero p{ margin:0 auto 26px; max-width:440px; color:#a8a293; font-size:14px; line-height:1.6; }
+.st-hero .st-row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.st-steps{ display:flex; justify-content:center; gap:clamp(14px,4vw,44px); margin-top:30px; flex-wrap:wrap; }
+.st-steps div{ display:flex; align-items:center; gap:9px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8a8579; }
+.st-steps i{ font-size:17px; color:#d4af6a; }
+.st-wrap{ max-width:1180px; margin:0 auto; padding:8px 20px calc(40px + env(safe-area-inset-bottom,0px)); }
+.st-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+.st-pcard{ position:relative; border:1px solid #1f1f25; border-radius:16px; overflow:hidden; background:#111115; text-align:left; padding:0; display:block; width:100%; transition:transform .18s, border-color .18s, box-shadow .18s; }
+.st-pcard:hover{ transform:translateY(-3px); border-color:#d4af6a; box-shadow:0 14px 40px rgba(0,0,0,.5); }
+.st-pcard .im{ display:block; aspect-ratio:4/3; background:#17171c center/cover no-repeat; }
+.st-pcard .im.ph{ background:repeating-linear-gradient(135deg,#141418 0 14px,#17171c 14px 28px); }
+.st-pcard .tx{ display:block; padding:12px 14px 14px; }
+.st-pcard b{ display:block; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-pcard small{ display:block; margin-top:3px; font-size:11px; color:#8a8579; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-badge{ position:absolute; top:10px; left:10px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(10,10,10,.72); color:#e8c989; border:1px solid rgba(212,175,106,.5); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.st-badge.ok{ color:#9fc5a2; border-color:rgba(120,170,125,.5); }
+.st-empty{ border:1px dashed #2a2a30; border-radius:16px; padding:34px 18px; text-align:center; color:#8a8579; font-size:13px; }
+.st-note{ display:flex; gap:10px; align-items:flex-start; border:1px solid rgba(212,175,106,.35); background:rgba(212,175,106,.06); color:#d9cfb8; border-radius:14px; padding:12px 14px; font-size:12.5px; line-height:1.5; margin:16px 0 0; }
+.st-note i{ color:#d4af6a; font-size:18px; flex:0 0 auto; margin-top:1px; }
+
+/* ---------- editor layout ---------- */
+.st-ed{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 420px; }
+.st-stage{ position:relative; min-width:0; min-height:0; overflow:hidden; background:radial-gradient(900px 600px at 50% 40%, #17171b, #09090a 72%); user-select:none; -webkit-user-select:none; }
+.st-frame{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:10px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05); background:#111; touch-action:pan-y; }
+.st-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block; pointer-events:none; -webkit-user-drag:none; }
+.st-img.a{ will-change:clip-path; }
+.st-frame.anim .st-img.a, .st-frame.anim .st-div{ transition:clip-path 1.25s cubic-bezier(.2,.7,.1,1), left 1.25s cubic-bezier(.2,.7,.1,1); }
+.st-div{ position:absolute; top:0; bottom:0; width:0; z-index:6; display:none; pointer-events:none; }
+.st-frame.cmp .st-div{ display:block; }
+.st-div::before{ content:""; position:absolute; left:-1px; top:0; bottom:0; width:2px; background:#fff; box-shadow:0 0 10px rgba(0,0,0,.5); }
+.st-div span{ position:absolute; left:0; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; background:#fff; color:#17130a; display:grid; place-items:center; font-size:20px; box-shadow:0 4px 18px rgba(0,0,0,.5), 0 0 0 4px rgba(212,175,106,.55); pointer-events:auto; cursor:ew-resize; touch-action:none; outline:none; }
+.st-div span:focus-visible{ box-shadow:0 4px 18px rgba(0,0,0,.5), 0 0 0 4px #e8c989, 0 0 0 7px rgba(255,255,255,.5); }
+.st-lab{ position:absolute; top:12px; z-index:3; font-size:9.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; padding:5px 10px; border-radius:999px; background:rgba(10,10,10,.62); color:#f5f1e6; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:none; pointer-events:none; }
+.st-lab.l{ left:12px; } .st-lab.r{ right:12px; color:#e8c989; }
+.st-frame.cmp .st-lab{ display:block; transition:opacity .15s; }
+.st-frame.lo .st-lab.l, .st-frame.hi .st-lab.r{ opacity:0; }
+.st-hots{ position:absolute; inset:0; z-index:5; pointer-events:none; transition:opacity .2s; }
+.st-frame.nohot .st-hots, .st-frame.drag .st-hots, .st-frame.busy .st-hots{ opacity:0; visibility:hidden; }
+.st-hot{ position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border:0; background:transparent; pointer-events:auto; padding:0; }
+.st-hot i{ position:absolute; inset:9px; border-radius:50%; background:#fff; box-shadow:0 0 0 3px rgba(212,175,106,.9), 0 2px 10px rgba(0,0,0,.55); }
+.st-hot::before{ content:""; position:absolute; inset:2px; border-radius:50%; border:1.5px solid rgba(232,201,137,.85); animation:stPulse 2.4s ease-out infinite; }
+.st-hot.on i{ background:#e8c989; box-shadow:0 0 0 3px #fff, 0 2px 12px rgba(0,0,0,.6); }
+.st-hot.set i{ background:var(--c,#fff); }
+.st-hot em{ position:absolute; left:50%; bottom:calc(100% + 2px); transform:translateX(-50%); font-style:normal; font-size:10.5px; font-weight:600; letter-spacing:.06em; padding:4px 9px; border-radius:999px; background:rgba(10,10,10,.82); color:#f5f1e6; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; }
+.st-hot:hover em, .st-hot.on em{ opacity:1; }
+@keyframes stPulse{ 0%{ transform:scale(.55); opacity:.95; } 70%,100%{ transform:scale(1.5); opacity:0; } }
+.st-place{ position:absolute; inset:0; z-index:7; cursor:crosshair; background:rgba(0,0,0,.28); display:grid; place-items:end center; padding:0 0 16px; }
+.st-place span{ font-size:12px; font-weight:600; letter-spacing:.05em; padding:9px 16px; border-radius:999px; background:#e3c382; color:#17130a; }
+.st-busy{ position:absolute; inset:0; z-index:8; display:none; place-items:center; text-align:center; background:rgba(8,8,9,.5); backdrop-filter:blur(2px) saturate(.85); -webkit-backdrop-filter:blur(2px) saturate(.85); overflow:hidden; }
+.st-frame.busy .st-busy{ display:grid; }
+.st-busy::before{ content:""; position:absolute; top:0; bottom:0; width:42%; left:-45%; background:linear-gradient(100deg,transparent,rgba(232,201,137,.2),transparent); animation:stSweep 2.2s ease-in-out infinite; }
+@keyframes stSweep{ to{ left:105%; } }
+.st-busy div{ position:relative; }
+.st-busy b{ display:block; font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(20px,3.4vw,30px); letter-spacing:.02em; color:#fbf7ec; text-shadow:0 2px 14px rgba(0,0,0,.7); }
+.st-busy small{ display:block; margin-top:8px; font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:#e8c989; }
+.st-ring{ width:46px; height:46px; margin:0 auto 14px; border-radius:50%; border:2px solid rgba(232,201,137,.25); border-top-color:#e8c989; animation:stSpin 1s linear infinite; }
+@keyframes stSpin{ to{ transform:rotate(360deg); } }
+.st-spaces{ display:flex; gap:6px; max-width:min(36vw,340px); overflow-x:auto; scrollbar-width:none; padding:3px; }
+.st-spaces::-webkit-scrollbar{ display:none; }
+.st-spaces:empty{ display:none; }
+.st-sp{ flex:0 0 auto; width:40px; height:32px; border-radius:7px; border:1.5px solid rgba(255,255,255,.22); background:#1a1a1f center/cover no-repeat; padding:0; opacity:.6; transition:all .15s; }
+.st-sp:hover{ opacity:.9; }
+.st-sp.on{ border-color:#e8c989; opacity:1; box-shadow:0 0 0 2px rgba(232,201,137,.3); }
+.st-tools{ position:absolute; left:50%; bottom:calc(14px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:9; display:flex; gap:8px; max-width:calc(100% - 20px); }
+.st-pill{ height:40px; padding:0 15px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(12,12,14,.72); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:.04em; color:#f5f1e6 !important; white-space:nowrap; transition:all .15s; }
+.st-pill i{ font-size:17px; }
+.st-pill.ic{ width:40px; padding:0; justify-content:center; }
+.st-pill.on{ background:#e3c382; border-color:#e3c382; color:#17130a !important; }
+.st-pill.dim{ opacity:.5; }
+.st-pill:hover{ border-color:#d4af6a; }
+#stApp.full .st-ed{ grid-template-columns:minmax(0,1fr) 0; } #stApp.full .st-panel{ display:none; } #stApp.full .st-top{ display:none; }
+
+/* ---------- panel ---------- */
+.st-panel{ min-width:0; min-height:0; display:flex; flex-direction:column; border-left:1px solid #1d1d22; background:#0d0d10; }
+.st-tabs{ flex:0 0 auto; display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid #1d1d22; }
+.st-tabs button{ border:0; background:transparent; height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:9.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#7d786c !important; position:relative; }
+.st-tabs button i{ font-size:19px; }
+.st-tabs button.on{ color:#e8c989 !important; }
+.st-tabs button.on::after{ content:""; position:absolute; left:22%; right:22%; bottom:0; height:2px; border-radius:2px; background:linear-gradient(90deg,#a8853f,#e8c989,#a8853f); }
+.st-tabs .n{ position:absolute; top:8px; left:calc(50% + 10px); min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#d4af6a; color:#17130a; font-size:9.5px; letter-spacing:0; display:grid; place-items:center; }
+.st-pbody{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 16px 20px; overscroll-behavior:contain; }
+.st-cta{ flex:0 0 auto; padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); border-top:1px solid #1d1d22; background:linear-gradient(180deg,#0f0f12,#0b0b0d); display:flex; align-items:center; gap:12px; }
+.st-cta .st-btn{ flex:1 1 auto; min-height:50px; font-size:13.5px; letter-spacing:.1em; text-transform:uppercase; }
+.st-cta .left{ flex:0 0 auto; font-size:10.5px; color:#8a8579; letter-spacing:.06em; line-height:1.35; text-align:left; max-width:96px; }
+.st-prog{ flex:1 1 auto; }
+.st-prog b{ display:flex; justify-content:space-between; font-size:11.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#e8c989; margin-bottom:8px; }
+.st-prog i{ display:block; height:4px; border-radius:4px; background:#1f1f25; overflow:hidden; }
+.st-prog i u{ display:block; height:100%; width:0; border-radius:4px; background:linear-gradient(90deg,#a8853f,#e8c989); transition:width .9s linear; }
+
+/* current selection, palettes, options */
+.st-cur{ display:flex; align-items:center; gap:12px; border:1px solid #23232a; border-radius:14px; padding:10px 12px; background:#121216; min-height:66px; }
+.st-cur .sw{ width:44px; height:44px; flex:0 0 44px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:#1c1c22 center/cover no-repeat; }
+.st-cur .sw.none{ background:repeating-linear-gradient(135deg,#17171c 0 6px,#1e1e24 6px 12px); }
+.st-cur .tx{ flex:1 1 auto; min-width:0; }
+.st-cur b{ display:block; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-cur small{ display:block; margin-top:2px; font-size:11px; color:#8a8579; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-x{ width:34px; height:34px; flex:0 0 34px; border-radius:50%; border:1px solid #2a2a30; background:transparent; display:grid; place-items:center; font-size:15px; color:#a8a293 !important; }
+.st-x:hover{ border-color:#d4af6a; color:#f5f1e6 !important; }
+.st-search{ position:relative; margin:0 0 10px; }
+.st-search input{ width:100%; height:40px; border-radius:999px; border:1px solid #26262c; background:#121216; color:#f5f1e6; padding:0 14px 0 38px; font:inherit; font-size:16px; outline:none; }
+.st-search input:focus{ border-color:#d4af6a; }
+.st-search i{ position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#7d786c; font-size:16px; }
+.st-sws{ display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:7px; }
+.st-sw{ position:relative; aspect-ratio:1/1; border-radius:10px; border:1px solid rgba(255,255,255,.1); padding:0; transition:transform .12s; }
+.st-sw:hover{ transform:scale(1.08); z-index:1; }
+.st-sw.on{ box-shadow:0 0 0 2px #0d0d10, 0 0 0 4px #e8c989; z-index:1; }
+.st-sw.on::after{ content:""; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); }
+.st-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+.st-tile{ border:1px solid #23232a; border-radius:12px; overflow:hidden; background:#121216; padding:0; text-align:left; transition:border-color .15s, transform .12s; }
+.st-tile:hover{ border-color:#5a5446; transform:translateY(-2px); }
+.st-tile.on{ border-color:#e8c989; box-shadow:0 0 0 1px #e8c989; }
+.st-tile .im{ display:block; aspect-ratio:3/2; background:#1c1c22; position:relative; overflow:hidden; }
+.st-tile .im img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.st-tile b{ display:block; padding:8px 9px 0; font-size:11.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-tile small{ display:block; padding:2px 9px 9px; font-size:10px; color:#8a8579; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-gens{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:8px; }
+.st-gen{ display:flex; align-items:center; gap:10px; border:1px solid #23232a; border-radius:12px; background:#121216; padding:9px 10px; text-align:left; min-height:52px; transition:border-color .15s; }
+.st-gen:hover{ border-color:#5a5446; }
+.st-gen.on{ border-color:#e8c989; box-shadow:0 0 0 1px #e8c989; }
+.st-gen i{ width:30px; height:30px; flex:0 0 30px; border-radius:50%; border:1px solid rgba(255,255,255,.16); }
+.st-gen span{ font-size:11.5px; font-weight:500; line-height:1.3; }
+.st-opt{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid #19191e; }
+.st-opt:first-child{ border-top:0; }
+.st-opt label{ font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8a8579; flex:0 0 auto; margin:0; }
+.st-opt.col{ flex-direction:column; align-items:stretch; gap:9px; }
+.st-seg.wrap{ display:flex; flex-wrap:wrap; gap:6px; padding:0; border:0; background:none; border-radius:0; overflow:visible; }
+.st-seg.wrap button{ border:1px solid #26262c; background:#121216; height:34px; }
+.st-seg.wrap button.on{ border-color:rgba(212,175,106,.6); background:#2a2620; }
+.st-opt .st-seg{ flex:0 1 auto; min-width:0; }
+.st-notes{ width:100%; min-height:64px; border-radius:12px; border:1px solid #26262c; background:#121216; color:#f5f1e6; padding:10px 12px; font:inherit; font-size:16px; line-height:1.4; resize:vertical; outline:none; }
+.st-notes:focus{ border-color:#d4af6a; }
+.st-more{ display:block; margin:12px auto 0; }
+
+/* styles, looks, spec */
+.st-styles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+.st-style{ border:1px solid #23232a; border-radius:14px; overflow:hidden; background:#121216; padding:0; text-align:left; transition:border-color .15s, transform .15s; }
+.st-style:hover{ border-color:#d4af6a; transform:translateY(-2px); }
+.st-style.on{ border-color:#e8c989; box-shadow:0 0 0 1px #e8c989; }
+.st-style .pal{ display:grid; grid-template-columns:2.2fr 1.4fr 1fr 1fr .7fr; height:74px; }
+.st-style .pal i{ display:block; background-size:cover; background-position:center; }
+.st-style b{ display:block; padding:11px 12px 0; font-family:'Cormorant Garamond',Georgia,serif; font-size:19px; font-weight:600; letter-spacing:.01em; }
+.st-style small{ display:block; padding:3px 12px 12px; font-size:11px; color:#8a8579; line-height:1.4; }
+.st-looks{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.st-look{ position:relative; border:1px solid #23232a; border-radius:12px; overflow:hidden; background:#121216; padding:0; aspect-ratio:4/3; }
+.st-look .im{ position:absolute; inset:0; background:#1a1a1f center/cover no-repeat; }
+.st-look.on{ border-color:#e8c989; box-shadow:0 0 0 1px #e8c989; }
+.st-look .cap{ position:absolute; left:0; right:0; bottom:0; padding:16px 9px 7px; font-size:10.5px; font-weight:600; text-align:left; background:linear-gradient(180deg,transparent,rgba(0,0,0,.8)); display:flex; justify-content:space-between; gap:6px; }
+.st-look .cap i{ color:#e8c989; }
+.st-spec{ border:1px solid #23232a; border-radius:14px; overflow:hidden; background:#101014; }
+.st-srow{ display:flex; align-items:center; gap:12px; padding:11px 12px; border-top:1px solid #19191e; width:100%; border-left:0; border-right:0; border-bottom:0; background:transparent; text-align:left; }
+.st-srow:first-child{ border-top:0; }
+.st-srow:hover{ background:#141419; }
+.st-srow .sw{ width:38px; height:38px; flex:0 0 38px; border-radius:9px; border:1px solid rgba(255,255,255,.14); background:#1c1c22 center/cover no-repeat; }
+.st-srow .tx{ flex:1 1 auto; min-width:0; }
+.st-srow .z{ display:block; font-size:9.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#8a8579; }
+.st-srow b{ display:block; font-size:13px; font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-srow small{ display:block; font-size:11px; color:#8a8579; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.st-fine{ font-size:10.5px; color:#6f6a5e; line-height:1.5; margin-top:14px; }
+
+/* ---------- sheets, toast ---------- */
+.st-sheet{ position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:18px; background:rgba(4,4,5,.66); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:stFade .18s ease; }
+@keyframes stFade{ from{ opacity:0; } }
+.st-dialog{ width:min(520px,100%); max-height:min(86dvh,760px); overflow-y:auto; border:1px solid #2a2a30; border-radius:20px; background:#111115; box-shadow:0 30px 90px rgba(0,0,0,.7); padding:22px 22px 18px; animation:stRise .22s cubic-bezier(.2,.8,.2,1); }
+.st-dialog.wide{ width:min(680px,100%); }
+@keyframes stRise{ from{ transform:translateY(14px); opacity:0; } }
+.st-dialog h3{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; font-size:26px; margin:0 0 6px; color:#fbf7ec; letter-spacing:.01em; }
+.st-dialog p{ margin:0 0 14px; font-size:13px; color:#a8a293; line-height:1.55; }
+.st-dialog .acts{ display:flex; gap:10px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
+.st-rooms{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.st-room{ border:1px solid #26262c; background:#15151a; border-radius:14px; padding:14px 6px 11px; display:flex; flex-direction:column; align-items:center; gap:7px; font-size:11px; font-weight:600; letter-spacing:.04em; transition:all .15s; }
+.st-room i{ font-size:24px; color:#d4af6a; }
+.st-room:hover, .st-room.on{ border-color:#e8c989; background:#1d1a14; }
+.st-list{ display:flex; flex-direction:column; gap:8px; max-height:44dvh; overflow-y:auto; margin:10px 0 0; }
+.st-li{ display:flex; align-items:center; gap:12px; border:1px solid #26262c; background:#15151a; border-radius:12px; padding:11px 13px; text-align:left; width:100%; }
+.st-li:hover, .st-li.on{ border-color:#e8c989; }
+.st-li i{ font-size:19px; color:#d4af6a; flex:0 0 auto; }
+.st-li b{ display:block; font-size:13px; font-weight:600; } .st-li small{ display:block; font-size:11px; color:#8a8579; margin-top:1px; }
+.st-li .tx{ flex:1 1 auto; min-width:0; }
+.st-sw2{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 0; border-top:1px solid #1d1d22; font-size:13px; }
+.st-tgl{ width:46px; height:27px; flex:0 0 46px; border-radius:999px; border:0; background:#2a2a30; position:relative; transition:background .15s; padding:0; }
+.st-tgl::after{ content:""; position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:transform .15s; }
+.st-tgl.on{ background:#d4af6a; } .st-tgl.on::after{ transform:translateX(19px); }
+.st-f{ display:block; margin:0 0 12px; } .st-f span{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8a8579; margin-bottom:6px; }
+.st-f input{ width:100%; height:44px; border-radius:12px; border:1px solid #26262c; background:#0e0e11; color:#f5f1e6; padding:0 12px; font:inherit; font-size:16px; outline:none; }
+.st-f input:focus{ border-color:#d4af6a; }
+.st-lim{ display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:10px; }
+.st-kv{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:0 0 14px; }
+.st-kv div{ border:1px solid #23232a; border-radius:12px; padding:10px 12px; background:#0e0e11; }
+.st-kv b{ display:block; font-size:18px; font-weight:600; color:#e8c989; } .st-kv span{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#8a8579; }
+.st-toast{ position:absolute; left:50%; bottom:calc(92px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:60; max-width:calc(100% - 28px); display:flex; align-items:center; gap:12px; padding:11px 16px; border-radius:999px;
+  background:#1b1b20; border:1px solid #34343c; color:#f5f1e6; font-size:12.5px; box-shadow:0 14px 40px rgba(0,0,0,.6); animation:stRise .2s ease; }
+.st-toast button{ border:0; background:none; color:#e8c989 !important; font-weight:700; font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:4px 2px; }
+.st-loading{ flex:1 1 auto; display:grid; place-items:center; text-align:center; color:#8a8579; font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+
+/* ---------- phones & narrow screens: stage on top, panel below ---------- */
+@media (max-width: 899px){
+  .st-ed{ grid-template-columns:1fr; grid-template-rows:minmax(200px,42dvh) minmax(0,1fr); }
+  .st-panel{ border-left:0; border-top:1px solid #1d1d22; }
+  .st-brand b{ font-size:17px; letter-spacing:.32em; }
+  .st-tools{ bottom:10px; gap:6px; }
+  .st-pill{ height:36px; padding:0 12px; font-size:11.5px; } .st-pill.ic{ width:36px; }
+  .st-tabs button{ height:48px; }
+  .st-frame{ border-radius:6px; }
+  #stApp.full .st-ed{ grid-template-rows:minmax(0,1fr) 0; }
+  .st-sheet{ place-items:end center; padding:0; }
+  .st-dialog, .st-dialog.wide{ width:100%; max-height:88dvh; border-radius:22px 22px 0 0; border-bottom:0; padding:20px 18px calc(16px + env(safe-area-inset-bottom,0px)); }
+  .st-rooms{ grid-template-columns:repeat(4,1fr); }
+  .st-toast{ bottom:calc(84px + env(safe-area-inset-bottom,0px)); border-radius:16px; }
+}
+/* short and wide (a phone on its side, an unfolded Duo): picture left, controls right */
+@media (min-width: 700px) and (max-width: 899px) and (orientation: landscape){
+  .st-ed{ grid-template-columns:minmax(0,1fr) 372px; grid-template-rows:minmax(0,1fr); }
+  .st-panel{ border-top:0; border-left:1px solid #1d1d22; }
+  #stApp.full .st-ed{ grid-template-columns:minmax(0,1fr) 0; grid-template-rows:minmax(0,1fr); }
+  .st-sheet{ place-items:center; padding:14px; }
+  .st-dialog, .st-dialog.wide{ width:min(560px,100%); max-height:92dvh; border-radius:20px; border-bottom:1px solid #2a2a30; padding:20px; }
+  .st-toast{ border-radius:999px; }
+}
+@media (max-width: 430px){
+  .st-pill{ padding:0 11px; gap:6px; font-size:11px; letter-spacing:.02em; } .st-pill i{ font-size:16px; } .st-tools{ gap:5px; }
+  .st-steps{ gap:8px 18px; } .st-steps i{ display:none; } .st-steps div{ font-size:10px; }
+  .st-title{ font-size:12.5px; } .st-save{ display:none; }
+  .st-top.ed .st-brand b{ display:none; } .st-spaces{ max-width:96px; }
+  .st-rooms{ grid-template-columns:repeat(4,1fr); gap:6px; } .st-room{ font-size:10px; padding:12px 2px 9px; }
+  .st-grid{ grid-template-columns:repeat(2,1fr); gap:12px; }
+}
+@media (max-height: 520px) and (min-width: 900px){ .st-tabs button{ height:44px; } }
+
+/* ---------- app: dashboard card accent + client portal entry ---------- */
+.cp-studio-card{ position:relative; overflow:hidden; border:1px solid rgba(212,175,106,.45); border-radius:14px; padding:18px 18px 16px; margin:0 0 14px; background:radial-gradient(600px 200px at 100% 0%, rgba(212,175,106,.18), transparent 70%), #121216; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.cp-studio-card h3{ margin:0 0 4px; font-family:'Cormorant Garamond',Georgia,serif; font-size:24px; font-weight:600; color:#fbf7ec; letter-spacing:.01em; }
+.cp-studio-card p{ margin:0; font-size:12.5px; color:#a8a293; }
+.cp-studio-card .m{ flex:1 1 220px; min-width:0; }
+
+/* ---------- estimate: Material Selections page ---------- */
+.es-materials-page{ margin-top:32px; color:#1c1a15; page-break-before:always; break-before:page; }
+.es-mat-head{ border-bottom:2px solid #a8853f; padding-bottom:10px; margin-bottom:16px; }
+.es-mat-eyebrow{ font-size:9.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:#a8853f; }
+.es-mat-head h2{ margin:4px 0 2px; font-family:'Cormorant Garamond',Georgia,serif; font-size:27px; font-weight:600; letter-spacing:.01em; color:#17130a; }
+.es-mat-sub{ font-size:11px; color:#6b6558; }
+.es-mat-room{ margin:0 0 20px; page-break-inside:avoid; break-inside:avoid; }
+.es-mat-room-h{ font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#17130a; background:#f4ecd9; border-left:3px solid #a8853f; padding:7px 10px; margin-bottom:10px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.es-mat-body{ display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.es-mat-pic{ flex:1 1 250px; max-width:340px; min-width:0; }
+.es-mat-pic img{ display:block; width:100%; height:auto; border-radius:6px; border:1px solid #d9d2c0; min-height:60px; background:#f3efe4; }
+.es-mat-pic span{ display:block; font-size:9px; color:#8a8474; margin-top:4px; letter-spacing:.04em; }
+.es-mat-table{ flex:1.3 1 300px; min-width:0; border-collapse:collapse; width:auto; font-size:11.5px; }
+.es-mat-table td{ padding:6px 8px 6px 0; border-bottom:1px solid #e7e1d2; vertical-align:middle; }
+.es-mat-table tr:last-child td{ border-bottom:0; }
+.es-mat-table td.sw{ width:42px; padding-right:10px; }
+.es-mat-table td.sw span, .es-mat-table td.sw img{ display:block; width:34px; height:34px; border-radius:6px; border:1px solid #cfc7b3; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.es-mat-table td.z{ width:92px; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#6b6558; }
+.es-mat-table td.n b{ display:block; font-size:12px; color:#17130a; font-weight:700; }
+.es-mat-table td.n span{ display:block; font-size:10.5px; color:#6b6558; margin-top:1px; }
+.es-mat-note{ font-size:9.5px; color:#7a7466; line-height:1.5; border-top:1px solid #e7e1d2; padding-top:8px; }
+.es-mat-tools{ margin-top:10px; text-align:right; }
+.es-mat-tools button{ border:1px solid #cfc7b3; background:#fff; color:#6b6558; border-radius:999px; font:inherit; font-size:11px; padding:6px 12px; cursor:pointer; }
+.es-mat-up{ display:inline-block; margin-top:3px; font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a6a1f; background:#fbf1d6; border:1px solid #e3c98a; border-radius:999px; padding:2px 8px; }
+.pdf-export .es-mat-tools, .__pdf_wrapper .es-mat-tools, .pdf-export .es-mat-up, .__pdf_wrapper .es-mat-up{ display:none !important; }
+.pdf-export .es-materials-page, .__pdf_wrapper .es-materials-page{ margin-top:0 !important; }
+html.rts-client .es-mat-tools, html.rts-client .es-mat-up{ display:none !important; }
+@media print{ .es-mat-tools, .es-mat-up{ display:none !important; } .es-materials-page{ margin-top:0 !important; page-break-before:always !important; break-before:page !important; } .es-mat-room{ page-break-inside:avoid !important; break-inside:avoid !important; } }
+
+/* cards are buttons: keep their content at the top, full width */
+.st-style, .st-tile, .st-pcard{ display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }
+.st-style .pal{ flex:0 0 74px; } .st-tile .im, .st-pcard .im{ flex:0 0 auto; }
+@media (max-width: 359px){ .st-pill span{ display:none; } .st-pill{ width:36px; padding:0; justify-content:center; } }
+
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -5414,6 +5746,11 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
       <button class="sb-item" data-route="estimator" data-feature="estimator" data-label="Detailed renovation estimator" onclick="openEstimatorHome()">
         <i class="ti ti-calculator" aria-hidden="true"></i>
         <span class="sb-item-label">Detailed renovation estimator</span>
+      </button>
+
+      <button class="sb-item" data-route="studio" data-feature="studio" data-label="Studio" onclick="navigateTo('studio')">
+        <i class="ti ti-sparkles" aria-hidden="true"></i>
+        <span class="sb-item-label">Studio</span>
       </button>
 
       <button class="sb-item" data-feature="estimator" data-label="Import estimate from PDF" onclick="startPdfImportTool()">
@@ -12581,10 +12918,12 @@ function rtsDeliverBlob(blob, filename, existingUrl){
 /* Shared by Print/PDF, Email to Client and the System check. */
 async function buildClientEstimatePdfBlob(opts){
   opts = opts || {};
+  try { if(!opts.noRender && typeof stWarmMaterials === "function" && !(typeof cpIsClient === "function" && cpIsClient())) await stWarmMaterials(state); } catch(e){}
   if(!opts.noRender && typeof renderClientEstimate === "function" && !(typeof cpIsClient === "function" && cpIsClient())) renderClientEstimate();
   if(opts.signRts && typeof rtsStampSignatures === "function"){ try { const r = await cpLoadRtsSig(); if(r) rtsStampSignatures(document.getElementById("estimateSheet"), { rts: r }); } catch(e){} }
   const sheetEl = document.getElementById("estimateSheet");
   if(!sheetEl || !sheetEl.innerHTML.trim()) throw new Error("estimate sheet is empty");
+  try { if(typeof stSheetReady === "function") await stSheetReady(sheetEl); } catch(e){}
   return await pdfFromNodeViaIframe({
     sourceEl: sheetEl,
     bodyClasses: "show-estimate pdf-export",
@@ -12595,9 +12934,9 @@ async function buildClientEstimatePdfBlob(opts){
       image:  { type: 'jpeg', quality: 0.98 },
       pagebreak: {
         mode:   ['css', 'legacy'],
-        before: ['.es-summary-page', '.es-disclaimer-page'],
+        before: ['.es-summary-page', '.es-materials-page', '.es-disclaimer-page'],
         avoid:  ['.es-category-block', '.es-subblock', '.es-totals-wrap', '.es-savings-card', '.es-payments-wrap',
-                 '.es-summary-page', '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig']
+                 '.es-summary-page', '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig', '.es-mat-room']
       }
     }
   });
@@ -14611,6 +14950,8 @@ function renderClientEstimate(){
   }).join("");
 
   const brokerSigBlock = sigRow(escapeHtml(ci.signatureName));
+
+  try { if(typeof stMaterialsPageHtml === "function") html += stMaterialsPageHtml(state); } catch(e){ console.error("material selections page:", e); }
 
   html += `
     <div class="es-page-break"></div>
@@ -18316,7 +18657,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-12-v32d-no-blocked";
+window.RTS_BUILD = "2026-12-13-v33-studio";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -18477,6 +18818,7 @@ const ALL_FEATURES = [
   "submit_for_review",  // agents → submits to admin for approval
   "trim_calculator",    // trim calculator (companion tool to the estimator)
   "prelisting_packages",// pre-listing packages (ON for every role unless explicitly turned off)
+  "studio",             // Studio room visualiser (ON for every role unless explicitly turned off)
   "materials_catalog",  // internal materials catalog (admin/staff — supplier costs)
   "expense_tracker",    // tracker page (staff + admin)
   "invoicing",          // invoicing modal (staff + admin)
@@ -18514,7 +18856,7 @@ function canUse(feature){
   if(feature === "estimator") return true;
   // Pre-listing packages: default ON for every role — only an explicit
   // false in the profile's features turns it off (no migration needed).
-  if(feature === "prelisting_packages") return !(currentProfile.features && currentProfile.features[feature] === false);
+  if(feature === "prelisting_packages" || feature === "studio") return !(currentProfile.features && currentProfile.features[feature] === false);
   // Admin-only features are NEVER granted to non-admins via feature flag
   if(feature === "pricing_editor" || feature === "user_management") return false;
   // Everything else respects the per-feature flag in the profile
@@ -19163,8 +19505,10 @@ async function notifyAdminOfSubmission(targetStatus, notes){
     /* Build the estimate sheet (populates #estimateSheet with current
        state). renderClientEstimate doesn't touch visible UI — just
        fills in the hidden overlay's HTML. */
+    try { if(typeof stWarmMaterials === "function") await stWarmMaterials(state); } catch(e){}
     if(typeof renderClientEstimate === "function") renderClientEstimate();
     const sheetEl = document.getElementById("estimateSheet");
+    try { if(typeof stSheetReady === "function") await stSheetReady(sheetEl); } catch(e){}
     if(sheetEl && typeof pdfFromNodeViaIframe === "function" && typeof blobToBase64 === "function"){
       const addrSafe = (typeof sanitizeFilename === "function")
         ? sanitizeFilename(state.propAddress || state.propName || "estimate")
@@ -19189,12 +19533,12 @@ async function notifyAdminOfSubmission(targetStatus, notes){
           image:  { type: 'jpeg', quality: 0.98 },
           pagebreak: {
             mode:   ['css', 'legacy'],
-            before: ['.es-summary-page', '.es-disclaimer-page'],
+            before: ['.es-summary-page', '.es-materials-page', '.es-disclaimer-page'],
             avoid:  [
               '.es-category-block', '.es-subblock',
               '.es-totals-wrap', '.es-savings-card', '.es-payments-wrap',
               '.es-summary-page',
-              '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig'
+              '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig', '.es-mat-room'
             ]
           }
         }
@@ -21454,7 +21798,8 @@ function closeUserFormModal(){ document.getElementById("userFormModal").classLis
    can still uncheck it before sending the invite. */
 const DEFAULT_INVITE_FEATURES = {
   trim_calculator: true,
-  prelisting_packages: true
+  prelisting_packages: true,
+  studio: true
 };
 
 function renderUserForm(existing){
@@ -21591,6 +21936,8 @@ const FEATURE_GROUPS = [
     features: [
       { key: "prelisting_packages", label: "Pre-Listing Packages", shortLabel: "Packages", defaultOn: true,
         description: "Quote pre-listing renovation packages with an instant guaranteed range, send to sellers, and submit for a walkthrough. On by default." },
+      { key: "studio", label: "Studio", shortLabel: "Studio", defaultOn: true,
+        description: "Turn room photos into design renders using Dulux, Floors @ Work and The Stone Depot materials, and add the selections to an estimate. On by default." },
       { key: "contractor_bids", label: "Contractor Bids", shortLabel: "Bids",
         description: "Send bid sheets to contractors, and manage received bids in the Bids dashboard." }
     ]
@@ -22483,10 +22830,12 @@ async function downloadSubmissionPdf(estimateId){
     if(typeof renderClientEstimate !== "function"){
       throw new Error("renderClientEstimate not available");
     }
+    try { if(typeof stWarmMaterials === "function") await stWarmMaterials(state); } catch(e){}
     renderClientEstimate();
 
     const sheetEl = document.getElementById("estimateSheet");
     if(!sheetEl) throw new Error("Estimate sheet element missing");
+    try { if(typeof stSheetReady === "function") await stSheetReady(sheetEl); } catch(e){}
 
     if(statusEl) statusEl.textContent = "Building PDF…";
     const addrSafe = (typeof sanitizeFilename === "function")
@@ -22513,12 +22862,12 @@ async function downloadSubmissionPdf(estimateId){
         image: { type: 'jpeg', quality: 0.98 },
         pagebreak: {
           mode:   ['css', 'legacy'],
-          before: ['.es-summary-page', '.es-disclaimer-page'],
+          before: ['.es-summary-page', '.es-materials-page', '.es-disclaimer-page'],
           avoid:  [
             '.es-category-block', '.es-subblock',
             '.es-totals-wrap', '.es-savings-card', '.es-payments-wrap',
             '.es-summary-page',
-            '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig'
+            '.es-disclaimer-page', '.es-disclaimer', '.es-signatures', '.es-sig', '.es-mat-room'
           ]
         }
       }
@@ -23732,7 +24081,7 @@ async function confirmSubmissionDecision(){
 /* PRE-LISTING PACKAGES — the whole tool lives in packages/prelisting.js
    (loaded at the bottom of this file). Only small hooks stay here. */
 
-const VALID_ROUTES = ["dashboard", "client-hub", "estimator", "my-submissions", "bids", "invoicing", "tracker", "trim", "materials", "suppliers", "tasks", "packages", "brokerage", "brk-agents", "brk-seats", "brk-branding"];
+const VALID_ROUTES = ["dashboard", "client-hub", "studio", "estimator", "my-submissions", "bids", "invoicing", "tracker", "trim", "materials", "suppliers", "tasks", "packages", "brokerage", "brk-agents", "brk-seats", "brk-branding"];
 const DEFAULT_ROUTE = "dashboard";
 /* Tool routes — these use existing overlay/modal code rather than
    .view containers. The router opens/closes them via helper hooks
@@ -23801,7 +24150,7 @@ function closeAllToolOverlays(){
 }
 
 function renderRoute(){
-  if(typeof cpIsClient === "function" && cpIsClient()){ cpEnterClient(); return; }   // v32: clients never see the app
+  if(typeof cpIsClient === "function" && cpIsClient()){ cpEnterClient(); try { if(typeof stOpen === "function"){ if(getCurrentRoute() === "studio") stOpen(); else stClose(); } } catch(e){ console.error("route studio:", e); } return; }   // v32: clients never see the app (v33: Studio opens over their portal)
   const route = getCurrentRoute();
   // Pre-Listing Packages may be hosting estimator cards with a swapped
   // global `state` — always hand the estimator its own state back first.
@@ -23811,6 +24160,7 @@ function renderRoute(){
     history.replaceState({route:"dashboard"}, "", "#/dashboard");
     return renderRoute();
   }
+  if(route === "studio" && currentProfile && !canUse("studio")){ history.replaceState({route:"dashboard"}, "", "#/dashboard"); return renderRoute(); }
   if(route === "brokerage"){ history.replaceState({route:"brk-agents"}, "", "#/brk-agents"); return renderRoute(); }
   if(route === "suppliers" && currentProfile && !isAdmin()){ history.replaceState({route:"dashboard"}, "", "#/dashboard"); return renderRoute(); }
   if(route === "client-hub" && currentProfile && !(isAdmin() || isStaff())){ history.replaceState({route:"dashboard"}, "", "#/dashboard"); return renderRoute(); }
@@ -23835,6 +24185,7 @@ function renderRoute(){
   // gets re-opened below. If we're navigating to a normal .view
   // route, the overlays stay closed and the .view content shows.
   closeAllToolOverlays();
+  try { if(typeof stOpen === "function"){ if(route === "studio") stOpen(); else stClose(); } } catch(e){ console.error("route studio:", e); }
   try { if(route !== "tasks" && typeof tkClosePanel === "function") tkClosePanel(); } catch(e){}
 
   // Toggle .active on the correct view (only for the "normal" routes
@@ -24716,6 +25067,10 @@ function dashboardCards(){
     { key: "estimator", requireFeature: "estimator", title: "Detailed renovation estimator", icon: "ti-calculator",
       desc: "Build a detailed, line-by-line renovation estimate. Save, print, email, or submit for review.",
       action: () => openEstimatorHome() },
+
+    { key: "studio", requireFeature: "studio", title: "Studio", icon: "ti-sparkles",
+      desc: "Turn a photo of any room into a design. Try real paint, flooring and stone, see the before and after, and add the selections to an estimate.",
+      action: () => navigateTo("studio") },
 
     { key: "import_pdf", requireFeature: "estimator", title: "Import from PDF", icon: "ti-file-import",
       desc: "Upload an iGUIDE floor plan PDF and get a new estimate filled in automatically.",
@@ -28739,8 +29094,9 @@ function applyFeatureGates(){
     try { renderUserIdentity(); } catch(e){ console.warn("renderUserIdentity error:", e); }
     try {
       const _r = getCurrentRoute();
-      const _tf = { materials:"materials_catalog", bids:"contractor_bids", invoicing:"invoicing", tracker:"expense_tracker", trim:"trim_calculator", packages:"prelisting_packages" }[_r];
+      const _tf = { materials:"materials_catalog", bids:"contractor_bids", invoicing:"invoicing", tracker:"expense_tracker", trim:"trim_calculator", packages:"prelisting_packages", studio:"studio" }[_r];
       if(_tf && currentProfile && !canUse(_tf)) navigateTo("dashboard");
+      else if(_r === "studio"){ if(typeof stOpen === "function") stOpen(); }
       else if(_r === "tasks"){ if(currentProfile && !userIsTeam) navigateTo("dashboard"); else if(typeof renderTasks === "function") renderTasks(); }
       else if(_r === "dashboard") renderDashboard();
       else if(/^brk-/.test(_r) && typeof renderBrokeragePage === "function"){
@@ -36036,7 +36392,7 @@ const CP = { list: [], pid: null, tab: "home", events: [], reqs: [], docs: [], p
              form: null, busy: false, approvalDraw: false };
 const CP_TABS = [
   ["home", "Overview", "ti-home"], ["estimate", "Estimate", "ti-file-text"], ["invoices", "Invoices", "ti-receipt"],
-  ["requests", "Extra work", "ti-hammer"], ["tasks", "Tasks", "ti-list-check"], ["docs", "Documents", "ti-folder"]
+  ["requests", "Extra work", "ti-hammer"], ["tasks", "Tasks", "ti-list-check"], ["docs", "Documents", "ti-folder"], ["studio", "Studio", "ti-sparkles"]
 ];
 const CP_DOC_BUCKET = "client-docs";
 function cpIsClient(){ return !!(typeof currentProfile !== "undefined" && currentProfile && currentProfile.role === "client" && !currentProfile.suspended); }
@@ -36176,7 +36532,7 @@ async function cpRefresh(){
   const after = JSON.stringify([CP.list, CP.events, CP.reqs, CP.docs].map(x => x && x.length)) + JSON.stringify((cpProj() || {}).updated_at);
   if(before !== after){ const y = (document.getElementById("cpPortal") || {}).scrollTop; cpRender(); const h = document.getElementById("cpPortal"); if(h && y) h.scrollTop = y; }
 }
-function cpGo(tab){ CP.tab = tab; cpRender(); cpSetHash(); const h = document.getElementById("cpPortal"); if(h) h.scrollTop = 0; }
+function cpGo(tab){ if(tab === "studio"){ openStudio(); return; } CP.tab = tab; cpRender(); cpSetHash(); const h = document.getElementById("cpPortal"); if(h) h.scrollTop = 0; }
 async function cpSwitch(pid){ CP.pid = pid; CP.tab = "home"; await cpLoadDetail(); cpRender(); cpSetHash(); cpRpc("client_portal_seen", { p: pid }).catch(() => {}); }
 
 /* ---------- derived ---------- */
@@ -36223,8 +36579,8 @@ function cpRender(){
       <h3 style="justify-content:center;">Welcome</h3><p class="cp-muted">Your project isn't connected yet. Reno to Sold will link it shortly — you'll get an email when it's ready.<br><br>Questions? Call 647-500-0270.</p></div></div>`;
     return;
   }
-  const tabs = CP_TABS.filter(t => t[0] !== "tasks" || p.show_tasks);
-  if(!tabs.some(t => t[0] === CP.tab)) CP.tab = "home";
+  const tabs = CP_TABS.filter(t => (t[0] !== "tasks" || p.show_tasks) && (t[0] !== "studio" || (typeof stCanUse === "function" && stCanUse())));
+  if(CP.tab === "studio" || !tabs.some(t => t[0] === CP.tab)) CP.tab = "home";
   const dots = { estimate: p.published && !cpApprovalCurrent(p) ? 1 : 0, invoices: (p.invoices || []).filter(i => +i.balance > 0).length,
                  requests: CP.reqs.filter(r => r.status === "priced").length, tasks: p.show_tasks ? cpMyOpenTasks(p).length : 0 };
   const tabBar = `<div class="cp-tabs" role="tablist">${tabs.map(t => `<button class="cp-tab ${CP.tab === t[0] ? "on" : ""}" onclick="cpGo('${t[0]}')"><i class="ti ${t[2]}" aria-hidden="true"></i>${t[1]}${dots[t[0]] ? `<span class="cp-dot">${dots[t[0]]}</span>` : ""}</button>`).join("")}</div>`;
@@ -36251,6 +36607,7 @@ function cpHome(p){
   (p.invoices || []).filter(i => +i.balance > 0).forEach(i => needs.push(`<div class="cp-row"><div class="m"><b>Invoice ${cpEsc(i.number)} — ${cpMoney(i.balance)} due</b><span>${i.due ? "Due " + cpDate(i.due) : ""}</span></div><button class="cp-btn sm" onclick="cpGo('invoices')">View</button></div>`));
   mine.forEach(t => needs.push(`<div class="cp-row"><div class="m"><b><span class="cp-mine-tag">Your task</span>${cpEsc(t.title)}</b><span>${t.due ? "Due " + cpDate(t.due) : ""}</span></div><button class="cp-btn sm" onclick="cpGo('tasks')">Open</button></div>`));
   return `
+    ${typeof stCanUse === "function" && stCanUse() ? `<div class="cp-studio-card"><div class="m"><h3>Studio</h3><p>See your renovation before it's built, and choose your colours and materials.</p></div><button class="cp-btn gold" onclick="openStudio()"><i class="ti ti-sparkles" aria-hidden="true"></i>Open Studio</button></div>` : ""}
     <div class="cp-grid">
       <div class="cp-stat ${cpApprovalCurrent(p) ? "ok" : ""}"><div class="k">Estimate</div><div class="v">${p.published ? cpMoney(p.published.total) : "—"}</div>
         <div class="s">${!p.published ? "Being prepared" : cpApprovalCurrent(p) ? "Approved " + cpDate(p.approval.at) : "Waiting for your approval"}</div></div>
@@ -36287,6 +36644,7 @@ function cpLoadEstimateSheet(){
   const p = cpProj(); if(!p || !p.published) return false;
   const sheet = document.getElementById("estimateSheet"); if(!sheet) return false;
   sheet.innerHTML = p.published.html || "";
+  try { cpFillImgs(sheet); } catch(e){}
   if(cpApprovalCurrent(p)) rtsStampSignatures(sheet, { client: p.approval });
   try { state.propAddress = p.property_address || ""; state.propName = p.estimate_name || ""; } catch(e){}
   return true;
@@ -36677,6 +37035,8 @@ async function cptLoad(quiet){
       CPT.projects = pr || []; CPT.reqs = rq || []; CPT.events = ev || []; CPT.loaded = true;
       cpLoadRtsSig(true).catch(() => {});
       CPT.projects.forEach(p => { if(CPT.fp[p.id] == null) CPT.fp[p.id] = cptFingerprint(p); });
+      try { CPT.projects.forEach(p => { if(!p.scope && p.status !== "archived" && cptEstimateState(p.estimate_local_id)) cpQueueSync(p.estimate_local_id); }); } catch(e){}
+      try { stHubLoad(true); } catch(e){}
     } catch(e){ if(!quiet) console.warn("client hub load:", e); }
     finally { CPT.loading = null; }
     cptBadge();
@@ -36815,10 +37175,12 @@ function cpSnapshot(st){
       assignee: t.assignee && t.assignee.type ? { type: t.assignee.type, name: t.assignee.name || "" } : null,
       status: t.status || "todo", start: t.start || "", due: t.due || "", milestone: !!t.milestone, doneAt: t.doneAt || "" })) } : null;
     return { invoices: invs, tasks, money: { contract: mo.estTotal, changeOrders: mo.coTotal, credits: mo.credits, projectTotal: mo.projectTotal },
-             photo_paths: [].concat(...invs.map(i => i.photos.map(ph => ph.path))) };
+             photo_paths: [].concat(...invs.map(i => i.photos.map(ph => ph.path))),
+             scope: (typeof stScopeFromState === "function" ? stScopeFromState(state) : null),
+             studio_paths: (typeof stMaterialPaths === "function" ? stMaterialPaths(state) : []) };
   });
 }
-function cptFingerprint(o){ try { return JSON.stringify([o.invoices, o.tasks, o.money]).length + ":" + JSON.stringify([o.invoices, o.tasks, o.money]).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7); } catch(e){ return ""; } }
+function cptFingerprint(o){ try { return JSON.stringify([o.invoices, o.tasks, o.money, o.scope || null, o.studio_paths || []]).length + ":" + JSON.stringify([o.invoices, o.tasks, o.money, o.scope || null, o.studio_paths || []]).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7); } catch(e){ return ""; } }
 function cpQueueSync(estId){
   if(!estId || !cpIsTeam()) return;
   clearTimeout(CPT.syncT[estId]);
@@ -36855,6 +37217,7 @@ function cpPublishData(st){
     renderClientEstimate();
     const sheet = document.getElementById("estimateSheet");
     if(sheet && CP_SIG.rts) rtsStampSignatures(sheet, { rts: CP_SIG.rts });
+    try { if(typeof stPublishPrep === "function") stPublishPrep(sheet); } catch(e){}
     const html = sheet ? sheet.innerHTML : "";
     const sections = sheet ? Array.from(sheet.querySelectorAll(".es-category-head")).map(n => n.textContent.trim()).filter(Boolean) : [];
     const total = Math.round((computeTotals().total || 0) * 100) / 100;
@@ -36873,6 +37236,7 @@ async function cptPublish(pid){
   if(!notify) return;
   try {
     await cpLoadRtsSig();
+    try { await stWarmMaterials(st); } catch(e){}
     const pub = cpPublishData(st);
     if(!pub.html) throw new Error("the estimate sheet came out empty");
     await dbUpdate("client_projects", { id: p.id }, { published: pub, published_at: pub.version, estimate_name: st.propName || p.estimate_name, property_address: st.propAddress || p.property_address, updated_at: pub.version }, { prefer: "return=minimal" });
@@ -37062,11 +37426,12 @@ function cptRender(){
   const host = document.getElementById("view-client-hub"); if(!host) return;
   if(!cpIsTeam()){ host.innerHTML = ""; return; }
   const nNew = CPT.reqs.filter(r => r.status === "new").length, nEv = CPT.events.filter(e => !e.admin_seen).length;
-  const tabs = [["requests", "Requests", nNew], ["activity", "Client activity", nEv], ["clients", "Clients", 0]];
+  const tabs = [["requests", "Requests", nNew], ["activity", "Client activity", nEv], ["studio", "Studio", (typeof stHubCount === "function" ? stHubCount() : 0)], ["clients", "Clients", 0]];
   let body = "";
   if(!CPT.loaded) body = `<div class="cp-empty">Loading…</div>`;
   else if(CPT.tab === "activity") body = cptActivity();
   else if(CPT.tab === "clients") body = cptClients();
+  else if(CPT.tab === "studio") body = cptStudio();
   else body = cptRequests();
   host.innerHTML = `<div class="cp-wrap" style="max-width:1000px;">
     <h2 style="font-size:18px;font-weight:700;color:var(--gold-bright);letter-spacing:.06em;margin:6px 0 4px;text-transform:uppercase;">Client portal</h2>
@@ -37254,6 +37619,1378 @@ async function cptSignedPdf(pid){
     rtsDeliverBlob(blob, "Signed-Estimate-" + sanitizeFilename(p.property_address || p.estimate_name || "estimate") + ".pdf");
   } catch(e){ brandedAlert("Couldn't make the PDF: " + (e.message || e)); }
   finally { try { renderClientEstimate(); } catch(e){} }
+}
+
+
+/* ======================================================================
+   STUDIO (v33) — turn a photo of a room into a design you can restyle.
+   Data: studio_projects (one row per design), studio_catalog (Dulux,
+   Floors @ Work, The Stone Depot), studio_config (areas + options),
+   studio_styles (curated looks, refreshed every quarter), studio_jobs
+   (AI renders). Files: private bucket "studio". AI: function studio-ai.
+   ====================================================================== */
+const ST = { on: false, view: "home", ready: false, booting: null, cfg: null, byId: new Map(), cat: {}, styles: [], status: null,
+  list: [], listAt: 0, row: null, d: null, si: 0, zone: null, tab: "design", kind: {},
+  f: { fam: "trend", q: "", ftype: "", fshade: "", stype: "", sshade: "" },
+  img: {}, imgP: {}, busy: null, sl: 0.5, hot: true, saveT: null, saving: false, dirty: false, saveErr: false,
+  scope: null, place: null, pushed: false, obs: null, trend: [] };
+const ST_BUCKET = "studio";
+const ST_FAMS = [["trend", "Trending"], ["offwhite", "Whites"], ["neutral", "Neutrals"], ["beige", "Beiges"], ["grey", "Greys"], ["earth", "Earth"], ["black", "Darks"],
+  ["green", "Greens"], ["blue", "Blues"], ["aqua", "Aquas"], ["yellow", "Yellows"], ["orange", "Oranges"], ["red", "Reds & pinks"], ["purple", "Purples"]];
+const ST_RATIOS = [[1, 1], [4, 5], [5, 4], [3, 4], [4, 3], [2, 3], [3, 2], [9, 16], [16, 9]];
+const ST_FLOOR_TYPES = [["", "All"], ["vinyl", "Vinyl"], ["laminate", "Laminate"], ["engineered", "Engineered"], ["hardwood", "Hardwood"]];
+const ST_SLAB_TYPES = [["", "All"], ["quartz", "Quartz"], ["granite", "Granite"]];
+const ST_SHADES = [["light", "Light"], ["medium", "Medium"], ["dark", "Dark"]];
+const stEsc = (s) => escapeHtml(String(s == null ? "" : s));
+const stEl = (id) => document.getElementById(id);
+const stMe = () => (typeof currentProfile !== "undefined" && currentProfile) || null;
+const stIsClient = () => typeof cpIsClient === "function" && cpIsClient();
+const stIsTeam = () => typeof cpIsTeam === "function" && cpIsTeam();
+function stCanUse(){
+  const p = stMe(); if(!p || p.suspended) return false;
+  if(p.role === "client") return !(p.features && p.features.studio === false);
+  return typeof canUse === "function" && canUse("studio");
+}
+function stId(prefix){ return (prefix || "") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function stUuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+function stAgo(iso){
+  const t = new Date(iso).getTime(); if(!t) return "";
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if(s < 90) return "Just now"; if(s < 3600) return Math.floor(s / 60) + " min ago";
+  if(s < 86400) return Math.floor(s / 3600) + " h ago"; if(s < 7 * 86400) return Math.floor(s / 86400) + " d ago";
+  return new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+}
+
+/* ---------- colour helpers ---------- */
+function stHsl(hex){
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ""); if(!m) return { h: 0, s: 0, l: 0.5, c: 0 };
+  const r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0; if(d){ h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+  return { h, s, l, c: d };
+}
+function stPaintFam(c){
+  const h = c.h, s = c.s, l = c.l, d = c.c;                      // d = how much colour there is (0 = pure grey)
+  if((l < 0.34 && d < 0.1) || l < 0.16) return "black";
+  if(d < 0.045) return l >= 0.86 ? "offwhite" : "grey";
+  if((l >= 0.86 && d < 0.13) || l >= 0.92) return "offwhite";
+  if(s < 0.2 || d < 0.1){
+    if(h < 62 || h >= 345) return "neutral";
+    if(h < 165) return d >= 0.06 ? "green" : "grey";
+    if(h >= 260 && d >= 0.07) return "purple";
+    return "grey";
+  }
+  if(h < 12 || h >= 300) return "red";
+  if(h < 42) return l > 0.66 && d < 0.3 ? "beige" : (d < 0.5 ? "earth" : "orange");
+  if(h < 62) return l > 0.66 && d < 0.22 ? "beige" : (l < 0.62 && d < 0.45 ? "earth" : "yellow");
+  if(h < 165) return "green";
+  if(h < 200) return "aqua";
+  if(h < 260) return "blue";
+  return "purple";
+}
+function stLight(hex){ return stHsl(hex).l > 0.6; }
+
+/* ---------- tiny key/value store in the browser (catalog + thumbnails) ---------- */
+function stIdb(op, key, val){
+  return new Promise((res, rej) => {
+    let req; try { req = indexedDB.open("rts_studio", 1); } catch(e){ return rej(e); }
+    req.onupgradeneeded = () => { try { req.result.createObjectStore("kv"); } catch(e){} };
+    req.onerror = () => rej(req.error || new Error("storage unavailable"));
+    req.onsuccess = () => {
+      try {
+        const db = req.result, tx = db.transaction("kv", op === "get" ? "readonly" : "readwrite"), s = tx.objectStore("kv");
+        const q = op === "get" ? s.get(key) : s.put(val, key);
+        q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+        tx.oncomplete = () => { try { db.close(); } catch(e){} };
+      } catch(e){ rej(e); }
+    };
+  });
+}
+
+/* ---------- catalog ---------- */
+async function stBoot(){
+  if(ST.ready) return true;
+  if(ST.booting) return ST.booting;
+  ST.booting = (async () => {
+    let cache = null; try { cache = await stIdb("get", "catalog"); } catch(e){}
+    let r = await restFetch("rpc/studio_bootstrap", { method: "POST", body: { have: (cache && cache.v) || null } });
+    let items = r && r.items;
+    if(!items && cache && Array.isArray(cache.items)) items = cache.items;
+    if(!items){ r = await restFetch("rpc/studio_bootstrap", { method: "POST", body: { have: null } }); items = (r && r.items) || []; }
+    if(r && r.items) stIdb("put", "catalog", { v: r.v, items: r.items }).catch(() => {});
+    ST.cfg = (r && r.config) || { zones: {}, order: [], rooms: {}, generic: [], sets: {}, kinds: {} };
+    ST.styles = (r && r.styles) || [];
+    stIndex(items);
+    ST.ready = true;
+    return true;
+  })();
+  try { return await ST.booting; } finally { ST.booting = null; }
+}
+function stIndex(rows){
+  ST.byId = new Map(); ST.cat = { paint: [], floor: [], slab: [] };
+  for(const a of rows || []){
+    const it = { id: a[0], kind: a[1], supplier: a[2] || "", collection: a[3] || "", name: a[4] || "", code: a[5] || "", type: a[6] || "", family: a[7] || "", hex: a[8] || "", img: a[9] || "", attrs: a[10] || {} };
+    if(it.kind === "paint"){ const c = stHsl(it.hex); it.fam = stPaintFam(c); it.l = c.l; }
+    ST.byId.set(it.id, it); (ST.cat[it.kind] || (ST.cat[it.kind] = [])).push(it);
+  }
+  ST.cat.paint.sort((a, b) => b.l - a.l);
+  for(const g of (ST.cfg.generic || [])){
+    const it = Object.assign({ supplier: "", collection: "", code: "", type: "", img: "", attrs: {} }, g);
+    ST.byId.set(it.id, it); (ST.cat[it.kind] || (ST.cat[it.kind] = [])).push(it);
+  }
+  const seen = new Set(); ST.trend = [];
+  for(const s of ST.styles){
+    const picks = (s.data && s.data.picks) || {};
+    Object.keys(picks).forEach(k => { const id = stResolvePick(picks[k]); const it = id && ST.byId.get(id); if(it && it.kind === "paint" && !seen.has(id)){ seen.add(id); ST.trend.push(it); } });
+  }
+  if(!ST.trend.length) ST.f.fam = "offwhite";
+}
+function stItem(id){ return (id && ST.byId.get(id)) || null; }
+function stResolvePick(pk){
+  if(!pk) return null;
+  if(pk.item && ST.byId.has(pk.item)) return pk.item;
+  for(const a of (pk.alt || [])) if(ST.byId.has(a)) return a;
+  const m = pk.match; if(!m) return null;
+  const pool = (ST.cat[m.kind] || []).filter(it => (!m.type || [].concat(m.type).includes(it.type)));
+  const score = (it) => (m.shade && (it.family === m.shade || it.attrs.shade === m.shade) ? 2 : 0) + (m.tone && [].concat(m.tone).includes(it.attrs.tone) ? 3 : 0)
+    + (m.type ? ([].concat(m.type).length - [].concat(m.type).indexOf(it.type)) * 0.1 : 0);
+  let best = null, bs = 0;
+  for(const it of pool){ const sc = score(it); if(sc > bs){ bs = sc; best = it; } }
+  return best ? best.id : null;
+}
+function stThumb(it, w){
+  if(!it || !it.img) return "";
+  if(/cdn\.shopify\.com|\/cdn\/shop\//.test(it.img)) return it.img + (it.img.includes("?") ? "&" : "?") + "width=" + (w || 240);
+  return it.img;
+}
+function stZoneCfg(z){ return (z && ST.cfg.zones[z.type]) || null; }
+function stOpts(z){ const zc = stZoneCfg(z); return zc ? (zc.opts || []).map(o => typeof o === "string" ? (ST.cfg.sets || {})[o.replace(/^@/, "")] : o).filter(Boolean) : []; }
+function stKindItems(z, kind){
+  const all = ST.cat[kind] || [];
+  return all.filter(it => !it.uses || it.uses.includes(z.type));
+}
+
+/* ---------- files ---------- */
+function stUrl(path){
+  if(!path) return Promise.resolve("");
+  if(ST.img[path]) return Promise.resolve(ST.img[path]);
+  if(ST.imgP[path]) return ST.imgP[path];
+  const p = (async () => { const b = await cpStorageGet(ST_BUCKET, path); return b ? (ST.img[path] = URL.createObjectURL(b)) : ""; })();
+  ST.imgP[path] = p; p.then(() => { delete ST.imgP[path]; }, () => { delete ST.imgP[path]; });
+  return p;
+}
+/* background-image now if we already hold the file, otherwise mark it to be filled in */
+function stBg(path){ if(!path) return ""; return ST.img[path] ? ` style="background-image:url('${ST.img[path]}')"` : ` data-st="${stEsc(path)}"`; }
+function stSrc(path){ if(!path) return ""; return ST.img[path] ? ` src="${ST.img[path]}"` : ` data-st="${stEsc(path)}"`; }
+function stFill(root){
+  (root || stEl("stApp") || document).querySelectorAll("[data-st]").forEach(el => {
+    const path = el.getAttribute("data-st");
+    stUrl(path).then(u => { if(!u || el.getAttribute("data-st") !== path) return; el.removeAttribute("data-st"); if(el.tagName === "IMG") el.src = u; else el.style.backgroundImage = "url('" + u + "')"; });
+  });
+}
+function stLoadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file isn't a photo this browser can read.")); i.src = src; }); }
+function stCanvasBlob(c, q){ return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("Couldn't process that photo.")), "image/jpeg", q)); }
+/* Phone photo → trimmed to a standard shape (so the render lines up exactly), 2048 px, JPEG */
+async function stPrepPhoto(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await stLoadImg(url);
+    const w = img.naturalWidth, h = img.naturalHeight; if(!w || !h) throw new Error("That photo is empty.");
+    const r = w / h; let best = ST_RATIOS[0], bd = 99;
+    for(const q of ST_RATIOS){ const d = Math.abs(Math.log(r / (q[0] / q[1]))); if(d < bd){ bd = d; best = q; } }
+    const tr = best[0] / best[1]; let sw = w, sh = h;
+    if(r > tr) sw = Math.round(h * tr); else sh = Math.round(w / tr);
+    const k = Math.min(1, 2048 / Math.max(sw, sh)), cw = Math.max(1, Math.round(sw * k)), ch = Math.max(1, Math.round(sh * k));
+    const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
+    g.drawImage(img, Math.round((w - sw) / 2), Math.round((h - sh) / 2), sw, sh, 0, 0, cw, ch);
+    return { blob: await stCanvasBlob(c, 0.9), w: cw, h: ch, ratio: best[0] + ":" + best[1] };
+  } finally { URL.revokeObjectURL(url); }
+}
+/* A render comes back large; keep a lighter copy for the screen and a small one for lists. */
+async function stDerive(blob){
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await stLoadImg(url); const w = img.naturalWidth, h = img.naturalHeight;
+    const mk = async (max, q) => { const k = Math.min(1, max / Math.max(w, h)); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return stCanvasBlob(c, q); };
+    return { view: await mk(2048, 0.88), thumb: await mk(560, 0.8), w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function stKeepCopies(path){
+  const out = { path, view: null, thumb: null };
+  try {
+    const blob = await cpStorageGet(ST_BUCKET, path); if(!blob) return out;
+    const d = await stDerive(blob), base = path.replace(/\.[a-z0-9]+$/i, "");
+    await cpStoragePut(ST_BUCKET, base + "_v.jpg", d.view, "image/jpeg"); out.view = base + "_v.jpg"; ST.img[out.view] = URL.createObjectURL(d.view);
+    await cpStoragePut(ST_BUCKET, base + "_t.jpg", d.thumb, "image/jpeg"); out.thumb = base + "_t.jpg"; ST.img[out.thumb] = URL.createObjectURL(d.thumb);
+  } catch(e){ console.warn("studio copies:", e); }
+  return out;
+}
+
+/* ---------- designs (projects) ---------- */
+function stSpace(){ return (ST.d && ST.d.spaces && ST.d.spaces[ST.si]) || null; }
+function stZone(){ const sp = stSpace(); return (sp && sp.zones.find(z => z.id === ST.zone)) || null; }
+function stLook(sp){ sp = sp || stSpace(); return (sp && sp.current && sp.looks.find(l => l.id === sp.current)) || null; }
+function stNormalize(d){
+  d = d && typeof d === "object" ? d : {}; d.v = 1; if(!Array.isArray(d.spaces)) d.spaces = [];
+  d.spaces.forEach(sp => {
+    sp.id = sp.id || stId("s"); sp.zones = Array.isArray(sp.zones) ? sp.zones.filter(z => z && ST.cfg.zones[z.type]) : [];
+    sp.sel = sp.sel && typeof sp.sel === "object" ? sp.sel : {}; sp.looks = Array.isArray(sp.looks) ? sp.looks : [];
+    sp.photo = sp.photo || { path: "", w: 4, h: 3 }; sp.room = ST.cfg.rooms[sp.room] ? sp.room : "other"; sp.notes = sp.notes || "";
+    if(sp.current && !sp.looks.some(l => l.id === sp.current)) sp.current = null;
+    if(!sp.zones.length) sp.zones = stRoomZones(sp.room);
+    stSortZones(sp);
+  });
+  return d;
+}
+function stSortZones(sp){ const o = ST.cfg.order || []; sp.zones.sort((a, b) => (o.indexOf(a.type) - o.indexOf(b.type)) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true })); }
+function stRoomZones(room){ const r = ST.cfg.rooms[room] || ST.cfg.rooms.other || { zones: [] }; return r.zones.filter(t => ST.cfg.zones[t]).map(t => ({ id: t, type: t, label: ST.cfg.zones[t].label })); }
+function stRoomLabel(sp){ return sp.name || (ST.cfg.rooms[sp.room] || {}).label || "Room"; }
+async function stLoadList(force){
+  if(!force && Date.now() - ST.listAt < 15000) return ST.list;
+  const rows = await restFetch("studio_projects?select=id,owner_id,title,status,cover_path,client_project_id,estimate_local_id,sent_at,updated_at,owner:data->>owner&order=updated_at.desc&limit=200");
+  ST.list = Array.isArray(rows) ? rows : []; ST.listAt = Date.now();
+  return ST.list;
+}
+function stCtx(){
+  if(stIsClient() && typeof cpProj === "function"){
+    const p = cpProj();
+    if(p) return { client_project_id: p.id, estimate_local_id: p.estimate_local_id || null, label: p.property_address || p.estimate_name || "" };
+  }
+  return {};
+}
+function stScopeFor(row){
+  try {
+    if(!row) return null;
+    if(stIsClient()){ const p = (CP.list || []).find(x => x.id === row.client_project_id) || (typeof cpProj === "function" ? cpProj() : null); return (p && p.scope) || null; }
+    if(row.client_project_id && typeof CPT !== "undefined"){ const p = (CPT.projects || []).find(x => x.id === row.client_project_id); if(p && p.scope) return p.scope; }
+    if(row.estimate_local_id && typeof stScopeFromEstimate === "function") return stScopeFromEstimate(row.estimate_local_id);
+  } catch(e){}
+  return null;
+}
+function stSaveSoon(){ ST.dirty = true; clearTimeout(ST.saveT); ST.saveT = setTimeout(stSaveNow, 900); stSaveBadge(); }
+async function stSaveNow(){
+  clearTimeout(ST.saveT);
+  if(!ST.row || !ST.dirty) return true;
+  if(ST.saving){ ST.saveT = setTimeout(stSaveNow, 600); return false; }
+  ST.saving = true; ST.dirty = false; stSaveBadge();
+  const row = ST.row;
+  try {
+    row.cover_path = stCover(ST.d) || row.cover_path || null;
+    await dbUpdate("studio_projects", { id: row.id }, { data: ST.d, title: row.title || "", cover_path: row.cover_path, estimate_local_id: row.estimate_local_id || null, updated_at: new Date().toISOString() }, { prefer: "return=minimal" });
+    ST.saveErr = false; ST.listAt = 0;
+  } catch(e){
+    console.warn("studio save:", e); ST.saveErr = true; ST.dirty = true;
+    clearTimeout(ST.saveT); ST.saveT = setTimeout(stSaveNow, 5000);
+  }
+  ST.saving = false; stSaveBadge();
+  return !ST.saveErr;
+}
+function stSaveBadge(){
+  const el = stEl("stSave"); if(!el) return;
+  el.className = "st-save" + (ST.saveErr ? " err" : "");
+  el.textContent = ST.saveErr ? "Not saved — retrying" : (ST.saving || ST.dirty) ? "Saving…" : ST.row ? "Saved" : "";
+}
+function stCover(d){
+  for(const sp of (d.spaces || [])){ const l = sp.looks && sp.looks.length ? (sp.looks.find(x => x.id === sp.current) || sp.looks[sp.looks.length - 1]) : null; if(l) return l.thumb || l.view || l.path; }
+  const sp = (d.spaces || [])[0]; return sp && sp.photo ? (sp.photo.thumb || sp.photo.path) : null;
+}
+
+/* ---------- selections ---------- */
+function stSelClean(sel, sp){
+  const out = {};
+  for(const z of (sp ? sp.zones : [])){
+    const s = sel && sel[z.id]; if(!s) continue;
+    const o = {};
+    stOpts(z).forEach(op => { const v = s.opts && s.opts[op.k]; if(v != null && v !== op.def && op.vals.some(x => x[0] === v)) o[op.k] = v; });
+    const item = s.item && stItem(s.item) ? s.item : null;
+    if(!item && !Object.keys(o).length) continue;
+    out[z.id] = item ? { item, opts: o } : { opts: o };
+  }
+  return out;
+}
+function stPending(sp){
+  sp = sp || stSpace(); if(!sp) return 0;
+  const now = stSelClean(sp.sel, sp), look = stLook(sp), was = look ? stSelClean(look.sel, sp) : {};
+  let n = 0;
+  new Set(Object.keys(now).concat(Object.keys(was))).forEach(k => { if(JSON.stringify(now[k] || null) !== JSON.stringify(was[k] || null)) n++; });
+  return n;
+}
+function stSetItem(z, id){
+  const sp = stSpace(); if(!sp || !z) return;
+  const cur = sp.sel[z.id] || {};
+  if(cur.item === id){ delete cur.item; if(!cur.opts || !Object.keys(cur.opts).length) delete sp.sel[z.id]; else sp.sel[z.id] = cur; }
+  else { cur.item = id; cur.opts = cur.opts || {}; sp.sel[z.id] = cur; }
+  stSaveSoon();
+}
+function stSetOpt(z, k, v){
+  const sp = stSpace(); if(!sp || !z) return;
+  const op = stOpts(z).find(o => o.k === k); if(!op) return;
+  const cur = sp.sel[z.id] || { opts: {} }; cur.opts = cur.opts || {};
+  if(v === op.def) delete cur.opts[k]; else cur.opts[k] = v;
+  if(!cur.item && !Object.keys(cur.opts).length) delete sp.sel[z.id]; else sp.sel[z.id] = cur;
+  stSaveSoon();
+}
+/* What a zone shows: its own pick, or the pick of the group it belongs to */
+function stShown(sp, z){
+  const own = sp.sel[z.id];
+  if(own && own.item) return { item: stItem(own.item), own: true };
+  if(z.parent && sp.sel[z.parent] && sp.sel[z.parent].item) return { item: stItem(sp.sel[z.parent].item), own: false };
+  return { item: null, own: false };
+}
+function stOptLabels(z, s){
+  const out = [];
+  stOpts(z).forEach(op => { const v = s && s.opts && s.opts[op.k]; const it = s && s.item ? stItem(s.item) : null;
+    const show = v != null && v !== op.def ? v : (op.k === "sheen" && it && it.kind === "paint" ? (v || op.def) : null);
+    if(show){ const val = op.vals.find(x => x[0] === show); if(val) out.push(op.k === "sheen" || op.vals.length <= 2 ? val[1] : (op.label + ": " + val[1])); } });
+  return out;
+}
+/* Included in the client's quote, or an upgrade? (null = we don't know their quote) */
+function stTag(sp, z, s){
+  const sc = ST.scope; if(!sc || !s) return null;
+  const zc = stZoneCfg(z), it = s.item ? stItem(s.item) : null;
+  const covered = { fall: sc.waterfall, pots: sc.potlights, under: sc.undercab };            // extras the quote already has
+  const flagged = stOpts(z).some(op => { const v = s.opts && s.opts[op.k]; const val = v != null && op.vals.find(x => x[0] === v); return val && val[3] && !covered[op.k]; });
+  if(flagged) return "up";
+  let inc = false;
+  switch(z.type){
+    case "walls": case "wall": inc = !!sc.painting && (!it || it.kind === "paint"); break;
+    case "ceiling": inc = !!sc.painting && !!sc.paintCeiling; break;
+    case "trim": inc = !!sc.painting && !!sc.paintTrim; break;
+    case "doors": inc = (!!sc.painting && !!sc.paintDoors && (!it || it.kind === "paint")) || !!sc.newDoors; break;
+    case "floor": inc = it ? (it.kind === "floor" ? !!sc.flooring && (sc.floorTypes || []).includes(it.type) : !!sc.tiling) : !!sc.flooring; break;
+    case "cabinets": case "uppers": case "lowers": case "island": inc = !!sc.kitchen; break;
+    case "countertop": inc = !!sc.counter || !!sc.bathroom; break;
+    case "backsplash": inc = it ? (it.kind === "slab" ? sc.backsplash === "match" : sc.backsplash === "tile") : !!sc.backsplash; break;
+    case "hardware": case "faucet": inc = !!sc.kitchen || !!sc.bathroom; break;
+    case "vanity": case "shower": case "mirror": inc = !!sc.bathroom; break;
+    case "lighting": inc = !it && !!sc.potlights; break;
+    default: inc = false;
+  }
+  return zc ? (inc ? "inc" : "up") : null;
+}
+
+/* ---------- AI ---------- */
+async function stStatus(force){
+  if(ST.status && !force) return ST.status;
+  try { ST.status = await callFn("studio-ai", { action: "status" }); } catch(e){ ST.status = ST.status || { configured: null, limit: null, remaining: null, offline: true }; }
+  return ST.status;
+}
+async function stAnalyze(sp){
+  try {
+    const r = await callFn("studio-ai", { action: "analyze", path: sp.photo.path, project_id: ST.row && ST.row.id });
+    if(r && r.ok && Array.isArray(r.zones) && r.zones.length){
+      sp.room = ST.cfg.rooms[r.room] ? r.room : "other"; sp.furnished = !!r.furnished;
+      sp.zones = r.zones.filter(z => ST.cfg.zones[z.type]); stSortZones(sp); sp.analyzed = true;
+      return true;
+    }
+  } catch(e){ console.warn("studio analyze:", e); }
+  return false;
+}
+function stJobMessage(r){
+  const code = r && r.code, admin = stMe() && stMe().role === "admin";
+  if(code === "key") return { title: admin ? "Rendering isn't switched on yet" : "Renders are almost here",
+    body: admin ? "Add your Google image key (GEMINI_API_KEY) in Supabase → Edge Functions → Secrets and renders start working right away. The steps are in the README that came with this update."
+                : "Your selections are saved. Photo renders are being switched on — you can still send your selections now." };
+  if(code === "limit") return { title: "That's today's renders", body: (r && r.error) || "You've used today's renders. More tomorrow." };
+  if(code === "busy") return { title: "One moment", body: (r && r.error) || "A render is already on the way." };
+  return { title: "That didn't work", body: (r && r.error) || "Please check your connection and try again." };
+}
+async function stStartJob(kind, body, extra){
+  const sp = stSpace(); if(!sp || ST.busy) return false;
+  ST.busy = { kind, space: sp.id, at: Date.now(), starting: true }; stRenderStage(); stRenderCta();
+  let r;
+  try { await stSaveNow(); r = await callFn("studio-ai", Object.assign({ action: "job", kind, project_id: ST.row.id, ratio: sp.photo.ratio || null }, body)); }
+  catch(e){ r = { ok: false, code: "net", error: (e && e.status === 404) ? "That photo is no longer available. Please add it again." : "" }; }
+  if(!r || !r.ok || !r.job_id){ ST.busy = null; stRenderStage(); stRenderCta(); const m = stJobMessage(r); stAlert(m.title, m.body); return false; }
+  if(ST.status && r.remaining != null) ST.status.remaining = r.remaining;
+  sp.job = Object.assign({ id: r.job_id, kind, at: Date.now() }, extra || {});
+  ST.busy = { kind, space: sp.id, at: sp.job.at, id: r.job_id };
+  stSaveSoon(); stRenderStage(); stRenderCta(); stPoll(sp);
+  return true;
+}
+function stPoll(sp, quiet){
+  const job = sp.job; if(!job) return;
+  const row = ST.row, tick = async () => {
+    if(ST.row !== row || sp.job !== job) return;                    // design closed or job replaced
+    let j = null;
+    try { const rows = await restFetch("studio_jobs?id=eq." + encodeURIComponent(job.id) + "&select=status,result,error"); j = rows && rows[0]; } catch(e){}
+    if(ST.row !== row || sp.job !== job) return;
+    if(j && j.status === "done" && j.result && j.result.path) return stJobDone(sp, job, j.result);
+    if(quiet) return stJobDrop(sp, job);                             // an old render that never finished: forget it quietly
+    if(j && j.status === "error") return stJobFail(sp, job, j.error, j.result && (j.result.detail || j.result.code));
+    if(Date.now() - job.at > 6 * 60000) return stJobFail(sp, job, "That took too long. Please try again.");
+    ST.pollT = setTimeout(tick, 2500);
+  };
+  clearTimeout(ST.pollT); ST.pollT = setTimeout(tick, quiet ? 50 : 2500);
+}
+function stJobDrop(sp, job){
+  delete sp.job; if(ST.busy && ST.busy.id === job.id) ST.busy = null;
+  stSaveSoon(); stRenderStage(); stRenderCta(); stResumeJobs(true);
+}
+function stJobFail(sp, job, msg, detail){
+  delete sp.job; if(ST.busy && ST.busy.id === job.id) ST.busy = null;
+  stSaveSoon(); stRenderStage(); stRenderCta();
+  const admin = stMe() && stMe().role === "admin";
+  stAlert("That didn't work", (msg || "The render didn't finish. Please try again.") + (admin && detail ? "  (For support: " + String(detail).slice(0, 220) + ")" : ""));
+  stStatus(true).then(stRenderCta); stResumeJobs(true);
+}
+async function stJobDone(sp, job, res){
+  const f = await stKeepCopies(res.path);
+  if(sp.job !== job) return;
+  if(job.kind === "render"){
+    const look = { id: stId("l"), at: new Date().toISOString(), path: f.path, view: f.view, thumb: f.thumb, sel: job.sel || {}, styleId: job.styleId || null, cleared: !!job.cleared, staged: null, fav: false };
+    sp.looks.push(look); sp.current = look.id; sp.furnish = false;
+  } else if(job.kind === "clear"){
+    sp.cleared = { path: f.path, view: f.view, thumb: f.thumb }; sp.useCleared = true;
+    const l = sp.looks.filter(x => x.cleared).pop(); sp.current = l ? l.id : null;
+  } else if(job.kind === "stage"){
+    const look = sp.looks.find(x => x.id === job.look); if(look){ look.staged = { path: f.path, view: f.view }; sp.current = look.id; sp.furnish = true; }
+  }
+  delete sp.job; if(ST.busy && ST.busy.id === job.id) ST.busy = null;
+  ST.dirty = true; stSaveNow();
+  if(stSpace() === sp){ ST.sl = 1; stRenderStage(true); stRenderPanel(); } else { stRenderStage(); stRenderCta(); }
+  stResumeJobs(true);
+}
+/* Pick up a render that was still running when the design was last closed.
+   A recent one shows its progress again; an old one is checked once (if it finished, its look is added). */
+function stResumeJobs(next){
+  if(next && ST.busy) return;
+  if(!next){ ST.busy = null; clearTimeout(ST.pollT); }
+  const sp = ST.d && ST.d.spaces.find(s => s.job); if(!sp) return;
+  const old = Date.now() - sp.job.at > 6 * 60000;
+  if(!old) ST.busy = { kind: sp.job.kind, space: sp.id, at: sp.job.at, id: sp.job.id };
+  stPoll(sp, old);
+}
+
+/* ======================================================================
+   STUDIO — screens
+   ====================================================================== */
+const ST_BUSY = {
+  render: ["Painting the walls", "Laying the floors", "Setting the stone", "Balancing the light", "Finishing touches"],
+  clear: ["Clearing the room", "Rebuilding what was hidden", "Finishing touches"],
+  stage: ["Bringing in furniture", "Styling the room", "Finishing touches"]
+};
+const ST_TABS = [["styles", "Styles", "ti-sparkles"], ["design", "Design", "ti-palette"], ["looks", "Looks", "ti-photo"], ["spec", "Spec", "ti-file-check"]];
+const stHex = (it) => (it && /^#[0-9a-f]{6}$/i.test(it.hex || "") ? it.hex : "#3a3a42");
+const stCssUrl = (u) => String(u || "").replace(/['"()\\\s]/g, c => encodeURIComponent(c));
+function stSwStyle(it, w){ if(!it) return ""; const u = stThumb(it, w || 120); return `background-color:${stHex(it)}` + (u ? `;background-image:url('${stCssUrl(u)}')` : ""); }
+function stSub(it){
+  if(!it) return "";
+  if(it.kind === "paint") return [it.supplier, it.code].filter(Boolean).join(" · ");
+  if(it.kind === "floor") return [it.supplier, it.collection].filter(Boolean).join(" · ");
+  if(it.kind === "slab") return [it.supplier, it.type ? it.type.charAt(0).toUpperCase() + it.type.slice(1) : ""].filter(Boolean).join(" · ");
+  return it.note || (ST.cfg.kinds || {})[it.kind] || "";
+}
+
+/* ---------- shell ---------- */
+function stEnsureDom(){
+  let host = stEl("stApp"); if(host) return host;
+  host = document.createElement("div"); host.id = "stApp"; host.setAttribute("role", "dialog"); host.setAttribute("aria-label", "Studio");
+  host.innerHTML = `<header class="st-top" id="stTop"></header><div id="stMain" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;"></div><div id="stLayer"></div>
+    <input type="file" id="stCam" accept="image/*" capture="environment" hidden><input type="file" id="stPick" accept="image/*" multiple hidden>`;
+  document.body.appendChild(host);
+  host.addEventListener("click", stOnClick);
+  host.addEventListener("input", stOnInput);
+  host.addEventListener("change", stOnChange);
+  document.addEventListener("keydown", stOnKey);
+  window.addEventListener("resize", () => { if(ST.on) stFit(); });
+  document.addEventListener("visibilitychange", () => { if(ST.on && document.visibilityState === "hidden") stSaveNow(); });
+  return host;
+}
+async function stOpen(opts){
+  opts = opts || {};
+  if(!stCanUse()) return false;
+  const deep = opts.project || (/[?&]d=([0-9a-f-]{36})/i.exec(location.hash || "") || [])[1] || null;
+  if(ST.on && ST.ready && (!deep || (ST.row && ST.row.id === deep))) return true;
+  const host = stEnsureDom();
+  ST.on = true; host.classList.add("on"); document.documentElement.classList.add("st-open");
+  if(!ST.ready){ stRenderTop(); stEl("stMain").innerHTML = `<div class="st-loading"><div><div class="st-ring"></div>Opening Studio</div></div>`; }
+  try { await stBoot(); }
+  catch(e){
+    console.error("studio boot:", e);
+    stEl("stMain").innerHTML = `<div class="st-loading"><div>Studio couldn't load.<br><br><button class="st-btn gold" data-a="retry">Try again</button></div></div>`;
+    return false;
+  }
+  if(!ST.on) return false;
+  stStatus().then(() => { if(ST.on) stRenderCta(); });
+  if(deep) return stOpenProject(deep);
+  if(ST.row && ST.view === "editor"){ stShowEditor(); return true; }
+  stShowHome(); return true;
+}
+function stClose(){
+  if(!ST.on) return;
+  stSaveNow(); ST.on = false; clearInterval(ST.busyT);
+  const host = stEl("stApp"); if(host) host.classList.remove("on", "full");
+  document.documentElement.classList.remove("st-open");
+}
+function stExit(){
+  if(stIsClient()){
+    if(ST.pushed){ ST.pushed = false; try { history.back(); return; } catch(e){} }
+    stClose(); try { cpSetHash(); } catch(e){} return;
+  }
+  if(typeof getCurrentRoute === "function" && getCurrentRoute() === "studio") navigateTo("dashboard"); else stClose();
+}
+/* Open from anywhere in the app (dashboard card, sidebar, client portal) */
+function openStudio(projectId){
+  if(stIsClient()){ try { if(!ST.on){ history.pushState(null, "", "#/studio"); ST.pushed = true; } } catch(e){} return stOpen({ project: projectId }); }
+  if(projectId){ location.hash = "#/studio?d=" + projectId; return; }
+  navigateTo("studio");
+}
+function stRenderTop(){
+  const el = stEl("stTop"); if(!el) return;
+  const admin = stMe() && stMe().role === "admin";
+  el.classList.toggle("ed", ST.view === "editor" && !!ST.row);
+  if(ST.view === "editor" && ST.row){
+    el.innerHTML = `<button class="st-ib" data-a="home" aria-label="All designs"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <div class="st-brand"><b>Studio</b><button class="st-title" data-a="rename" title="Rename">${stEsc(ST.row.title || "Untitled design")}</button></div>
+      <div class="st-top-r"><span class="st-save" id="stSave"></span>
+        <div class="st-spaces">${ST.d.spaces.length > 1 ? ST.d.spaces.map((sp, i) => `<button class="st-sp${i === ST.si ? " on" : ""}" data-a="space" data-i="${i}" aria-label="Photo ${i + 1}"${stBg(sp.photo.path)}></button>`).join("") : ""}</div>
+        <button class="st-ib" data-a="addPhoto" aria-label="Add a photo" title="Add a photo"><i class="ti ti-camera-plus" aria-hidden="true"></i></button>
+        <button class="st-ib" data-a="more" aria-label="More"><i class="ti ti-dots" aria-hidden="true"></i></button></div>`;
+    stSaveBadge(); stFill(el);
+  } else {
+    el.innerHTML = `<button class="st-ib" data-a="exit" aria-label="Close Studio"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <div class="st-brand"><b>Studio</b></div>
+      <div class="st-top-r">${admin ? `<button class="st-ib" data-a="settings" aria-label="Studio settings"><i class="ti ti-settings" aria-hidden="true"></i></button>` : ""}</div>`;
+  }
+}
+
+/* ---------- sheets + toast ---------- */
+function stSheet(html, cls){
+  stCloseSheet();
+  const s = document.createElement("div"); s.className = "st-sheet"; s.id = "stSheet";
+  s.innerHTML = `<div class="st-dialog ${cls || ""}" role="dialog" aria-modal="true">${html}</div>`;
+  s.addEventListener("click", e => { if(e.target === s && !s.dataset.lock) stCloseSheet(); });
+  stEl("stLayer").appendChild(s);
+  return s;
+}
+function stCloseSheet(){ const s = stEl("stSheet"); if(s){ s.remove(); if(typeof s._done === "function") s._done(); } }
+function stAlert(title, body){ stEnsureDom(); stSheet(`<h3>${stEsc(title)}</h3><p>${stEsc(body)}</p><div class="acts"><button class="st-btn gold" data-a="sheetClose">OK</button></div>`); }
+function stConfirm(title, body, okLabel, danger){
+  return new Promise(res => {
+    const s = stSheet(`<h3>${stEsc(title)}</h3><p>${stEsc(body)}</p><div class="acts"><button class="st-btn ghost" data-r="0">Cancel</button><button class="st-btn ${danger ? "danger" : "gold"}" data-r="1">${stEsc(okLabel || "OK")}</button></div>`);
+    let done = false; const fin = (v) => { if(done) return; done = true; res(v); };
+    s._done = () => fin(false);
+    s.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(b){ const v = b.dataset.r === "1"; fin(v); stCloseSheet(); } });
+  });
+}
+function stPrompt(title, value, label){
+  return new Promise(res => {
+    const s = stSheet(`<h3>${stEsc(title)}</h3><label class="st-f"><span>${stEsc(label || "Name")}</span><input id="stPromptIn" maxlength="80" value="${stEsc(value || "")}"></label>
+      <div class="acts"><button class="st-btn ghost" data-r="0">Cancel</button><button class="st-btn gold" data-r="1">Save</button></div>`);
+    let done = false; const fin = (v) => { if(done) return; done = true; res(v); };
+    s._done = () => fin(null);
+    const inp = stEl("stPromptIn"); setTimeout(() => { try { inp.focus(); inp.select(); } catch(e){} }, 60);
+    inp.addEventListener("keydown", e => { if(e.key === "Enter"){ const v = inp.value.trim(); fin(v); stCloseSheet(); } });
+    s.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if(b){ const v = b.dataset.r === "1" ? inp.value.trim() : null; fin(v); stCloseSheet(); } });
+  });
+}
+function stBusySheet(text){ const s = stSheet(`<div style="text-align:center;padding:16px 0 8px;"><div class="st-ring"></div><h3 id="stBusyTxt" style="margin:0;">${stEsc(text)}</h3></div>`); s.dataset.lock = "1"; }
+function stBusyText(text){ const e = stEl("stBusyTxt"); if(e) e.textContent = text; }
+function stToast(msg, actLabel, actFn, ms){
+  const layer = stEl("stLayer"); if(!layer) return;
+  layer.querySelectorAll(".st-toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "st-toast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>${stEsc(msg)}</span>${actLabel ? `<button type="button">${stEsc(actLabel)}</button>` : ""}`;
+  if(actLabel) t.querySelector("button").addEventListener("click", () => { t.remove(); try { actFn(); } catch(e){ console.error(e); } });
+  layer.appendChild(t); setTimeout(() => { try { t.remove(); } catch(e){} }, ms || (actLabel ? 6000 : 2800));
+}
+
+/* ---------- home ---------- */
+async function stShowHome(){
+  ST.view = "home"; clearTimeout(ST.pollT); clearInterval(ST.busyT); stRenderTop();
+  const client = stIsClient();
+  stEl("stMain").innerHTML = `<div class="st-home">
+    <section class="st-hero">
+      <h1>See it <em>before</em> it's built.</h1>
+      <p>Photograph a room. Restyle every surface with real materials.</p>
+      <div class="st-row">
+        <button class="st-btn gold" data-a="cam"><i class="ti ti-camera" aria-hidden="true"></i>Take a photo</button>
+        <button class="st-btn" data-a="pick"><i class="ti ti-photo-plus" aria-hidden="true"></i>Choose photos</button>
+      </div>
+      <div class="st-steps"><div><i class="ti ti-camera" aria-hidden="true"></i>Photo</div><div><i class="ti ti-palette" aria-hidden="true"></i>Design</div><div><i class="ti ti-sparkles" aria-hidden="true"></i>Render</div><div><i class="ti ${client ? "ti-send" : "ti-file-check"}" aria-hidden="true"></i>${client ? "Send" : "Estimate"}</div></div>
+    </section>
+    <div class="st-wrap"><div id="stList"><div class="st-empty">Loading your designs…</div></div>
+      <p class="st-fine">Photos you add are processed by an AI image service to create your renders. Renders are concept images for visualization only.</p></div></div>`;
+  ST._addInto = false;
+  try { await stLoadList(true); } catch(e){ console.warn("studio list:", e); const l = stEl("stList"); if(l) l.innerHTML = `<div class="st-empty">Your designs couldn't load. <button class="st-btn sm" data-a="reloadList">Try again</button></div>`; return; }
+  if(ST.view === "home") stRenderList();
+}
+function stCard(r, mine){
+  const badge = r.status === "sent" ? `<span class="st-badge">${mine ? "Sent" : "New · sent"}</span>` : r.status === "added" ? `<span class="st-badge ok">In estimate</span>` : "";
+  return `<button class="st-pcard" data-a="open" data-id="${stEsc(r.id)}"><span class="im${r.cover_path ? "" : " ph"}"${stBg(r.cover_path)}></span>${badge}
+    <span class="tx"><b>${stEsc(r.title || "Untitled design")}</b><small>${mine ? "" : stEsc(r.owner || "Client") + " · "}${stEsc(stAgo(r.updated_at))}</small></span></button>`;
+}
+function stRenderList(){
+  const el = stEl("stList"); if(!el) return;
+  const me = stMe().id, mine = ST.list.filter(r => r.owner_id === me), others = ST.list.filter(r => r.owner_id !== me);
+  const sent = others.filter(r => r.status === "sent"), rest = others.filter(r => r.status !== "sent");
+  let h = "";
+  if(sent.length) h += `<div class="st-eyebrow">Sent by clients</div><div class="st-grid">${sent.map(r => stCard(r, false)).join("")}</div>`;
+  h += `<div class="st-eyebrow">Your designs</div>` + (mine.length ? `<div class="st-grid">${mine.map(r => stCard(r, true)).join("")}</div>` : `<div class="st-empty">Nothing yet. Start with a photo of any room.</div>`);
+  if(rest.length) h += `<div class="st-eyebrow">Other designs</div><div class="st-grid">${rest.map(r => stCard(r, false)).join("")}</div>`;
+  if(ST.status && ST.status.configured === false && stMe().role === "admin") h += `<div class="st-note"><i class="ti ti-bulb" aria-hidden="true"></i><span>Renders switch on as soon as the Google image key is added in Supabase (see the README). Everything else already works.</span></div>`;
+  el.innerHTML = h; stFill(el);
+}
+async function stOpenProject(id){
+  stEnsureDom();
+  try {
+    const rows = await restFetch("studio_projects?id=eq." + encodeURIComponent(id) + "&select=*");
+    const row = rows && rows[0];
+    if(!row){ stAlert("Design not found", "It may have been removed, or it belongs to another account."); if(ST.view !== "editor") stShowHome(); return false; }
+    await stSaveNow();
+    ST.row = row; ST.d = stNormalize(row.data); ST.si = 0; ST.zone = null; ST.tab = "design"; ST.kind = {}; ST.sl = 0.5; ST.dirty = false; ST.saveErr = false; ST.place = null;
+    ST.scope = stScopeFor(row);
+    stResumeJobs(); stShowEditor();
+    return true;
+  } catch(e){ console.error("studio open:", e); stAlert("That design couldn't open", "Please check your connection and try again."); return false; }
+}
+
+/* ---------- photos in ---------- */
+function stAskRoom(sp, n, total){
+  return new Promise(res => {
+    const rooms = ST.cfg.rooms || {};
+    const s = stSheet(`<h3>Which room is this?</h3><p>${total > 1 ? "Photo " + n + " of " + total : "So Studio can offer the right areas to design."}</p>
+      <div class="st-rooms">${Object.keys(rooms).map(k => `<button class="st-room" data-room="${stEsc(k)}"><i class="ti ${stEsc(rooms[k].icon)}" aria-hidden="true"></i>${stEsc(rooms[k].label)}</button>`).join("")}</div>`);
+    s.dataset.lock = "1";
+    s.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if(!b) return; sp.room = b.dataset.room; sp.zones = stRoomZones(sp.room); s._done = null; stCloseSheet(); res(); });
+  });
+}
+async function stNewFromFiles(fileList, adding){
+  const files = Array.from(fileList || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name || "")).slice(0, 6);
+  if(!files.length) return;
+  adding = !!adding && !!ST.row;
+  if(adding && ST.d.spaces.length + files.length > 12){ stAlert("That's plenty for one design", "A design holds up to 12 photos. Start a new design for the rest."); return; }
+  const me = stMe(), pid = adding ? ST.row.id : stUuid(), owner = adding ? ST.row.owner_id : me.id, ctx = stCtx(), spaces = [];
+  stBusySheet(files.length > 1 ? "Preparing your photos" : "Preparing your photo");
+  try {
+    for(const f of files){
+      const ph = await stPrepPhoto(f), path = owner + "/" + pid + "/p_" + stId() + ".jpg";
+      await cpStoragePut(ST_BUCKET, path, ph.blob, "image/jpeg");
+      ST.img[path] = URL.createObjectURL(ph.blob);
+      spaces.push({ id: stId("s"), name: "", room: "other", photo: { path, w: ph.w, h: ph.h, ratio: ph.ratio }, zones: [], sel: {}, notes: "", looks: [], current: null, cleared: null, useCleared: false, furnish: false, styleId: null });
+    }
+    if(!adding){
+      const data = { v: 1, owner: (me.full_name || me.first_name || me.email || "").trim(), spaces };
+      const ins = await dbInsert("studio_projects", { id: pid, title: "", data, cover_path: spaces[0].photo.path, client_project_id: ctx.client_project_id || null, estimate_local_id: ctx.estimate_local_id || null });
+      const row = Array.isArray(ins) ? ins[0] : ins;
+      ST.row = row || { id: pid, owner_id: me.id, title: "", status: "draft", client_project_id: ctx.client_project_id || null, estimate_local_id: ctx.estimate_local_id || null };
+      ST.d = data; ST.si = 0; ST.kind = {}; ST.scope = stScopeFor(ST.row); ST.busy = null; ST.listAt = 0;
+    } else { spaces.forEach(sp => ST.d.spaces.push(sp)); ST.si = ST.d.spaces.length - spaces.length; }
+  } catch(e){ console.error("studio upload:", e); stCloseSheet(); stAlert("That photo didn't go through", (e && e.message) || "Please try again."); return; }
+  stBusyText("Reading your room");
+  const unknown = [];
+  for(const sp of spaces){ const ok = await stAnalyze(sp); if(!ok) unknown.push(sp); }
+  stCloseSheet();
+  for(let i = 0; i < unknown.length; i++) await stAskRoom(unknown[i], i + 1, unknown.length);
+  if(!adding && !ST.row.title){ ST.row.title = stRoomLabel(spaces[0]) + (ctx.label ? " · " + ctx.label : ""); }
+  ST.zone = null; ST.tab = spaces[0].zones.length && ST.styles.length ? "styles" : "design"; ST.sl = 0.5;
+  ST.dirty = true; stSaveNow();
+  stShowEditor();
+}
+
+/* ---------- editor ---------- */
+function stShowEditor(){
+  ST.view = "editor"; stRenderTop();
+  stEl("stMain").innerHTML = `<div class="st-ed"><section class="st-stage" id="stStage"></section>
+    <aside class="st-panel"><nav class="st-tabs" id="stTabs"></nav><div class="st-pbody" id="stBody"></div><footer class="st-cta" id="stCta"></footer></aside></div>`;
+  if(ST.obs){ try { ST.obs.disconnect(); } catch(e){} }
+  if(window.ResizeObserver){ ST.obs = new ResizeObserver(() => stFit()); ST.obs.observe(stEl("stStage")); }
+  if(ST.si >= ST.d.spaces.length) ST.si = 0;
+  const sp = stSpace(); if(sp && !sp.zones.some(z => z.id === ST.zone)) ST.zone = (sp.zones[0] || {}).id || null;
+  stRenderStage(); stRenderPanel();
+}
+function stFit(){
+  const st = stEl("stStage"), fr = stEl("stFrame"), sp = stSpace(); if(!st || !fr || !sp) return;
+  const full = stEl("stApp").classList.contains("full"), pad = full ? 0 : (st.clientWidth < 600 ? 8 : 22);
+  const W = Math.max(40, st.clientWidth - pad * 2), H = Math.max(40, st.clientHeight - pad * 2), r = (sp.photo.w || 4) / (sp.photo.h || 3);
+  let w = W, h = w / r; if(h > H){ h = H; w = h * r; }
+  fr.style.width = Math.round(w) + "px"; fr.style.height = Math.round(h) + "px";
+}
+function stSlide(x, anim){
+  const fr = stEl("stFrame"), a = stEl("stImgA"), d = stEl("stDiv"); if(!fr || !a || !d) return;
+  ST.sl = Math.min(1, Math.max(0, x));
+  fr.classList.toggle("anim", !!anim); fr.classList.toggle("lo", ST.sl < 0.17); fr.classList.toggle("hi", ST.sl > 0.83);
+  const pct = (ST.sl * 100).toFixed(2) + "%";
+  a.style.clipPath = a.style.webkitClipPath = "inset(0 0 0 " + pct + ")"; d.style.left = pct; const kn = stEl("stKnob"); if(kn) kn.setAttribute("aria-valuenow", String(Math.round(ST.sl * 100)));
+}
+function stRenderStage(reveal){
+  const host = stEl("stStage"); if(!host || ST.view !== "editor") return;
+  const sp = stSpace(); if(!sp){ host.innerHTML = ""; return; }
+  const look = stLook(sp), base = sp.useCleared && sp.cleared ? sp.cleared : null;
+  const af = look ? (sp.furnish && look.staged ? look.staged : look) : base, after = af ? (af.view || af.path) : "";
+  const busy = ST.busy && ST.busy.space === sp.id ? ST.busy : null, full = stEl("stApp").classList.contains("full");
+  const hots = sp.zones.filter(z => z.x != null && z.y != null).map(z => { const it = stShown(sp, z).item;
+    return `<button class="st-hot${z.id === ST.zone ? " on" : ""}${it ? " set" : ""}" style="left:${(z.x * 100).toFixed(1)}%;top:${(z.y * 100).toFixed(1)}%;${it ? "--c:" + stHex(it) : ""}" data-a="zone" data-z="${stEsc(z.id)}" aria-label="${stEsc(z.label)}"><i></i><em>${stEsc(z.label)}</em></button>`; }).join("");
+  const pz = ST.place && sp.zones.find(z => z.id === ST.place);
+  host.innerHTML = `
+    <div class="st-frame${after ? " cmp" : ""}${ST.hot ? "" : " nohot"}${busy ? " busy" : ""}" id="stFrame">
+      <img class="st-img b" id="stImgB" alt="Your room"${stSrc(sp.photo.path)}>
+      ${after ? `<img class="st-img a" id="stImgA" alt="Your design"${stSrc(after)}>` : ""}
+      <span class="st-lab l">Before</span><span class="st-lab r">${look ? (sp.furnish && look.staged ? "Furnished" : "After") : "Cleared"}</span>
+      <div class="st-div" id="stDiv"><span id="stKnob" tabindex="0" role="slider" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100"><i class="ti ti-arrows-horizontal" aria-hidden="true"></i></span></div>
+      <div class="st-hots">${hots}</div>
+      ${pz ? `<div class="st-place" data-a="placeAt"><span>Tap the ${stEsc(pz.label.toLowerCase())} in your photo</span></div>` : ""}
+      <div class="st-busy"><div><div class="st-ring"></div><b id="stBusyMsg">${busy ? stEsc(ST_BUSY[busy.kind][0]) : ""}</b><small>About 30 seconds</small></div></div>
+    </div>
+    <div class="st-tools">
+      <button class="st-pill${sp.useCleared && sp.cleared ? " on" : ""}" data-a="clear" title="Remove furniture and small items" aria-pressed="${!!(sp.useCleared && sp.cleared)}"><i class="ti ti-eraser" aria-hidden="true"></i><span>Clear room</span></button>
+      <button class="st-pill${look && look.staged && sp.furnish ? " on" : ""}${look ? "" : " dim"}" data-a="furnish" title="Add furniture that suits the design" aria-pressed="${!!(look && look.staged && sp.furnish)}"><i class="ti ti-armchair" aria-hidden="true"></i><span>Furnish</span></button>
+      ${hots ? `<button class="st-pill ic" data-a="hots" title="Show or hide the dots" aria-label="Show or hide the dots"><i class="ti ${ST.hot ? "ti-eye" : "ti-eye-off"}" aria-hidden="true"></i></button>` : ""}
+      ${after ? `<button class="st-pill ic" data-a="dl" title="Download" aria-label="Download"><i class="ti ti-download" aria-hidden="true"></i></button>` : ""}
+      <button class="st-pill ic" data-a="full" title="${full ? "Exit full screen" : "Full screen"}" aria-label="${full ? "Exit full screen" : "Full screen"}"><i class="ti ${full ? "ti-x" : "ti-arrows-maximize"}" aria-hidden="true"></i></button>
+    </div>`;
+  stFit(); stFill(host);
+  const d = stEl("stKnob"), fr = stEl("stFrame");
+  if(after && d){
+    const move = (e) => { const r = fr.getBoundingClientRect(); stSlide((e.clientX - r.left) / Math.max(1, r.width)); };
+    d.addEventListener("pointerdown", e => { e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch(_){} fr.classList.add("drag"); fr.classList.remove("anim"); move(e);
+      const up = () => { fr.classList.remove("drag"); d.removeEventListener("pointermove", move); d.removeEventListener("pointerup", up); d.removeEventListener("pointercancel", up); };
+      d.addEventListener("pointermove", move); d.addEventListener("pointerup", up); d.addEventListener("pointercancel", up); });
+    d.addEventListener("keydown", e => { if(e.key === "ArrowLeft"){ e.preventDefault(); stSlide(ST.sl - 0.05); } else if(e.key === "ArrowRight"){ e.preventDefault(); stSlide(ST.sl + 0.05); } });
+    if(reveal){ stSlide(1); requestAnimationFrame(() => requestAnimationFrame(() => { stSlide(0.08, true); setTimeout(() => { const f = stEl("stFrame"); if(f) f.classList.remove("anim"); }, 1400); })); }
+    else stSlide(ST.sl);
+  }
+  clearInterval(ST.busyT);
+  if(ST.busy){ let n = 0; ST.busyT = setInterval(() => {
+    if(!ST.busy || !ST.on){ clearInterval(ST.busyT); return; }
+    const list = ST_BUSY[ST.busy.kind], m = stEl("stBusyMsg"); n = Math.min(list.length - 1, n + 1); if(m) m.textContent = list[Math.min(list.length - 1, Math.floor((Date.now() - ST.busy.at) / 7000))];
+    const u = document.querySelector("#stCta .st-prog u"), t = document.querySelector("#stCta .st-prog em");
+    const el = (Date.now() - ST.busy.at) / 1000; if(u) u.style.width = Math.min(96, el / 38 * 100).toFixed(1) + "%"; if(t) t.textContent = Math.floor(el / 60) + ":" + String(Math.floor(el % 60)).padStart(2, "0");
+  }, 1000); }
+}
+function stRenderPanel(){ stRenderTabs(); stRenderBody(); stRenderCta(); }
+function stRenderTabs(){
+  const el = stEl("stTabs"), sp = stSpace(); if(!el || !sp) return;
+  el.innerHTML = ST_TABS.map(t => `<button class="${ST.tab === t[0] ? "on" : ""}" data-a="tab" data-t="${t[0]}"><i class="ti ${t[2]}" aria-hidden="true"></i>${t[1]}${t[0] === "looks" && sp.looks.length ? `<span class="n">${sp.looks.length}</span>` : ""}</button>`).join("");
+}
+function stRenderBody(keep){
+  const b = stEl("stBody"), sp = stSpace(); if(!b || !sp) return;
+  const y = b.scrollTop;
+  if(ST.tab === "design"){
+    b.innerHTML = `<div class="st-chips" id="stZones"></div><div id="stCur"></div><div id="stKinds"></div><div id="stFilt"></div><div id="stPal"></div><div id="stOptsBox"></div>
+      <div class="st-eyebrow">Anything else</div><textarea class="st-notes" data-i="notes" maxlength="300" placeholder="e.g. add a window seat" aria-label="Extra request">${stEsc(sp.notes || "")}</textarea>`;
+    stRZones(); stRCur(); stRKinds(); stRFilt(); stRPal(); stROpts();
+  } else b.innerHTML = ({ styles: stTabStyles, looks: stTabLooks, spec: stTabSpec }[ST.tab] || stTabSpec)(sp);
+  b.scrollTop = keep ? y : 0; stFill(b);
+}
+function stRenderCta(){
+  const el = stEl("stCta"), sp = stSpace(); if(!el || !sp || ST.view !== "editor") return;
+  if(ST.busy){
+    const here = ST.busy.space === sp.id, label = { render: "Rendering", clear: "Clearing the room", stage: "Furnishing" }[ST.busy.kind];
+    el.innerHTML = `<div class="st-prog"><b><span>${label}${here ? "" : " another photo"}</span><em style="font-style:normal;">0:00</em></b><i><u></u></i></div>`; return;
+  }
+  const n = stPending(sp), look = stLook(sp), any = Object.keys(stSelClean(sp.sel, sp)).length, s = ST.status || {};
+  const left = s.limit ? `<span class="left">${Math.max(0, s.remaining == null ? s.limit : s.remaining)} of ${s.limit}<br>left today</span>` : "";
+  const label = n ? `Render${n > 1 ? " · " + n + " changes" : look ? " · 1 change" : ""}` : (look ? "Render again" : "Render");
+  el.innerHTML = `${left}<button class="st-btn ${n || !look ? "gold" : ""}" data-a="render" ${any ? "" : "disabled"}><i class="ti ti-sparkles" aria-hidden="true"></i>${label}</button>`;
+}
+
+/* ----- Design tab pieces ----- */
+function stRZones(){
+  const el = stEl("stZones"), sp = stSpace(); if(!el) return;
+  el.innerHTML = sp.zones.map(z => { const it = stShown(sp, z).item, zc = stZoneCfg(z);
+    return `<button class="st-chip${z.id === ST.zone ? " on" : ""}${z.parent ? " sub" : ""}" data-a="zone" data-z="${stEsc(z.id)}">${it ? `<i class="dot" style="${stSwStyle(it, 60)}"></i>` : `<i class="ti ${stEsc(zc.icon)}" aria-hidden="true"></i>`}${stEsc(z.label)}</button>`; }).join("")
+    + `<button class="st-chip" data-a="addZone" aria-label="Add an area"><i class="ti ti-plus" aria-hidden="true"></i></button>`;
+  const on = el.querySelector(".on"); if(on){ const l = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; el.scrollLeft = Math.max(0, l); }
+}
+function stRCur(){
+  const el = stEl("stCur"), sp = stSpace(), z = stZone(); if(!el) return;
+  if(!z){ el.innerHTML = `<div class="st-empty">Add an area to start designing.</div>`; return; }
+  const own = sp.sel[z.id], sh = stShown(sp, z), it = sh.item, par = z.parent && sp.zones.find(x => x.id === z.parent);
+  const tag = stTag(sp, z, own || (sh.item && par ? sp.sel[par.id] : null)), ol = own ? stOptLabels(z, own) : [];
+  el.innerHTML = `<div class="st-cur"><span class="sw${it ? "" : " none"}" style="${stSwStyle(it, 120)}"></span>
+    <div class="tx"><b>${it ? stEsc(it.name) : (z.type === "mirror" && own ? stEsc(ol[0] || "Mirror") : "As it is now")}</b><small>${it ? (sh.own ? "" : "Same as " + stEsc(par ? par.label.toLowerCase() : "the rest") + " · ") + stEsc([stSub(it)].concat(sh.own ? ol : []).filter(Boolean).join(" · ")) : stEsc(ol.join(" · ") || "Tap a finish below")}</small></div>
+    ${tag ? `<span class="st-tag ${tag}">${tag === "inc" ? "Included" : "Upgrade"}</span>` : ""}
+    ${own ? `<button class="st-x" data-a="clearZone" title="Reset this area" aria-label="Reset this area"><i class="ti ti-x" aria-hidden="true"></i></button>` : ""}</div>`;
+}
+function stCurKind(z){
+  const zc = stZoneCfg(z), sp = stSpace(); if(!zc || !zc.kinds.length) return null;
+  if(ST.kind[z.id] && zc.kinds.includes(ST.kind[z.id])) return ST.kind[z.id];
+  const it = stShown(sp, z).item;
+  return (ST.kind[z.id] = it && zc.kinds.includes(it.kind) ? it.kind : zc.kinds[0]);
+}
+function stRKinds(){
+  const el = stEl("stKinds"), z = stZone(); if(!el) return;
+  const zc = stZoneCfg(z); if(!zc || zc.kinds.length < 2){ el.innerHTML = ""; return; }
+  const k = stCurKind(z);
+  el.innerHTML = `<div style="margin:14px 0 0;"><div class="st-seg">${zc.kinds.map(x => `<button class="${x === k ? "on" : ""}" data-a="kind" data-k="${x}">${stEsc((ST.cfg.kinds || {})[x] || x)}</button>`).join("")}</div></div>`;
+}
+function stRFilt(){
+  const el = stEl("stFilt"), z = stZone(); if(!el) return;
+  const k = z && stCurKind(z); let h = "";
+  const chips = (list, cur, act) => list.map(x => `<button class="st-chip${cur === x[0] ? " on" : ""}" data-a="${act}" data-v="${x[0]}">${x[1]}</button>`).join("");
+  if(k === "paint"){
+    const fams = ST_FAMS.filter(f => f[0] !== "trend" || ST.trend.length);
+    h = `<div class="st-eyebrow">Dulux colours</div><div class="st-search"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-i="q" placeholder="Search name or code" value="${stEsc(ST.f.q)}" aria-label="Search colours" autocomplete="off"></div>
+      <div class="st-chips">${chips(fams, ST.f.q ? "" : ST.f.fam, "fam")}</div>`;
+  } else if(k === "floor"){
+    h = `<div class="st-eyebrow">Floors @ Work</div><div class="st-chips">${chips(ST_FLOOR_TYPES, ST.f.ftype, "ftype")}</div><div class="st-chips">${chips(ST_SHADES, ST.f.fshade, "fshade")}</div>`;
+  } else if(k === "slab"){
+    h = `<div class="st-eyebrow">The Stone Depot</div><div class="st-chips">${chips(ST_SLAB_TYPES, ST.f.stype, "stype")}${chips(ST_SHADES, ST.f.sshade, "sshade")}</div>`;
+  } else if(k) h = `<div class="st-eyebrow">${stEsc((ST.cfg.kinds || {})[k] || "Options")}</div>`;
+  el.innerHTML = h;
+}
+function stPalItems(z, k){
+  let list = stKindItems(z, k);
+  if(k === "paint"){
+    const q = ST.f.q.trim().toLowerCase();
+    if(q) list = list.filter(it => it.name.toLowerCase().includes(q) || it.code.toLowerCase().includes(q)).slice(0, 180);
+    else list = ST.f.fam === "trend" ? ST.trend : list.filter(it => it.fam === ST.f.fam);
+  } else if(k === "floor"){
+    list = list.filter(it => (!ST.f.ftype || it.type === ST.f.ftype) && (!ST.f.fshade || it.family === ST.f.fshade));
+  } else if(k === "slab"){
+    list = list.filter(it => (!ST.f.stype || it.type === ST.f.stype) && (!ST.f.sshade || it.family === ST.f.sshade));
+  }
+  return list;
+}
+function stRPal(){
+  const el = stEl("stPal"), sp = stSpace(), z = stZone(); if(!el) return;
+  const k = z && stCurKind(z); if(!k){ el.innerHTML = ""; return; }
+  const list = stPalItems(z, k), cur = (sp.sel[z.id] || {}).item;
+  if(!list.length){ el.innerHTML = `<div class="st-empty">${k === "paint" && ST.f.q ? "No colour matches that search." : "Nothing matches those filters."}</div>`; return; }
+  if(k === "paint") el.innerHTML = `<div class="st-sws">${list.map(it => `<button class="st-sw${it.id === cur ? " on" : ""}" style="background:${stHex(it)}" data-a="item" data-id="${stEsc(it.id)}" title="${stEsc(it.name + " " + it.code)}" aria-label="${stEsc(it.name)}"></button>`).join("")}</div>`;
+  else if(k === "floor" || k === "slab") el.innerHTML = `<div class="st-tiles">${list.map(it => `<button class="st-tile${it.id === cur ? " on" : ""}" data-a="item" data-id="${stEsc(it.id)}"><span class="im" style="background:${stHex(it)}">${it.img ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${stEsc(stThumb(it, 260))}" onerror="this.remove()">` : ""}</span><b>${stEsc(it.name)}</b><small>${stEsc(k === "floor" ? it.collection : (it.type || ""))}</small></button>`).join("")}</div>`;
+  else el.innerHTML = `<div class="st-gens">${list.map(it => `<button class="st-gen${it.id === cur ? " on" : ""}" data-a="item" data-id="${stEsc(it.id)}"><i style="background:${stHex(it)}"></i><span>${stEsc(it.name)}</span></button>`).join("")}</div>`;
+}
+function stROpts(){
+  const el = stEl("stOptsBox"), sp = stSpace(), z = stZone(); if(!el) return;
+  if(!z){ el.innerHTML = ""; return; }
+  const s = sp.sel[z.id] || {}, ops = stOpts(z), tags = !!ST.scope;
+  const rows = ops.map(op => { const v = (s.opts && s.opts[op.k]) || op.def;
+    return `<div class="st-opt${op.vals.length > 3 ? " col" : ""}"><label>${stEsc(op.label)}</label><div class="st-seg${op.vals.length > 3 ? " wrap" : ""}">${op.vals.map(x => `<button class="${x[0] === v ? "on" : ""}" data-a="opt" data-k="${stEsc(op.k)}" data-v="${stEsc(x[0])}">${stEsc(x[1])}${tags && x[3] ? `<span class="up">+</span>` : ""}</button>`).join("")}</div></div>`; }).join("");
+  el.innerHTML = (rows ? `<div class="st-eyebrow">Details</div><div>${rows}</div>` : "")
+    + `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"><button class="st-btn sm ghost" data-a="pinZone"><i class="ti ti-crosshair" aria-hidden="true"></i>${z.x != null ? "Move dot" : "Pin on photo"}</button>${z.id !== "walls" ? `<button class="st-btn sm ghost" data-a="removeZone"><i class="ti ti-trash" aria-hidden="true"></i>Remove area</button>` : ""}</div>`;
+}
+/* after a pick: refresh only what changed (keeps the palette where it is) */
+function stAfterPick(){
+  const sp = stSpace(), z = stZone(); stRZones(); stRCur(); stROpts(); stRenderCta();
+  const cur = z && (sp.sel[z.id] || {}).item, pal = stEl("stPal");
+  if(pal) pal.querySelectorAll("[data-id]").forEach(b => b.classList.toggle("on", b.dataset.id === cur));
+  const fr = stEl("stFrame"); if(fr) fr.querySelectorAll(".st-hot").forEach(h => { const zz = sp.zones.find(x => x.id === h.dataset.z), it = zz && stShown(sp, zz).item; h.classList.toggle("set", !!it); h.classList.toggle("on", h.dataset.z === ST.zone); if(it) h.style.setProperty("--c", stHex(it)); });
+}
+
+/* ----- Styles / Looks / Spec tabs ----- */
+function stStylePal(s){
+  const pal = (s.data && s.data.palette) || [];
+  return pal.slice(0, 5).map(p => { const it = stItem(p); return `<i style="${it ? stSwStyle(it, 200) : "background:" + (/^#[0-9a-f]{6}$/i.test(p) ? p : "#333")}"></i>`; }).join("");
+}
+function stTabStyles(sp){
+  if(!ST.styles.length) return `<div class="st-empty">Curated styles are on their way.</div>`;
+  return `<div class="st-eyebrow">Trending now${ST.styles[0].quarter ? `<span style="letter-spacing:.1em;">${stEsc(ST.styles[0].quarter)}</span>` : ""}</div>
+    <div class="st-styles">${ST.styles.map(s => `<button class="st-style${sp.styleId === s.id ? " on" : ""}" data-a="style" data-id="${stEsc(s.id)}"><span class="pal">${stStylePal(s)}</span><b>${stEsc(s.name)}</b><small>${stEsc(s.tagline || "")}</small></button>`).join("")}</div>
+    <p class="st-fine">One tap sets every surface. Fine-tune anything in Design.</p>`;
+}
+function stTabLooks(sp){
+  if(!sp.looks.length) return `<div class="st-empty"><i class="ti ti-photo" style="font-size:28px;color:#d4af6a;display:block;margin-bottom:8px;" aria-hidden="true"></i>Every render is kept here.</div>`;
+  const look = stLook(sp);
+  return `<div class="st-looks">${sp.looks.slice().reverse().map((l, i) => `<button class="st-look${l.id === sp.current ? " on" : ""}" data-a="look" data-id="${l.id}"><span class="im"${stBg(l.thumb || l.view || l.path)}></span><span class="cap"><span>${stEsc(l.name || ("Look " + (sp.looks.length - i)))}</span>${l.fav ? `<i class="ti ti-star" aria-hidden="true"></i>` : ""}</span></button>`).join("")}</div>
+    ${look ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="st-btn sm" data-a="useLook"><i class="ti ti-palette" aria-hidden="true"></i>Edit these finishes</button>
+      <button class="st-btn sm ghost" data-a="favLook"><i class="ti ti-star" aria-hidden="true"></i>${look.fav ? "Unstar" : "Star"}</button>
+      <button class="st-btn sm ghost" data-a="nameLook"><i class="ti ti-pencil" aria-hidden="true"></i>Name</button>
+      <button class="st-btn sm ghost danger" data-a="delLook"><i class="ti ti-trash" aria-hidden="true"></i>Delete</button></div>` : ""}`;
+}
+function stSpecRows(sp, sel){
+  return sp.zones.map(z => { const s = sel[z.id]; if(!s) return ""; const it = s.item ? stItem(s.item) : null, ol = stOptLabels(z, s), tag = stTag(sp, z, s);
+    return `<button class="st-srow" data-a="zone" data-z="${stEsc(z.id)}" data-go="design"><span class="sw" style="${stSwStyle(it, 120)}"></span><span class="tx"><span class="z">${stEsc(z.label)}</span><b>${stEsc(it ? it.name : (ol[0] || "Custom"))}</b><small>${stEsc([it ? stSub(it) : ""].concat(it ? ol : ol.slice(1)).filter(Boolean).join(" · "))}</small></span>${tag ? `<span class="st-tag ${tag}">${tag === "inc" ? "Included" : "Upgrade"}</span>` : ""}</button>`; }).join("");
+}
+function stTabSpec(sp){
+  const sel = stSelClean(sp.sel, sp), rows = stSpecRows(sp, sel), client = stIsClient(), st = ST.row.status;
+  const canPush = !client && typeof canUse === "function" && canUse("estimator");
+  const up = Object.keys(sel).filter(k => { const z = sp.zones.find(x => x.id === k); return z && stTag(sp, z, sel[k]) === "up"; }).length;
+  return `<div class="st-eyebrow">${stEsc(stRoomLabel(sp))} selections${ST.scope && up ? `<span>${up} upgrade${up > 1 ? "s" : ""}</span>` : ""}</div>
+    ${rows ? `<div class="st-spec">${rows}</div>` : `<div class="st-empty">Your selections will be listed here.</div>`}
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+      ${client ? `<button class="st-btn gold wide" data-a="send" ${stAnySel() ? "" : "disabled"}><i class="ti ti-send" aria-hidden="true"></i>${st === "sent" || st === "added" ? "Send update to Reno to Sold" : "Send to Reno to Sold"}</button>` : ""}
+      ${canPush ? `<button class="st-btn gold wide" data-a="push" ${stAnySel() ? "" : "disabled"}><i class="ti ti-file-check" aria-hidden="true"></i>Add to estimate</button>` : ""}
+    </div>
+    ${client && (st === "sent" || st === "added") ? `<p class="st-fine" style="color:#9fc5a2;">${st === "added" ? "Reno to Sold added these selections to your estimate." : "Sent" + (ST.row.sent_at ? " " + stEsc(stAgo(ST.row.sent_at).toLowerCase()) : "") + ". Reno to Sold will review and update your estimate."}</p>` : ""}
+    <p class="st-fine">${ST.scope ? "Included items are part of your current quote. Upgrades are priced by Reno to Sold after you send. " : ""}Renders are concept images for visualization only. Final materials depend on supplier availability and site conditions.</p>`;
+}
+function stAnySel(){ return ST.d.spaces.some(sp => Object.keys(stSelClean(sp.sel, sp)).length || sp.looks.length); }
+
+/* ---------- styles ---------- */
+function stApplyStyle(s){
+  const sp = stSpace(); if(!sp || !s) return;
+  const before = JSON.stringify(sp.sel), prevStyle = sp.styleId; let n = 0, wallDone = false;
+  const picks = Object.assign({}, (s.data && s.data.picks) || {}, (s.data && s.data.rooms && s.data.rooms[sp.room]) || {});     // a bathroom gets tile on the floor, etc.
+  for(const z of sp.zones){
+    let pk = picks[z.type];
+    if(z.type === "wall"){ if(wallDone) pk = null; else if(pk) wallDone = true; }
+    if(z.parent && !pk){ delete sp.sel[z.id]; continue; }
+    if(!pk) continue;
+    const id = stResolvePick(pk), opts = Object.assign({}, pk.opts || {});
+    if(!id && !Object.keys(opts).length) continue;
+    sp.sel[z.id] = id ? { item: id, opts } : { opts }; n++;
+  }
+  sp.styleId = s.id; ST.kind = {}; stSaveSoon(); stRenderStage(); stRenderPanel();
+  stToast(s.name + " applied", "Undo", () => { sp.sel = JSON.parse(before); sp.styleId = prevStyle; stSaveSoon(); stRenderStage(); stRenderPanel(); });
+}
+
+/* ---------- events ---------- */
+function stOnClick(e){
+  const el = e.target.closest("[data-a]"); if(!el || !stEl("stApp").contains(el)) return;
+  const fn = ST_ACT[el.dataset.a]; if(!fn) return;
+  e.preventDefault();
+  try { const r = fn(el, e); if(r && typeof r.catch === "function") r.catch(err => { console.error("studio:", err); stToast("Something went wrong. Please try again."); }); }
+  catch(err){ console.error("studio:", err); stToast("Something went wrong. Please try again."); }
+}
+function stOnInput(e){
+  const el = e.target.closest("[data-i]"); if(!el) return;
+  const sp = stSpace();
+  if(el.dataset.i === "notes" && sp){ sp.notes = el.value.slice(0, 300); stSaveSoon(); }
+  if(el.dataset.i === "q"){ ST.f.q = el.value; clearTimeout(ST.qT); ST.qT = setTimeout(() => { stRPal(); const f = stEl("stFilt"); if(f) f.querySelectorAll('[data-a="fam"]').forEach(b => b.classList.toggle("on", !ST.f.q && b.dataset.v === ST.f.fam)); }, 140); }
+}
+function stOnChange(e){
+  const t = e.target; if(!t || (t.id !== "stCam" && t.id !== "stPick")) return;
+  const files = Array.from(t.files || []); t.value = "";
+  if(files.length) stNewFromFiles(files, ST._addInto).catch(err => { console.error("studio photos:", err); stCloseSheet(); stAlert("That didn't work", "Please try adding the photo again."); });
+}
+function stOnKey(e){
+  if(!ST.on || e.key !== "Escape") return;
+  if(document.querySelector(".branded-modal.show, .cp-sheet")) return;
+  const s = stEl("stSheet"); if(s){ if(!s.dataset.lock) stCloseSheet(); return; }
+  if(ST.place){ ST.place = null; stRenderStage(); return; }
+  const host = stEl("stApp"); if(host.classList.contains("full")){ host.classList.remove("full"); stRenderStage(); }
+}
+function stGoZone(id, tab){
+  const sp = stSpace(); if(!sp || !sp.zones.some(z => z.id === id)) return;
+  ST.zone = id; ST.f.q = "";
+  if(tab && ST.tab !== tab){ ST.tab = tab; stRenderTabs(); stRenderBody(); }
+  else if(ST.tab === "design"){ stRZones(); stRCur(); stRKinds(); stRFilt(); stRPal(); stROpts(); }
+  const fr = stEl("stFrame"); if(fr) fr.querySelectorAll(".st-hot").forEach(h => h.classList.toggle("on", h.dataset.z === id));
+}
+const ST_ACT = {
+  exit: () => stExit(),
+  retry: () => { ST.on = false; return stOpen(); },
+  home: async () => { await stSaveNow(); ST.row = null; ST.d = null; ST.busy = null; stEl("stApp").classList.remove("full"); try { if(/[?&]d=/.test(location.hash)) history.replaceState(null, "", "#/studio"); } catch(e){} return stShowHome(); },
+  reloadList: () => stShowHome(),
+  sheetClose: () => stCloseSheet(),
+  cam: () => { ST._addInto = false; stEl("stCam").click(); },
+  pick: () => { ST._addInto = false; stEl("stPick").click(); },
+  addPhoto: () => { ST._addInto = true; stSheet(`<h3>Add a photo</h3><p>Another room, or another angle.</p><div class="st-list">
+      <button class="st-li" data-a="addCam"><i class="ti ti-camera" aria-hidden="true"></i><span class="tx"><b>Take a photo</b></span></button>
+      <button class="st-li" data-a="addPick"><i class="ti ti-photo-plus" aria-hidden="true"></i><span class="tx"><b>Choose photos</b></span></button></div>`); },
+  addCam: () => { stCloseSheet(); ST._addInto = true; stEl("stCam").click(); },
+  addPick: () => { stCloseSheet(); ST._addInto = true; stEl("stPick").click(); },
+  open: (el) => openStudio(el.dataset.id),
+  rename: async () => { const v = await stPrompt("Name this design", ST.row.title || "", "Design name"); if(v == null) return; ST.row.title = v.slice(0, 80); stRenderTop(); stSaveSoon(); },
+  tab: (el) => { ST.tab = el.dataset.t; stRenderTabs(); stRenderBody(); },
+  space: (el) => { ST.si = +el.dataset.i || 0; ST.zone = (stSpace().zones[0] || {}).id || null; ST.sl = 0.5; ST.place = null; stRenderTop(); stRenderStage(); stRenderPanel(); },
+  zone: (el) => { if(ST.place) return; stGoZone(el.dataset.z, el.dataset.go || (ST.tab === "design" ? null : "design")); },
+  kind: (el) => { const z = stZone(); if(!z) return; ST.kind[z.id] = el.dataset.k; stRKinds(); stRFilt(); stRPal(); },
+  fam: (el) => { ST.f.fam = el.dataset.v; ST.f.q = ""; stRFilt(); stRPal(); },
+  ftype: (el) => { ST.f.ftype = el.dataset.v; stRFilt(); stRPal(); },
+  fshade: (el) => { ST.f.fshade = ST.f.fshade === el.dataset.v ? "" : el.dataset.v; stRFilt(); stRPal(); },
+  stype: (el) => { ST.f.stype = el.dataset.v; stRFilt(); stRPal(); },
+  sshade: (el) => { ST.f.sshade = ST.f.sshade === el.dataset.v ? "" : el.dataset.v; stRFilt(); stRPal(); },
+  item: (el) => { const z = stZone(); if(!z || !stItem(el.dataset.id)) return; stSetItem(z, el.dataset.id); stAfterPick(); },
+  opt: (el) => { const z = stZone(); if(!z) return; stSetOpt(z, el.dataset.k, el.dataset.v); stAfterPick(); },
+  clearZone: () => { const sp = stSpace(), z = stZone(); if(!z) return; delete sp.sel[z.id]; stSaveSoon(); stAfterPick(); },
+  addZone: () => {
+    const sp = stSpace(), have = new Set(sp.zones.map(z => z.type));
+    const list = (ST.cfg.order || []).filter(t => ST.cfg.zones[t] && (t === "wall" || !have.has(t)));
+    stSheet(`<h3>Add an area</h3><p>Split the room further to design each part on its own.</p><div class="st-list">${list.map(t => `<button class="st-li" data-a="addZoneType" data-t="${stEsc(t)}"><i class="ti ${stEsc(ST.cfg.zones[t].icon)}" aria-hidden="true"></i><span class="tx"><b>${t === "wall" ? "Accent wall" : stEsc(ST.cfg.zones[t].label)}</b></span></button>`).join("") || `<div class="st-empty">Every area is already here.</div>`}</div>`);
+  },
+  addZoneType: (el) => {
+    const sp = stSpace(), t = el.dataset.t, zc = ST.cfg.zones[t]; if(!zc) return; stCloseSheet();
+    let id = t; if(t === "wall"){ let n = 1; while(sp.zones.some(z => z.id === "wall" + n)) n++; id = "wall" + n; } else if(sp.zones.some(z => z.id === id)) return;
+    const z = { id, type: t, label: t === "wall" ? "Accent wall" : zc.label }; if(zc.group){ z.parent = zc.group; if(!sp.zones.some(x => x.id === zc.group) && ST.cfg.zones[zc.group]) sp.zones.push({ id: zc.group, type: zc.group, label: ST.cfg.zones[zc.group].label }); }
+    sp.zones.push(z); stSortZones(sp); ST.zone = id; stSaveSoon();
+    if(ST.tab !== "design"){ ST.tab = "design"; stRenderTabs(); } stRenderBody();
+    if(t === "wall"){ ST.place = id; } stRenderStage();
+  },
+  pinZone: () => { const z = stZone(); if(!z) return; ST.place = z.id; ST.hot = true; stRenderStage(); const b = stEl("stStage"); if(b && window.innerWidth < 900) b.scrollIntoView({ block: "start" }); },
+  placeAt: (el, e) => {
+    const sp = stSpace(), z = sp.zones.find(x => x.id === ST.place), r = stEl("stFrame").getBoundingClientRect(); ST.place = null; if(!z){ stRenderStage(); return; }
+    z.x = +Math.min(0.97, Math.max(0.03, (e.clientX - r.left) / r.width)).toFixed(3); z.y = +Math.min(0.97, Math.max(0.03, (e.clientY - r.top) / r.height)).toFixed(3);
+    if(z.type === "wall" || !z.desc) z.desc = "at the " + (z.y < 0.33 ? "upper " : z.y > 0.66 ? "lower " : "") + (z.x < 0.33 ? "left" : z.x > 0.66 ? "right" : "centre") + " of the photo";
+    stSaveSoon(); stRenderStage(); if(ST.tab === "design") stROpts();
+  },
+  removeZone: async () => {
+    const sp = stSpace(), z = stZone(); if(!z || z.id === "walls") return;
+    sp.zones = sp.zones.filter(x => x.id !== z.id && x.parent !== z.id); Object.keys(sp.sel).forEach(k => { if(!sp.zones.some(x => x.id === k)) delete sp.sel[k]; });
+    ST.zone = (sp.zones[0] || {}).id || null; stSaveSoon(); stRenderStage(); stRenderBody(); stRenderCta();
+  },
+  style: (el) => stApplyStyle(ST.styles.find(s => s.id === el.dataset.id)),
+  look: (el) => { const sp = stSpace(), l = sp.looks.find(x => x.id === el.dataset.id); if(!l) return; sp.current = l.id; sp.useCleared = !!l.cleared && !!sp.cleared; sp.furnish = !!l.staged && sp.furnish; ST.sl = 0.5; stSaveSoon(); stRenderStage(); stRenderBody(true); stRenderCta(); },
+  useLook: () => { const sp = stSpace(), l = stLook(sp); if(!l) return; sp.sel = JSON.parse(JSON.stringify(l.sel || {})); sp.styleId = l.styleId || null; ST.tab = "design"; stSaveSoon(); stRenderStage(); stRenderPanel(); },
+  favLook: () => { const l = stLook(); if(!l) return; l.fav = !l.fav; stSaveSoon(); stRenderBody(true); },
+  nameLook: async () => { const l = stLook(); if(!l) return; const v = await stPrompt("Name this look", l.name || "", "Look name"); if(v == null) return; l.name = v.slice(0, 40); stSaveSoon(); stRenderBody(true); },
+  delLook: async () => { const sp = stSpace(), l = stLook(sp); if(!l) return; if(!(await stConfirm("Delete this look?", "The render is removed from this design.", "Delete", true))) return;
+    sp.looks = sp.looks.filter(x => x.id !== l.id); const n = sp.looks.filter(x => !!x.cleared === !!(sp.useCleared && sp.cleared)).pop(); sp.current = n ? n.id : null; sp.furnish = false; stSaveSoon(); stRenderStage(); stRenderPanel(); },
+  hots: () => { ST.hot = !ST.hot; stRenderStage(); },
+  full: () => { stEl("stApp").classList.toggle("full"); stRenderStage(); },
+  dl: async () => {
+    const sp = stSpace(), look = stLook(sp), f = look ? (sp.furnish && look.staged ? look.staged : look) : (sp.useCleared ? sp.cleared : null); if(!f) return;
+    stToast("Preparing your image…");
+    const blob = await cpStorageGet(ST_BUCKET, f.path); if(!blob){ stToast("The image couldn't be downloaded."); return; }
+    rtsDeliverBlob(blob, sanitizeFilename((ST.row.title || "Studio") + "-" + stRoomLabel(sp)) + (/png/.test(blob.type) ? ".png" : ".jpg"));
+  },
+  clear: async () => {
+    const sp = stSpace(); if(!sp || ST.busy) return;
+    if(sp.cleared){ sp.useCleared = !sp.useCleared; const l = sp.looks.filter(x => !!x.cleared === !!sp.useCleared).pop(); sp.current = l ? l.id : null; sp.furnish = false; ST.sl = 0.5; stSaveSoon(); stRenderStage(); stRenderPanel(); return; }
+    if(ST.status && ST.status.limit && !(await stConfirm("Clear the room", "Furniture and small items are removed so only the space is left. Uses 1 render.", "Clear room"))) return;
+    return stStartJob("clear", { base_path: sp.photo.path }, {});
+  },
+  furnish: async () => {
+    const sp = stSpace(), look = stLook(sp); if(!sp || ST.busy) return;
+    if(!look){ stToast("Render a look first, then furnish it."); return; }
+    if(look.staged){ sp.furnish = !sp.furnish; stSaveSoon(); stRenderStage(); return; }
+    if(ST.status && ST.status.limit && !(await stConfirm("Furnish this look", "Furniture and styling that suit the design are added. Uses 1 render.", "Furnish"))) return;
+    return stStartJob("stage", { base_path: look.path, style_id: look.styleId || sp.styleId || null, space: { room: sp.room } }, { look: look.id });
+  },
+  render: async () => {
+    const sp = stSpace(); if(!sp || ST.busy) return;
+    const sel = stSelClean(sp.sel, sp); if(!Object.keys(sel).length){ stToast("Pick a finish first."); return; }
+    const cleared = !!(sp.useCleared && sp.cleared);
+    return stStartJob("render", { base_path: cleared ? sp.cleared.path : sp.photo.path, base_cleared: cleared, style_id: sp.styleId || null, notes: sp.notes || "", sel,
+      space: { room: sp.room, zones: sp.zones.map(z => ({ id: z.id, type: z.type, label: z.label, desc: z.desc || "", parent: z.parent || null })) } }, { sel, styleId: sp.styleId || null, cleared });
+  },
+  more: () => {
+    const sp = stSpace(), mine = ST.row.owner_id === stMe().id;
+    stSheet(`<h3>${stEsc(ST.row.title || "Design")}</h3><div class="st-list">
+      <button class="st-li" data-a="renameM"><i class="ti ti-pencil" aria-hidden="true"></i><span class="tx"><b>Rename design</b></span></button>
+      <button class="st-li" data-a="roomM"><i class="ti ti-home" aria-hidden="true"></i><span class="tx"><b>Change room type</b><small>${stEsc(stRoomLabel(sp))}</small></span></button>
+      <button class="st-li" data-a="addPhoto"><i class="ti ti-camera-plus" aria-hidden="true"></i><span class="tx"><b>Add a photo</b></span></button>
+      ${ST.d.spaces.length > 1 ? `<button class="st-li" data-a="delSpace"><i class="ti ti-photo" aria-hidden="true"></i><span class="tx"><b>Remove this photo</b></span></button>` : ""}
+      ${mine || stIsTeam() ? `<button class="st-li" data-a="delDesign"><i class="ti ti-trash" aria-hidden="true"></i><span class="tx"><b>Delete design</b></span></button>` : ""}</div>`);
+  },
+  renameM: () => { stCloseSheet(); return ST_ACT.rename(); },
+  roomM: async () => { stCloseSheet(); const sp = stSpace(), keep = sp.zones.filter(z => sp.sel[z.id] || z.x != null); await stAskRoom(sp, 1, 1);
+    keep.forEach(z => { if(!sp.zones.some(x => x.id === z.id)) sp.zones.push(z); else Object.assign(sp.zones.find(x => x.id === z.id), z); }); stSortZones(sp); ST.zone = (sp.zones[0] || {}).id; stSaveSoon(); stRenderStage(); stRenderPanel(); },
+  delSpace: async () => { stCloseSheet(); if(!(await stConfirm("Remove this photo?", "Its looks and selections are removed from this design.", "Remove", true))) return;
+    ST.d.spaces.splice(ST.si, 1); ST.si = Math.max(0, ST.si - 1); ST.zone = (stSpace().zones[0] || {}).id || null; stSaveSoon(); stRenderTop(); stRenderStage(); stRenderPanel(); },
+  delDesign: async () => { stCloseSheet(); if(!(await stConfirm("Delete this design?", "This can't be undone.", "Delete", true))) return;
+    const id = ST.row.id; clearTimeout(ST.saveT); ST.dirty = false;
+    try { await dbDelete("studio_projects", { id }); } catch(e){ stAlert("That didn't work", "The design couldn't be deleted. Please try again."); return; }
+    ST.row = null; ST.d = null; ST.busy = null; ST.listAt = 0; try { if(!stIsClient() && /[?&]d=/.test(location.hash)) history.replaceState(null, "", "#/studio"); } catch(e){} stShowHome(); },
+  push: () => stPushSheet(),
+  send: () => stSend(),
+  settings: () => stSettings()
+};
+
+/* ======================================================================
+   STUDIO — estimates, the Material Selections page, client send,
+   team review and admin settings
+   ====================================================================== */
+const ST_MAT = { data: {}, thumbs: {}, warming: null, miss: {} };          // miss: what failed to load recently (don't retry on every redraw)
+
+/* What an estimate already includes (decides Included vs Upgrade for clients) */
+function stScopeFromState(st){
+  if(!st || !st.enabled) return null;
+  const en = st.enabled, p = st.painting || {}, f = st.flooring || {}, k = st.kitchen || {}, dt = st.doorsTrims || {}, types = [];
+  if(en.flooring){ if(f.type) types.push(f.type); if(f.secondary && f.secondary.enabled && f.secondary.type) types.push(f.secondary.type); }
+  return { v: 1, painting: !!en.painting, paintCeiling: !!(en.painting && p.ceiling), paintTrim: !!(en.painting && (p.trim || p.trimInWalls)), paintDoors: !!(en.painting && p.doors),
+    newDoors: !!(en.doorsTrims && (dt.newDoors || dt.newSolidDoors || dt.newInteriorDoors)), flooring: !!en.flooring, floorTypes: types, tiling: !!en.tiling,
+    kitchen: !!en.kitchen, counter: !!(en.kitchen && k.counter), backsplash: en.kitchen && k.backsplash ? (k.backsplashMaterial === "tile" ? "tile" : "match") : null,
+    island: !!(en.kitchen && k.island), waterfall: !!(en.kitchen && k.waterfall && k.waterfall !== "off"), undercab: !!(en.kitchen && k.undercabLighting),
+    bathroom: !!en.bathroom, potlights: !!en.potlights };
+}
+function stEstimateState(estId){
+  if(!estId) return null;
+  try { if(typeof state !== "undefined" && state && state._id === estId) return state; } catch(e){}
+  const e = (loadSavedList() || []).find(x => x.id === estId);
+  return e ? (e.state || {}) : null;
+}
+function stScopeFromEstimate(estId){ return stScopeFromState(stEstimateState(estId)); }
+function stMaterialPaths(st){
+  const ms = st && st.materialSelections;
+  return ms && Array.isArray(ms.rooms) ? ms.rooms.map(r => r.image && r.image.path).filter(Boolean) : [];
+}
+
+/* A Studio design → the list that is stored on the estimate */
+function stBuildSelections(row, data, scope){
+  const keep = ST.scope; ST.scope = scope === undefined ? ST.scope : scope;
+  try {
+    const rooms = [];
+    for(const sp of (data.spaces || [])){
+      const look = sp.looks.find(l => l.id === sp.current) || sp.looks[sp.looks.length - 1] || null;
+      let sel = stSelClean(sp.sel, sp); if(!Object.keys(sel).length && look) sel = stSelClean(look.sel, sp);
+      if(!Object.keys(sel).length) continue;
+      const img = look ? (sp.furnish && look.staged ? look.staged : look) : null;
+      const items = sp.zones.filter(z => sel[z.id]).map(z => {
+        const s = sel[z.id], it = s.item ? stItem(s.item) : null, ol = stOptLabels(z, s);
+        return { zone: z.label, zt: z.type, est: (stZoneCfg(z) || {}).est || "", kind: it ? it.kind : "", id: it ? it.id : "", name: it ? it.name : (ol[0] || "Custom"), code: it ? it.code : "", supplier: it ? it.supplier : "",
+          collection: it && it.kind === "floor" ? it.collection : "", type: it ? it.type : "", hex: it ? stHex(it) : "", img: it && it.img && (it.kind === "floor" || it.kind === "slab") ? 1 : 0,
+          note: (it && it.note) || "", opts: it ? ol : ol.slice(1), tag: stTag(sp, z, s) || "" };
+      });
+      rooms.push({ name: stRoomLabel(sp), image: img ? { path: img.view || img.path } : null, items });
+    }
+    return { v: 1, source: "studio", projectId: row.id, title: row.title || "", updatedAt: new Date().toISOString(), rooms };
+  } finally { ST.scope = keep; }
+}
+/* Write into an estimate (the open one, or a saved one) */
+function stWriteEstimate(estId, fn){
+  let live = false; try { live = typeof state !== "undefined" && state && state._id === estId; } catch(e){}
+  if(live){ fn(state); saveEstimate({ silent: true }); try { renderAll(); } catch(e){} return true; }
+  const list = loadSavedList(), e = list.find(x => x.id === estId); if(!e) return false;
+  e.state = e.state || {}; fn(e.state); e.savedAt = new Date().toISOString(); persistSavedList(list);
+  try { if(currentUser && supa) upsertCloudEstimate(e); } catch(err){}
+  try { if(typeof cpQueueSync === "function") cpQueueSync(estId); } catch(err){}
+  return true;
+}
+function stEstimateChanges(st, ms){
+  const out = [], en = (st && st.enabled) || {}, all = [].concat(...ms.rooms.map(r => r.items));
+  const fl = all.find(i => i.kind === "floor" && i.type);
+  if(fl && en.flooring && st.flooring){
+    const types = [st.flooring.type].concat(st.flooring.secondary && st.flooring.secondary.enabled ? [st.flooring.secondary.type] : []);
+    if(!types.includes(fl.type)) out.push({ k: "floor", label: "Switch flooring to " + ((typeof FLOORING_LABELS !== "undefined" && FLOORING_LABELS[fl.type]) || fl.type), apply: (s) => { s.flooring.type = fl.type; } });
+  }
+  const bs = all.find(i => i.zt === "backsplash" && i.kind);
+  if(bs && en.kitchen && st.kitchen && st.kitchen.backsplash){
+    const want = bs.kind === "slab" ? "match" : "tile", have = st.kitchen.backsplashMaterial === "tile" ? "tile" : "match";
+    if(want !== have) out.push({ k: "bs", label: want === "match" ? "Backsplash: slab to match the countertop" : "Backsplash: tile", apply: (s) => { s.kitchen.backsplashMaterial = want; } });
+  }
+  const names = { painting: "Painting", flooring: "Flooring", kitchen: "Kitchen", bathroom: "Bathroom", potlights: "Lighting", tiling: "Tiling" };
+  const missing = Array.from(new Set(all.map(i => i.est === "flooring" && i.kind === "tile" ? "tiling" : i.est).filter(c => names[c] && !en[c]))).map(c => names[c]);
+  return { changes: out, missing };
+}
+async function stPushSheet(){
+  if(!stAnySel()) return;
+  await stSaveNow();
+  const list = (loadSavedList() || []).slice().sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
+  const linked = ST.row.estimate_local_id && list.some(e => e.id === ST.row.estimate_local_id) ? ST.row.estimate_local_id : null;
+  let pick = linked || ""; let toggles = {};
+  const draw = () => {
+    const st = pick && pick !== "new" ? stEstimateState(pick) : null;
+    const ms = stBuildSelections(ST.row, ST.d, st ? stScopeFromState(st) : null), ch = st ? stEstimateChanges(st, ms) : { changes: [], missing: [] };
+    ch.changes.forEach(c => { if(toggles[c.k] == null) toggles[c.k] = true; });
+    const n = ms.rooms.reduce((a, r) => a + r.items.length, 0), late = ST.d.spaces.filter(sp => sp.looks.length && stPending(sp)).length;
+    const s = stSheet(`<h3>Add to estimate</h3><p>${n} selection${n === 1 ? "" : "s"} from ${ms.rooms.length} room${ms.rooms.length === 1 ? "" : "s"} become a Material Selections page in the estimate PDF.</p>
+      <div class="st-list" style="max-height:34dvh;">
+        <button class="st-li${pick === "new" ? " on" : ""}" data-e="new"><i class="ti ti-plus" aria-hidden="true"></i><span class="tx"><b>New estimate</b><small>Starts with these selections</small></span></button>
+        ${list.map(e => `<button class="st-li${pick === e.id ? " on" : ""}" data-e="${stEsc(e.id)}"><i class="ti ti-file-text" aria-hidden="true"></i><span class="tx"><b>${stEsc(e.name || "Untitled")}</b><small>${stEsc((e.state && e.state.propAddress) || "")}${e.id === linked ? " · linked" : ""}</small></span></button>`).join("")}
+      </div>
+      ${ch.changes.map(c => `<div class="st-sw2"><span>${stEsc(c.label)}</span><button class="st-tgl${toggles[c.k] ? " on" : ""}" data-tg="${c.k}" role="switch" aria-checked="${!!toggles[c.k]}" aria-label="${stEsc(c.label)}"></button></div>`).join("")}
+      ${ch.missing.length ? `<p class="st-fine">Not in this estimate yet: ${stEsc(ch.missing.join(", "))}. The selections are still listed; add the work to price it.</p>` : ""}
+      ${late ? `<p class="st-fine">Some picks changed after the last render — the list uses the latest picks.</p>` : ""}
+      <div class="acts"><button class="st-btn ghost" data-a="sheetClose">Cancel</button><button class="st-btn gold" data-go="1" ${pick ? "" : "disabled"}>Add</button></div>`, "wide");
+    s.addEventListener("click", ev => {
+      const e = ev.target.closest("[data-e]"), t = ev.target.closest("[data-tg]"), go = ev.target.closest("[data-go]");
+      if(e){ pick = e.dataset.e; toggles = {}; draw(); }
+      else if(t){ toggles[t.dataset.tg] = !toggles[t.dataset.tg]; draw(); }
+      else if(go && pick){ stCloseSheet(); stPushTo(pick, toggles); }
+    });
+  };
+  draw();
+}
+function stPushTo(estId, toggles){
+  let isNew = estId === "new";
+  if(isNew){
+    try { autosaveNow(); } catch(e){}
+    state = freshState(); state.propName = (ST.row.title || "Studio design").slice(0, 80);
+    saveEstimate({ silent: true }); estId = state._id;
+  }
+  const st = stEstimateState(estId); if(!st){ stAlert("That estimate isn't on this device", "Open it from Saved estimates first, then add the selections."); return; }
+  const ch = stEstimateChanges(st, stBuildSelections(ST.row, ST.d, stScopeFromState(st)));
+  const ok = stWriteEstimate(estId, (s) => {
+    ch.changes.forEach(c => { if(toggles[c.k] !== false){ try { c.apply(s); } catch(e){} } });
+    s.materialSelections = stBuildSelections(ST.row, ST.d, stScopeFromState(s));          // tags reflect the estimate as it now stands
+  });
+  if(!ok){ stAlert("That didn't work", "The estimate couldn't be updated. Please try again."); return; }
+  ST.row.estimate_local_id = estId; ST.scope = stScopeFor(ST.row);
+  if(stIsTeam() && ST.row.status === "sent"){ ST.row.status = "added"; dbUpdate("studio_projects", { id: ST.row.id }, { status: "added", reviewed_at: new Date().toISOString() }, { prefer: "return=minimal" }).catch(() => {}); }
+  ST.dirty = true; stSaveNow();
+  stWarmMaterials(stEstimateState(estId)).catch(() => {});
+  stRenderBody(true);
+  stToast(isNew ? "New estimate started" : "Added to the estimate", "Open estimate", () => { stClose(); loadEstimateById(estId); });
+}
+
+/* ---------- client: send to Reno to Sold ---------- */
+async function stSend(){
+  if(!stAnySel()) return;
+  if(!(await stConfirm("Send to Reno to Sold", "We'll review your selections and update your estimate. You can keep refining and send again.", "Send"))) return;
+  stBusySheet("Sending");
+  try { ST.dirty = true; await stSaveNow(); await restFetch("rpc/studio_send", { method: "POST", body: { p: ST.row.id } }); }
+  catch(e){ console.error("studio send:", e); stCloseSheet(); stAlert("That didn't send", "Please check your connection and try again."); return; }
+  ST.row.status = "sent"; ST.row.sent_at = new Date().toISOString(); ST.listAt = 0;
+  const ms = stBuildSelections(ST.row, ST.d), n = ms.rooms.reduce((a, r) => a + r.items.length, 0), up = ms.rooms.reduce((a, r) => a + r.items.filter(i => i.tag === "up").length, 0);
+  if(ST.row.client_project_id){
+    callFn("client-portal", { action: "notify_admin", project_id: ST.row.client_project_id, title: "Material selections sent from Studio",
+      message: (ST.row.title || "Studio design") + " — " + n + " selection" + (n === 1 ? "" : "s") + (up ? ", " + up + " marked as upgrades" : "") + ". Open Client portal → Studio to review and add them to the estimate.", urgent: false }).catch(() => {});
+  }
+  stCloseSheet(); stRenderBody(true); stToast("Sent. We'll be in touch.");
+}
+
+/* ---------- team: review what clients sent (Client portal page → Studio tab) ---------- */
+const ST_HUB = { rows: [], at: 0, loading: null };
+function stHubLoad(force){
+  if(!stIsTeam()) return Promise.resolve([]);
+  if(ST_HUB.loading) return ST_HUB.loading;
+  if(!force && Date.now() - ST_HUB.at < 20000) return Promise.resolve(ST_HUB.rows);
+  ST_HUB.loading = restFetch("studio_projects?select=id,owner_id,title,status,cover_path,client_project_id,estimate_local_id,sent_at,updated_at,owner:data->>owner&status=in.(sent,added)&order=sent_at.desc&limit=100")
+    .then(r => { ST_HUB.rows = Array.isArray(r) ? r : []; ST_HUB.at = Date.now(); return ST_HUB.rows; }, () => { ST_HUB.at = Date.now(); return ST_HUB.rows; })
+    .then(r => { ST_HUB.loading = null; try { if(getCurrentRoute() === "client-hub" && !document.querySelector(".cp-sheet")) cptRender(); } catch(e){} return r; });
+  return ST_HUB.loading;
+}
+function stHubCount(){ return ST_HUB.rows.filter(r => r.status === "sent").length; }
+function cptStudio(){
+  if(!ST_HUB.at){ stHubLoad(); return `<div class="cp-empty">Loading…</div>`; }
+  if(!ST_HUB.rows.length) return `<div class="cp-empty">When a client sends material selections from Studio, they appear here.</div>`;
+  const card = (r) => { const p = (CPT.projects || []).find(x => x.id === r.client_project_id);
+    return `<div class="cp-card"><div class="cp-row" style="align-items:center;gap:12px;flex-wrap:wrap;">
+      ${r.cover_path ? `<img data-cp-src="studio/${cpEsc(r.cover_path)}" alt="" style="width:84px;height:63px;object-fit:cover;border-radius:8px;background:#1c1c22;flex:0 0 auto;">` : ""}
+      <div class="m" style="flex:1 1 200px;min-width:0;"><b>${cpEsc(r.title || "Studio design")}</b><span>${cpEsc(p ? (p.client_name || p.client_email || "Client") + " · " + (p.property_address || p.estimate_name || "") : (r.owner || "Client"))}</span>
+        <span>${r.status === "added" ? "Added to the estimate" : "Sent " + cpAgo(r.sent_at || r.updated_at)}</span></div>
+      <button class="cp-btn sm" onclick="openStudio('${cpEsc(r.id)}')"><i class="ti ti-eye" aria-hidden="true"></i>Review</button>
+      <button class="cp-btn ${r.status === "added" ? "" : "gold"} sm" onclick="stReviewAdd('${cpEsc(r.id)}')"><i class="ti ti-file-check" aria-hidden="true"></i>${r.status === "added" ? "Add again" : "Add to estimate"}</button></div></div>`; };
+  const sent = ST_HUB.rows.filter(r => r.status === "sent"), added = ST_HUB.rows.filter(r => r.status !== "sent");
+  return (sent.length ? sent.map(card).join("") : `<div class="cp-empty">Nothing waiting for review.</div>`) + (added.length ? `<h3 style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;">Already in an estimate</h3>` + added.map(card).join("") : "");
+}
+async function stReviewAdd(id){
+  try {
+    await stBoot();
+    const rows = await restFetch("studio_projects?id=eq." + encodeURIComponent(id) + "&select=*"), row = rows && rows[0];
+    if(!row){ brandedAlert("That design is no longer available."); return; }
+    const p = (CPT.projects || []).find(x => x.id === row.client_project_id), estId = row.estimate_local_id || (p && p.estimate_local_id);
+    const st = stEstimateState(estId);
+    if(!st){ brandedAlert("This client's estimate isn't on this device yet. Open it from Saved estimates, then try again."); return; }
+    const ms = stBuildSelections(row, stNormalize(row.data), stScopeFromState(st));
+    if(!ms.rooms.length){ brandedAlert("This design has no selections yet."); return; }
+    stWriteEstimate(estId, (s) => { s.materialSelections = ms; });
+    await dbUpdate("studio_projects", { id: row.id }, { status: "added", reviewed_at: new Date().toISOString(), estimate_local_id: estId }, { prefer: "return=minimal" });
+    stWarmMaterials(stEstimateState(estId)).catch(() => {});
+    await stHubLoad(true);
+    const up = ms.rooms.reduce((a, r) => a + r.items.filter(i => i.tag === "up").length, 0);
+    const go = await brandedConfirm("The Material Selections page was added to " + (st.propName || "the estimate") + "." + (up ? "\n\n" + up + " item" + (up === 1 ? " is an upgrade" : "s are upgrades") + " — price " + (up === 1 ? "it" : "them") + " in the estimate before you update the client's copy." : "") + "\n\nOpen the estimate now?", { title: "Added to estimate", confirmLabel: "Open estimate", cancelLabel: "Later" });
+    if(go) loadEstimateById(estId);
+  } catch(e){ console.error("studio review:", e); brandedAlert("Couldn't add the selections: " + ((e && e.message) || e)); }
+}
+
+/* ---------- the Material Selections page inside the estimate ---------- */
+function stShrink(src, max, q, square){
+  return stLoadImg(src).then(img => {
+    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    if(square){ const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; sw = sh = m; }
+    const k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  });
+}
+/* Load the pictures the page needs (room renders + product samples). Resolves true when something new arrived. */
+function stWarmMaterials(st){
+  const ms = st && st.materialSelections; if(!ms || !Array.isArray(ms.rooms) || !ms.rooms.length) return Promise.resolve(false);
+  if(ST_MAT.warming) return ST_MAT.warming.then(() => stWarmMaterials(st));
+  const fresh = (k) => !(ST_MAT.miss[k] && Date.now() - ST_MAT.miss[k] < 60000);
+  const paths = stMaterialPaths(st).filter(p => !ST_MAT.data[p] && fresh(p));
+  const ids = Array.from(new Set([].concat(...ms.rooms.map(r => (r.items || []).filter(i => i.img && i.id).map(i => i.id))))).filter(id => !ST_MAT.thumbs[id] && fresh(id));
+  if(!paths.length && !ids.length) return Promise.resolve(false);
+  ST_MAT.warming = (async () => {
+    let changed = false;
+    for(const p of paths){
+      try { const b = await cpStorageGet("studio", p); if(b){ const u = URL.createObjectURL(b); try { ST_MAT.data[p] = await stShrink(u, 1100, 0.86); changed = true; } finally { URL.revokeObjectURL(u); } } } catch(e){}
+      if(!ST_MAT.data[p]) ST_MAT.miss[p] = Date.now();
+    }
+    for(const id of ids){ try { const c = await stIdb("get", "thumb:" + id); if(c){ ST_MAT.thumbs[id] = c; changed = true; } } catch(e){} }
+    const miss = ids.filter(id => !ST_MAT.thumbs[id]).slice(0, 24);
+    if(miss.length){
+      try {
+        const r = await callFn("studio-ai", { action: "thumbs", ids: miss });
+        for(const id of Object.keys((r && r.thumbs) || {})){
+          const t = r.thumbs[id]; if(!t || !t.b64) continue;
+          try { const du = await stShrink("data:" + (t.mime || "image/jpeg") + ";base64," + t.b64, 136, 0.82, true); ST_MAT.thumbs[id] = du; changed = true; stIdb("put", "thumb:" + id, du).catch(() => {}); } catch(e){}
+        }
+      } catch(e){}
+      miss.forEach(id => { if(!ST_MAT.thumbs[id]) ST_MAT.miss[id] = Date.now(); });
+    }
+    return changed;
+  })();
+  const p = ST_MAT.warming; p.then(() => { ST_MAT.warming = null; }, () => { ST_MAT.warming = null; });
+  return p;
+}
+function stPaintMaterials(root){
+  root = root || document.getElementById("estimateSheet"); if(!root) return;
+  root.querySelectorAll("img[data-st-img]").forEach(im => { const u = ST_MAT.data[im.getAttribute("data-st-img")]; if(u && im.getAttribute("src") !== u) im.src = u; });
+  root.querySelectorAll("[data-st-thumb]").forEach(sp => { const u = ST_MAT.thumbs[sp.getAttribute("data-st-thumb")]; if(!u) return; const im = document.createElement("img"); im.alt = ""; im.src = u; sp.replaceWith(im); });
+}
+function stMaterialsPageHtml(st){
+  const ms = st && st.materialSelections; if(!ms || !Array.isArray(ms.rooms) || !ms.rooms.length) return "";
+  const me = stMe(), canEdit = !!me && me.role !== "client"; let need = false;
+  const hex = (h) => (/^#[0-9a-f]{6}$/i.test(h || "") ? h : "#e9e3d5");
+  const rooms = ms.rooms.map(r => {
+    const p = r.image && r.image.path, src = p && ST_MAT.data[p]; if(p && !src) need = true;
+    const rows = (r.items || []).map(it => {
+      const th = it.img && it.id ? ST_MAT.thumbs[it.id] : null; if(it.img && it.id && !th) need = true;
+      const sub = [it.supplier, it.collection, it.code && it.code !== it.name ? it.code : "", it.kind === "slab" && it.type ? it.type.charAt(0).toUpperCase() + it.type.slice(1) : ""].concat(it.opts || []).concat(it.note ? [it.note] : []).filter(Boolean).join(" · ");
+      return `<tr><td class="sw">${th ? `<img src="${th}" alt="">` : `<span style="background:${hex(it.hex)}"${it.img && it.id ? ` data-st-thumb="${stEsc(it.id)}"` : ""}></span>`}</td><td class="z">${stEsc(it.zone)}</td><td class="n"><b>${stEsc(it.name)}</b>${sub ? `<span>${stEsc(sub)}</span>` : ""}${it.tag === "up" ? `<em class="es-mat-up">Upgrade — not priced yet</em>` : ""}</td></tr>`;
+    }).join("");
+    return `<div class="es-mat-room"><div class="es-mat-room-h">${stEsc(r.name || "Room")}</div><div class="es-mat-body">${p ? `<div class="es-mat-pic"><img alt="" data-st-img="${stEsc(p)}"${src ? ` src="${src}"` : ""}><span>Concept render</span></div>` : ""}<table class="es-mat-table"><tbody>${rows}</tbody></table></div></div>`;
+  }).join("");
+  if(need) setTimeout(() => { stWarmMaterials(st).then(ch => { if(ch) stPaintMaterials(); }).catch(() => {}); }, 0);
+  const when = ms.updatedAt ? new Date(ms.updatedAt).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }) : "";
+  return `<div class="es-materials-page">
+    <div class="es-mat-head"><div class="es-mat-eyebrow">Reno to Sold Studio</div><h2>Material Selections</h2><div class="es-mat-sub">${stEsc([st.propAddress || st.propName || "", when].filter(Boolean).join(" · "))}</div></div>
+    ${rooms}
+    <div class="es-mat-note">Colours and materials shown are the selections for this project. Renders are concept images for visualization only; final appearance depends on lighting, site conditions and supplier availability. Screen and print colours vary — confirm with physical samples.</div>
+    ${canEdit ? `<div class="es-mat-tools"><button type="button" onclick="stRemoveMaterials()">Remove this page</button></div>` : ""}</div>`;
+}
+async function stRemoveMaterials(){
+  if(!(await brandedConfirm("Remove the Material Selections page from this estimate?", { title: "Material Selections", confirmLabel: "Remove", destructive: true }))) return;
+  delete state.materialSelections; saveEstimate({ silent: true });
+  try { renderClientEstimate(); ceStartPdf(); } catch(e){}
+}
+/* Before a PDF is made: every picture on the page is loaded (or its empty box is hidden) */
+async function stSheetReady(root){
+  if(!root || !root.querySelector(".es-materials-page")) return;
+  try { if(root.querySelector("img[data-cp-src]") && typeof cpFillImgs === "function") await cpFillImgs(root); } catch(e){}
+  stPaintMaterials(root);
+  const imgs = Array.from(root.querySelectorAll(".es-materials-page img"));
+  await Promise.race([Promise.all(imgs.map(im => (!im.getAttribute("src") || (im.complete && im.naturalWidth)) ? null : new Promise(r => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }))), new Promise(r => setTimeout(r, 6000))]);
+  root.querySelectorAll(".es-mat-pic").forEach(d => { const im = d.querySelector("img"); d.style.display = im && im.getAttribute("src") && im.naturalWidth ? "" : "none"; });
+}
+/* The copy a client sees: pictures are fetched by the client's own sign-in, internal notes removed */
+function stPublishPrep(sheet){
+  if(!sheet) return;
+  sheet.querySelectorAll(".es-mat-tools, .es-mat-up").forEach(n => n.remove());
+  sheet.querySelectorAll("img[data-st-img]").forEach(im => { im.setAttribute("data-cp-src", "studio/" + im.getAttribute("data-st-img")); im.removeAttribute("src"); im.removeAttribute("data-st-img"); });
+}
+
+/* ---------- admin: Studio settings ---------- */
+async function stSettings(){
+  if(!(stMe() && stMe().role === "admin")) return;
+  stBusySheet("Loading");
+  const roles = [["client", "Clients"], ["agent", "Agents"], ["brokerage", "Brokerages"], ["staff", "Staff"], ["admin", "Admin"]], def = { client: 30, agent: 30, brokerage: 30, staff: 0, admin: 0 };
+  let lim = {}, jobs = [];
+  try {
+    const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+    const [a, b] = await Promise.all([
+      restFetch("studio_config?key=eq.limits&select=value").catch(() => []),
+      restFetch("studio_jobs?select=kind,cost_usd&status=eq.done&kind=in.(render,clear,stage)&created_at=gte." + encodeURIComponent(month.toISOString()) + "&limit=5000").catch(() => []),
+      stStatus(true)]);
+    lim = (a && a[0] && a[0].value) || {}; jobs = b || [];
+  } catch(e){}
+  const cost = jobs.reduce((s, j) => s + (+j.cost_usd || 0), 0), on = ST.status && ST.status.configured;
+  stSheet(`<h3>Studio settings</h3>
+    <div class="st-kv"><div><b>${jobs.length}</b><span>Renders this month</span></div><div><b>US$${cost.toFixed(2)}</b><span>Image cost</span></div><div><b>${(ST.cat.paint || []).length + (ST.cat.floor || []).length + (ST.cat.slab || []).length}</b><span>Catalog items</span></div></div>
+    <div class="st-note" style="margin:0 0 16px;"><i class="ti ${on ? "ti-check" : "ti-bulb"}" aria-hidden="true"></i><span>${on ? "Renders are switched on." : on === false ? "Renders are not switched on yet. Add GEMINI_API_KEY in Supabase → Edge Functions → Secrets (steps are in the README)." : "The render service couldn't be reached just now."}</span></div>
+    <div class="st-eyebrow">Renders per person, per day <span style="letter-spacing:.04em;text-transform:none;font-weight:500;">0 = no limit</span></div>
+    <div class="st-lim">${roles.map(r => `<label class="st-f"><span>${r[1]}</span><input type="number" inputmode="numeric" min="0" max="500" step="1" data-lim="${r[0]}" value="${lim[r[0]] != null ? +lim[r[0]] : def[r[0]]}"></label>`).join("")}</div>
+    <div class="st-eyebrow">Supplier catalogs</div>
+    <p style="margin:0 0 10px;">${(ST.cat.paint || []).length} Dulux colours · ${(ST.cat.floor || []).length} Floors @ Work floors · ${(ST.cat.slab || []).length} Stone Depot slabs. They refresh on their own every week.</p>
+    <button class="st-btn sm" data-sync="1"><i class="ti ti-refresh" aria-hidden="true"></i>Refresh catalogs now</button>
+    <div class="acts"><button class="st-btn ghost" data-a="sheetClose">Close</button><button class="st-btn gold" data-save="1">Save</button></div>`, "wide")
+  .addEventListener("click", async ev => {
+    if(ev.target.closest("[data-sync]")){
+      const b = ev.target.closest("[data-sync]"); b.disabled = true;
+      try { await Promise.all(["sync_floors", "sync_stone", "sync_dulux"].map(a => callFn("studio-catalog", { action: a }))); stToast("Refreshing in the background — new items appear in a few minutes."); stIdb("put", "catalog", null).catch(() => {}); }
+      catch(e){ stToast("The refresh couldn't start. Please try again."); b.disabled = false; }
+    } else if(ev.target.closest("[data-save]")){
+      const value = {}; document.querySelectorAll("#stSheet [data-lim]").forEach(i => { value[i.dataset.lim] = Math.max(0, Math.min(500, Math.round(+i.value || 0))); });
+      try {
+        await restFetch("studio_config?on_conflict=key", { method: "POST", body: { key: "limits", value, updated_at: new Date().toISOString() }, headers: { Prefer: "resolution=merge-duplicates,return=minimal" } });
+        stCloseSheet(); stToast("Saved"); stStatus(true).then(stRenderCta);
+      } catch(e){ stToast("Couldn't save. Please try again."); }
+    }
+  });
 }
 
 </script>
