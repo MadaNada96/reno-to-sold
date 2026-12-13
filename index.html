@@ -5011,7 +5011,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   .tk-pc{color:var(--ink);font-weight:700;}
 
   /* Board */
-  .tk-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;}
+  .tk-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;}
   .tk-col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px;transition:border-color .15s,background .15s;}
   .tk-col.over{border-color:var(--gold);background:rgba(212,175,106,.06);}
   .tk-col-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:2px 2px 10px;color:var(--muted);}
@@ -18316,7 +18316,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-08-v32c-signatures";
+window.RTS_BUILD = "2026-12-12-v32d-no-blocked";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -30536,7 +30536,7 @@ const TK_PHASES = [
   ["finish",   "Finishes",               "Paint, floors, tile, cabinets, fixtures"],
   ["handover", "Close-out & handover",   "Deficiencies, clean, walkthrough, invoice"]
 ];
-const TK_STATUS = [["todo","To do"],["doing","In progress"],["blocked","Blocked"],["done","Done"]];
+const TK_STATUS = [["todo","To do"],["doing","In progress"],["done","Done"]];   // v32d: "Blocked" removed (old blocked tasks show as In progress)
 const TK_CAT_TITLE = () => Object.assign({ general:"Project" }, Object.fromEntries(Object.keys(CATEGORY_META).map(k => [k, CATEGORY_META[k].title])));
 
 /* ---------- business-day calendar ---------- */
@@ -30822,7 +30822,7 @@ function tkStats(plan, st){
   const open = items.filter(i => i.status !== "done").sort((a, b) => String(a.start).localeCompare(String(b.start)));
   const nextMs = items.filter(i => i.milestone && i.status !== "done").sort((a, b) => String(a.due).localeCompare(String(b.due)))[0] || null;
   return { total: items.length, done, pct: items.length ? Math.round(done / items.length * 100) : 0, overdue, blocked, doing, finish, taskFinish, estFinish: est ? est.finish : "", blank, open, nextMs,
-    health: overdue.length ? "behind" : blocked.length ? "blocked" : "ontrack" };
+    health: overdue.length ? "behind" : "ontrack" };
 }
 /* ---------- data access (live estimate or a saved one) ---------- */
 const TK = { view: "all", tab: (function(){ try { return localStorage.getItem("rts_tk_tab") || "list"; } catch(e){ return "list"; } })(), group: "phase", panel: null, team: null, editing: null, create: null, dashPid: null, showDone: false };
@@ -30862,7 +30862,7 @@ function tkWho(a){
 function tkStatusPill(it){
   const today = tkToday();
   const late = it.status !== "done" && it.due && it.due < today;
-  const lbl = late ? "Overdue" : (TK_STATUS.find(s => s[0] === it.status) || [,"To do"])[1];
+  const lbl = late ? "Overdue" : (TK_STATUS.find(s => s[0] === (it.status === "blocked" ? "doing" : it.status)) || [,"To do"])[1];
   return `<span class="tk-st ${late ? "late" : it.status}">${lbl}</span>`;
 }
 function tkDates(it){
@@ -30971,8 +30971,7 @@ function tkRenderAll(){
     <div class="tk-kpis">
       <div class="tk-kpi${b.overdue.length ? " late" : ""}"><span>Overdue</span><b>${b.overdue.length}</b></div>
       <div class="tk-kpi"><span>Due this week</span><b>${b.today.length + b.week.length}</b></div>
-      <div class="tk-kpi${blocked ? " warn" : ""}"><span>Blocked</span><b>${blocked}</b></div>
-      <div class="tk-kpi"><span>In progress</span><b>${doing}</b></div>
+      <div class="tk-kpi"><span>In progress</span><b>${doing + blocked}</b></div>
       <div class="tk-kpi"><span>Active projects</span><b>${planned.filter(e => tkStats(e.st.tasks, e.st).pct < 100).length}</b></div>
     </div>
     <div class="tk-gridhead"><h3>This week</h3><span>Tap a block to see its tasks</span></div>${week}
@@ -31004,7 +31003,7 @@ function tkRenderProject(id){
     <div class="tk-kpi"><span>Start</span><input type="date" value="${tkEsc(plan.startDate)}" onchange="tkSetStart('${tkEsc(id)}',this.value)"></div>
     <div class="tk-kpi"><span>Projected finish</span><b>${tkFmtDate(s.finish)}</b><small>${s.finish ? tkBizBetween(plan.startDate, s.finish) + 1 + " working days" : ""}${s.blank ? (s.taskFinish > s.estFinish ? " · your tasks run past the estimate's timeline" : " · from the estimate's scope") : ""}</small></div>
     <div class="tk-kpi mh${s.overdue.length ? " late" : ""}"><span>Overdue</span><b>${s.overdue.length}</b></div>
-    <div class="tk-kpi mh${s.blocked.length ? " warn" : ""}"><span>Blocked</span><b>${s.blocked.length}</b></div>
+    <div class="tk-kpi mh"><span>In progress</span><b>${s.doing.length + s.blocked.length}</b></div>
     <div class="tk-kpi wide"><span>Next milestone</span><b class="sm">${s.nextMs ? tkEsc(s.nextMs.title) : "—"}</b><small>${s.nextMs ? tkFmtDate(s.nextMs.due) : ""}</small></div>
   </div>`;
   const tools = `<div class="tk-toolbar">
@@ -31060,7 +31059,7 @@ function tkRenderBlocks(e, plan){
       <div class="blk-amt"><b>${tkFmtDate(n.from)} → ${tkFmtDate(n.to)}</b></div>
       <div class="blk-share"><i style="width:${n.pct}%"></i></div>
       <div class="blk-stats"><span><b>${n.pct}%</b> done</span>${g.est && g.est.from ? `<span>Est. ${tkFmtDate(g.est.from)} → ${tkFmtDate(g.est.to)}</span>` : ""}${n.next ? `<span class="tk-gnext">Next: <b>${tkEsc(n.next.title)}</b></span>` : ""}</div>
-      <div class="blk-badges">${complete ? `<span class="blk-badge ok">Complete ✓</span>` : ""}${n.overdue ? `<span class="blk-badge late">${n.overdue} overdue</span>` : ""}${n.blocked ? `<span class="blk-badge warn">${n.blocked} blocked</span>` : ""}${n.doing ? `<span class="blk-badge doing">${n.doing} in progress</span>` : ""}${!complete && !n.overdue && !n.blocked && !n.doing ? `<span class="blk-badge">On track</span>` : ""}</div>
+      <div class="blk-badges">${complete ? `<span class="blk-badge ok">Complete ✓</span>` : ""}${n.overdue ? `<span class="blk-badge late">${n.overdue} overdue</span>` : ""}${(n.doing + n.blocked) ? `<span class="blk-badge doing">${n.doing + n.blocked} in progress</span>` : ""}${!complete && !n.overdue && !n.blocked && !n.doing ? `<span class="blk-badge">On track</span>` : ""}</div>
     </div>`; }).join("")}</div>`;
 }
 function tkBucketCard(k, name, ic, rows){
@@ -31148,7 +31147,7 @@ function tkRenderPanel(){
 function tkRenderBoard(e, plan){
   const today = tkToday();
   return `<div class="tk-board">${TK_STATUS.map(([k, lbl], ci) => {
-    const all = plan.items.filter(i => i.status === k).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+    const all = plan.items.filter(i => (i.status === "blocked" ? "doing" : i.status) === k).sort((a, b) => String(a.due).localeCompare(String(b.due)));
     const cap = (TK.boardAll && TK.boardAll[k]) ? all.length : 10, items = all.slice(0, cap), more = all.length - items.length;
     return `<div class="tk-col" data-st="${k}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tkDrop(event,'${tkEsc(e.id)}','${k}')">
       <div class="tk-col-h ${k}">${lbl} <b>${all.length}</b></div>
@@ -36569,7 +36568,7 @@ const CP_PHASES = { pre: "Pre-construction", demo: "Demolition & prep", rough: "
 function cpTaskRow(t, mine){
   const today = new Date().toISOString().slice(0, 10);
   const late = t.status !== "done" && t.due && t.due < today;
-  const st = t.status === "done" ? `<span class="cp-pill ok">Done</span>` : late ? `<span class="cp-pill bad">Overdue</span>` : t.status === "doing" ? `<span class="cp-pill gold">In progress</span>` : t.status === "blocked" ? `<span class="cp-pill warn">On hold</span>` : `<span class="cp-pill">To do</span>`;
+  const st = t.status === "done" ? `<span class="cp-pill ok">Done</span>` : late ? `<span class="cp-pill bad">Overdue</span>` : (t.status === "doing" || t.status === "blocked") ? `<span class="cp-pill gold">In progress</span>` : `<span class="cp-pill">To do</span>`;
   const who = t.assignee && t.assignee.name ? (t.assignee.type === "client" ? "You" : t.assignee.type === "trade" ? "Trade: " + t.assignee.name : "Reno to Sold") : "";
   return `<div class="cp-task ${mine ? "mine" : ""} ${t.status === "done" ? "done" : ""}">
     ${mine ? `<button class="cp-check ${t.status === "done" ? "on" : ""}" onclick="cpTick('${cpEsc(t.id)}',${t.status !== "done"})" aria-label="${t.status === "done" ? "Mark not done" : "Mark done"}">${t.status === "done" ? `<i class="ti ti-check" aria-hidden="true"></i>` : ""}</button>` : ""}
