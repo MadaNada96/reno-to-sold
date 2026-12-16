@@ -5288,7 +5288,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
 </style>
 <style id="st-css">
 /* ======================================================================
-   STUDIO (v33) — room visualiser. Everything is prefixed st- .
+   STUDIO (v34) — room and exterior visualiser. Everything is prefixed st- .
    ====================================================================== */
 html.st-open, html.st-open body{ overflow:hidden !important; }
 #stApp{ position:fixed; inset:0; z-index:1000; display:none; flex-direction:column; background:#09090a; color:#f5f1e6;
@@ -5341,6 +5341,7 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
 .st-tag.inc{ color:#9fc5a2; border:1px solid rgba(120,170,125,.45); }
 .st-eyebrow{ font-size:10px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#8a8579; margin:18px 0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .st-pbody > .st-eyebrow:first-child{ margin-top:4px; }
+.st-gnav{ padding-bottom:6px; } .st-gnav + .st-eyebrow{ margin-top:8px; }
 .st-muted{ color:#8a8579; font-size:12px; line-height:1.5; }
 
 /* ---------- home ---------- */
@@ -5412,8 +5413,9 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
 .st-sp{ flex:0 0 auto; width:40px; height:32px; border-radius:7px; border:1.5px solid rgba(255,255,255,.22); background:#1a1a1f center/cover no-repeat; padding:0; opacity:.6; transition:all .15s; }
 .st-sp:hover{ opacity:.9; }
 .st-sp.on{ border-color:#e8c989; opacity:1; box-shadow:0 0 0 2px rgba(232,201,137,.3); }
-.st-tools{ position:absolute; left:50%; bottom:calc(14px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:9; display:flex; gap:8px; max-width:calc(100% - 20px); }
-.st-pill{ height:40px; padding:0 15px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(12,12,14,.72); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:.04em; color:#f5f1e6 !important; white-space:nowrap; transition:all .15s; }
+.st-tools{ position:absolute; left:50%; bottom:calc(14px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:9; display:flex; gap:8px; max-width:calc(100% - 20px); overflow-x:auto; scrollbar-width:none; }
+.st-tools::-webkit-scrollbar{ display:none; }
+.st-pill{ flex:0 0 auto; height:40px; padding:0 15px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(12,12,14,.72); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:.04em; color:#f5f1e6 !important; white-space:nowrap; transition:all .15s; }
 .st-pill i{ font-size:17px; }
 .st-pill.ic{ width:40px; padding:0; justify-content:center; }
 .st-pill.on{ background:#e3c382; border-color:#e3c382; color:#17130a !important; }
@@ -5423,8 +5425,8 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
 
 /* ---------- panel ---------- */
 .st-panel{ min-width:0; min-height:0; display:flex; flex-direction:column; border-left:1px solid #1d1d22; background:#0d0d10; }
-.st-tabs{ flex:0 0 auto; display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid #1d1d22; }
-.st-tabs button{ border:0; background:transparent; height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:9.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#7d786c !important; position:relative; }
+.st-tabs{ flex:0 0 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-bottom:1px solid #1d1d22; }
+.st-tabs button{ border:0; background:transparent; height:54px; padding:0 2px; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#7d786c !important; position:relative; }
 .st-tabs button i{ font-size:19px; }
 .st-tabs button.on{ color:#e8c989 !important; }
 .st-tabs button.on::after{ content:""; position:absolute; left:22%; right:22%; bottom:0; height:2px; border-radius:2px; background:linear-gradient(90deg,#a8853f,#e8c989,#a8853f); }
@@ -5507,6 +5509,29 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
 .st-srow b{ display:block; font-size:13px; font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .st-srow small{ display:block; font-size:11px; color:#8a8579; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .st-fine{ font-size:10.5px; color:#6f6a5e; line-height:1.5; margin-top:14px; }
+.st-look .cap span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-chip.add{ border-style:dashed; color:#e8c989 !important; }
+.st-link{ border:0; background:none; padding:2px 0; margin:0; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:none; color:#e8c989 !important; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.st-link i{ font-size:14px; }
+
+/* describe: type a request */
+.st-ask{ position:relative; border:1px solid #2d2b27; border-radius:16px; background:#121216; transition:border-color .15s, box-shadow .15s; }
+.st-ask:focus-within{ border-color:#d4af6a; box-shadow:0 0 0 3px rgba(212,175,106,.12); }
+.st-ask textarea{ display:block; width:100%; min-height:96px; border:0; background:transparent; color:#f5f1e6; padding:13px 58px 13px 14px; font:inherit; font-size:16px; line-height:1.45; resize:none; outline:none; border-radius:16px; }
+.st-ask textarea::placeholder{ color:#6f6a5e; }
+.st-ask-go{ position:absolute; right:9px; bottom:9px; width:40px; height:40px; border-radius:50%; border:0; padding:0; background:linear-gradient(135deg,#e8c989 0%,#d4af6a 45%,#a8853f 100%); color:#17130a !important; font-size:20px; display:grid; place-items:center; box-shadow:0 4px 14px rgba(212,175,106,.3); transition:opacity .15s, transform .12s; }
+.st-ask-go:disabled{ opacity:.28; box-shadow:none; }
+.st-ask-go:active{ transform:scale(.94); }
+.st-sugg{ padding-top:10px; padding-bottom:4px; }
+.st-asks{ display:flex; flex-direction:column; gap:8px; }
+.st-arow{ display:flex; align-items:center; gap:12px; border:1px solid #23232a; border-radius:12px; background:#121216; padding:8px; text-align:left; width:100%; transition:border-color .15s; }
+.st-arow:hover{ border-color:#5a5446; }
+.st-arow.on{ border-color:#e8c989; box-shadow:0 0 0 1px #e8c989; }
+.st-arow .im{ flex:0 0 64px; width:64px; height:48px; border-radius:8px; background:#1a1a1f center/cover no-repeat; }
+.st-arow .tx{ flex:1 1 auto; min-width:0; font-size:12.5px; line-height:1.4; color:#d9d3c4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.st-quote{ margin:12px 0 0; padding:10px 12px; border-left:2px solid #d4af6a; background:#121216; border-radius:0 10px 10px 0; font-size:12.5px; line-height:1.45; color:#d9d3c4; }
+.st-asklist{ margin:10px 0 0; padding:10px 12px 10px 30px; border:1px solid #23232a; border-radius:14px; background:#101014; font-size:12.5px; line-height:1.5; color:#d9d3c4; }
+.st-asklist li{ margin:3px 0; }
 
 /* ---------- sheets, toast ---------- */
 .st-sheet{ position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:18px; background:rgba(4,4,5,.66); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:stFade .18s ease; }
@@ -5517,7 +5542,7 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
 .st-dialog h3{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; font-size:26px; margin:0 0 6px; color:#fbf7ec; letter-spacing:.01em; }
 .st-dialog p{ margin:0 0 14px; font-size:13px; color:#a8a293; line-height:1.55; }
 .st-dialog .acts{ display:flex; gap:10px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
-.st-rooms{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.st-rooms{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .st-room{ border:1px solid #26262c; background:#15151a; border-radius:14px; padding:14px 6px 11px; display:flex; flex-direction:column; align-items:center; gap:7px; font-size:11px; font-weight:600; letter-spacing:.04em; transition:all .15s; }
 .st-room i{ font-size:24px; color:#d4af6a; }
 .st-room:hover, .st-room.on{ border-color:#e8c989; background:#1d1a14; }
@@ -5555,7 +5580,6 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
   #stApp.full .st-ed{ grid-template-rows:minmax(0,1fr) 0; }
   .st-sheet{ place-items:end center; padding:0; }
   .st-dialog, .st-dialog.wide{ width:100%; max-height:88dvh; border-radius:22px 22px 0 0; border-bottom:0; padding:20px 18px calc(16px + env(safe-area-inset-bottom,0px)); }
-  .st-rooms{ grid-template-columns:repeat(4,1fr); }
   .st-toast{ bottom:calc(84px + env(safe-area-inset-bottom,0px)); border-radius:16px; }
 }
 /* short and wide (a phone on its side, an unfolded Duo): picture left, controls right */
@@ -5572,7 +5596,8 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
   .st-steps{ gap:8px 18px; } .st-steps i{ display:none; } .st-steps div{ font-size:10px; }
   .st-title{ font-size:12.5px; } .st-save{ display:none; }
   .st-top.ed .st-brand b{ display:none; } .st-spaces{ max-width:96px; }
-  .st-rooms{ grid-template-columns:repeat(4,1fr); gap:6px; } .st-room{ font-size:10px; padding:12px 2px 9px; }
+  .st-rooms{ gap:6px; } .st-room{ font-size:10.5px; padding:12px 2px 10px; }
+  .st-tabs button{ letter-spacing:.06em; font-size:9px; }
   .st-grid{ grid-template-columns:repeat(2,1fr); gap:12px; }
 }
 @media (max-height: 520px) and (min-width: 900px){ .st-tabs button{ height:44px; } }
@@ -5603,6 +5628,13 @@ html.st-open, html.st-open body{ overflow:hidden !important; }
 .es-mat-table td.z{ width:92px; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#6b6558; }
 .es-mat-table td.n b{ display:block; font-size:12px; color:#17130a; font-weight:700; }
 .es-mat-table td.n span{ display:block; font-size:10.5px; color:#6b6558; margin-top:1px; }
+.es-mat-side{ flex:1.3 1 300px; min-width:0; }
+.es-mat-side .es-mat-table{ width:100%; }
+.es-mat-asks{ margin-top:8px; font-size:11px; color:#3a352b; line-height:1.45; }
+.es-mat-side > .es-mat-asks:first-child{ margin-top:0; }
+.es-mat-asks b{ display:block; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#6b6558; margin-bottom:3px; }
+.es-mat-asks ul{ margin:0; padding:0 0 0 16px; }
+.es-mat-asks li{ margin:2px 0; }
 .es-mat-note{ font-size:9.5px; color:#7a7466; line-height:1.5; border-top:1px solid #e7e1d2; padding-top:8px; }
 .es-mat-tools{ margin-top:10px; text-align:right; }
 .es-mat-tools button{ border:1px solid #cfc7b3; background:#fff; color:#6b6558; border-radius:999px; font:inherit; font-size:11px; padding:6px 12px; cursor:pointer; }
@@ -5616,6 +5648,45 @@ html.rts-client .es-mat-tools, html.rts-client .es-mat-up{ display:none !importa
 .st-style, .st-tile, .st-pcard{ display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }
 .st-style .pal{ flex:0 0 74px; } .st-tile .im, .st-pcard .im{ flex:0 0 auto; }
 @media (max-width: 359px){ .st-pill span{ display:none; } .st-pill{ width:36px; padding:0; justify-content:center; } }
+
+/* ======================================================================
+   IN-APP FILE VIEWER (v34) — pictures, PDFs and other files open inside
+   the app, never in a browser tab. Everything is prefixed rts-vw .
+   ====================================================================== */
+html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
+.rts-vw{ position:fixed; inset:0; z-index:100000; display:none; flex-direction:column; background:#09090a; color:#f5f1e6;
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-tap-highlight-color:transparent; }
+.rts-vw.on{ display:flex; }
+.rts-vw *{ box-sizing:border-box; }
+.rts-vw-top{ flex:0 0 auto; display:flex; align-items:center; gap:10px; height:calc(56px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 12px 0 8px; border-bottom:1px solid #1d1d22; background:linear-gradient(180deg,#111114,#0b0b0d); }
+.rts-vw-ib{ width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:1px solid transparent; background:transparent; color:#cfc9ba; font-size:21px; display:grid; place-items:center; cursor:pointer; padding:0; -webkit-appearance:none; appearance:none; }
+.rts-vw-ib:hover{ background:#19191e; border-color:#2a2a30; }
+.rts-vw-name{ flex:1 1 auto; min-width:0; font-size:13px; font-weight:600; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#d9d3c4; }
+.rts-vw-save{ flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 18px; border-radius:999px; border:0; background:linear-gradient(135deg,#e8c989 0%,#d4af6a 45%,#a8853f 100%); color:#17130a; font:inherit; font-size:13px; font-weight:700; letter-spacing:.05em; cursor:pointer; box-shadow:0 6px 20px rgba(212,175,106,.22); -webkit-appearance:none; appearance:none; }
+.rts-vw-save i{ font-size:17px; }
+.rts-vw-save:disabled{ opacity:.4; box-shadow:none; cursor:default; }
+.rts-vw-body{ position:relative; flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; background:radial-gradient(900px 600px at 50% 40%, #17171b, #09090a 72%); }
+.rts-vw-wait{ position:absolute; inset:0; display:grid; place-items:center; }
+.rts-vw-ring{ width:46px; height:46px; border-radius:50%; border:2px solid rgba(232,201,137,.25); border-top-color:#e8c989; animation:rtsVwSpin 1s linear infinite; }
+@keyframes rtsVwSpin{ to{ transform:rotate(360deg); } }
+.rts-vw-img{ position:absolute; inset:0; }
+.rts-vw-img img{ position:absolute; left:12px; top:12px; width:calc(100% - 24px); height:calc(100% - 24px); object-fit:contain; display:block; cursor:zoom-in;
+  -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+.rts-vw-body.zoom .rts-vw-img{ position:static; padding:12px; width:max-content; }
+.rts-vw-body.zoom .rts-vw-img img{ position:static; width:min(220vw, 2400px); max-width:none; height:auto; cursor:zoom-out; }
+.rts-vw-pages{ width:100%; max-width:980px; margin:0 auto; padding:14px 10px 30px; }
+.rts-vw-page{ background:#fff; border-radius:4px; margin:0 0 12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,.55); cursor:zoom-in; }
+.rts-vw-body.zoom .rts-vw-pages{ width:max(220%, 900px); max-width:none; }
+@media (min-width:900px){ .rts-vw-body.zoom .rts-vw-pages{ width:150%; } }
+.rts-vw-body.zoom .rts-vw-page{ cursor:zoom-out; }
+.rts-vw-page canvas{ display:block; width:100%; height:auto; }
+.rts-vw-card{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px,calc(100% - 36px)); border:1px solid #2a2a30; border-radius:20px; background:#111115; padding:28px 22px 24px; text-align:center; }
+.rts-vw-card i{ font-size:44px; color:#d4af6a; display:block; margin-bottom:12px; }
+.rts-vw-card b{ display:block; font-size:14.5px; font-weight:600; overflow-wrap:anywhere; }
+.rts-vw-card span{ display:block; margin-top:6px; font-size:12px; color:#8a8579; line-height:1.5; }
+.rts-vw-tip{ flex:0 0 auto; text-align:center; font-size:11px; letter-spacing:.03em; color:#8a8579; padding:9px 16px calc(11px + env(safe-area-inset-bottom,0px)); border-top:1px solid #18181c; background:#0b0b0d; }
+.rts-vw-tip:empty{ display:none; }
+@media print{ .rts-vw{ display:none !important; } }
 
 </style>
 </head>
@@ -12897,24 +12968,7 @@ function cePrint(){
   try { if(!(typeof cpIsClient === "function" && cpIsClient())) renderClientEstimate(); } catch(e){}
   printEstimateViaIframe();
 }
-/* Hand a generated file to the user in the way that works on this device. */
-function rtsDeliverBlob(blob, filename, existingUrl){
-  const url = existingUrl || URL.createObjectURL(blob);
-  try {
-    if(/iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1)){
-      // iOS: open the PDF in a new tab — Safari shows it with Share / Print / Save to Files.
-      const w = window.open(url, "_blank");
-      if(!w) location.href = url;
-      return;
-    }
-    const a = document.createElement("a");
-    a.href = url; a.download = filename || "document.pdf"; a.rel = "noopener";
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { try { a.remove(); } catch(e){} }, 1000);
-  } catch(e){
-    try { window.open(url, "_blank"); } catch(_){}
-  }
-}
+/* rtsDeliverBlob() lives with the in-app viewer (v34): files open inside the app, never in a browser tab. */
 /* Shared by Print/PDF, Email to Client and the System check. */
 async function buildClientEstimatePdfBlob(opts){
   opts = opts || {};
@@ -15367,19 +15421,27 @@ async function pdfFromElement({
     // could have unexpected ancestor styles; the wrapper is fully
     // styled by us so its bounding box is deterministic.
     // Collect link rectangles (canvas px) before capture.
-    const _pdfLinks = [];
-    try {
-      const wR = wrapper.getBoundingClientRect();
-      const ls = 2;   // html2canvas scale below
-      wrapper.querySelectorAll("a[href]").forEach(a => {
+    let _pdfLinks = [];
+    /* v34: where links, forced page breaks and keep-together blocks sit, in CSS px from the
+       wrapper's top-left. Taken from html2canvas's own copy (see onclone below) because that
+       copy is laid out for a 730px window, while the live hidden copy follows the device's
+       screen rules; on a phone the two differ and page breaks used to land in the wrong place. */
+    const _pdfMeasure = (w) => {
+      const wR = w.getBoundingClientRect(), out = { links: [], before: [], avoid: [] };
+      w.querySelectorAll("a[href]").forEach(a => {
         const href = a.getAttribute("href") || "";
         if(!/^(https?:|mailto:|tel:)/i.test(href)) return;
         Array.from(a.getClientRects()).forEach(r => {
           if(r.width < 1 || r.height < 1) return;
-          _pdfLinks.push({ href, l: (r.left - wR.left) * ls, r: (r.right - wR.left) * ls, t: (r.top - wR.top) * ls, b: (r.bottom - wR.top) * ls });
+          out.links.push({ href, l: r.left - wR.left, r: r.right - wR.left, t: r.top - wR.top, b: r.bottom - wR.top });
         });
       });
-    } catch(_){}
+      (beforePageSelectors || []).forEach(sel => { Array.from(w.querySelectorAll(sel)).forEach(el => { out.before.push(el.getBoundingClientRect().top - wR.top); }); });
+      (avoidBreakSelectors || []).forEach(sel => { Array.from(w.querySelectorAll(sel)).forEach(el => { const r = el.getBoundingClientRect(); out.avoid.push([r.top - wR.top, r.bottom - wR.top]); }); });
+      return out;
+    };
+    let _pdfPos = null;
+    try { _pdfPos = _pdfMeasure(wrapper); } catch(_){}          // fallback if the copy can't be measured
     const fullCanvas = await html2canvasFn(wrapper, {
       scale: 2,
       useCORS: true,
@@ -15399,6 +15461,7 @@ async function pdfFromElement({
           w.style.opacity = "1";
           w.style.zIndex  = "auto";
           w.style.position = "static";
+          try { const m = _pdfMeasure(w); if(m && w.getBoundingClientRect().height > 0) _pdfPos = m; } catch(_){}
         }
       }
     });
@@ -15431,27 +15494,21 @@ async function pdfFromElement({
     // scale by the canvas-scale ratio.
     const liveScale = cW / RENDER_W; // accounting for html2canvas scale option
     const beforeYs = [];
-    (beforePageSelectors || []).forEach(sel => {
-      Array.from(wrapper.querySelectorAll(sel)).forEach(el => {
-        const top = el.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
-        const yCanvas = Math.round(top * liveScale);
-        if(yCanvas > 0 && yCanvas < cH) beforeYs.push(yCanvas);
-      });
+    ((_pdfPos && _pdfPos.before) || []).forEach(top => {
+      const yCanvas = Math.round(top * liveScale);
+      if(yCanvas > 0 && yCanvas < cH) beforeYs.push(yCanvas);
     });
+    _pdfLinks = ((_pdfPos && _pdfPos.links) || []).map(L => ({ href: L.href, l: L.l * liveScale, r: L.r * liveScale, t: L.t * liveScale, b: L.b * liveScale }));
     beforeYs.sort((a, b) => a - b);
 
     // Soft "avoid-break" — collect element Y-ranges; if a candidate page
     // cut Y lands inside one of those ranges, pull the cut up to the
     // top of that range.
     const avoidRanges = [];
-    (avoidBreakSelectors || []).forEach(sel => {
-      Array.from(wrapper.querySelectorAll(sel)).forEach(el => {
-        const r = el.getBoundingClientRect();
-        const wRect = wrapper.getBoundingClientRect();
-        const t = Math.round((r.top    - wRect.top) * liveScale);
-        const b = Math.round((r.bottom - wRect.top) * liveScale);
-        if(b > t) avoidRanges.push([t, b]);
-      });
+    ((_pdfPos && _pdfPos.avoid) || []).forEach(([t0, b0]) => {
+      const t = Math.round(t0 * liveScale);
+      const b = Math.round(b0 * liveScale);
+      if(b > t) avoidRanges.push([t, b]);
     });
 
     const adjustCut = (rawCut) => {
@@ -16631,7 +16688,7 @@ function renderReceivedBidDetail(bid){
   ` : "";
 
   const link = `${location.origin}${location.pathname}?bid=${bid.bid_token}`;
-  const linkBox = `<div class="rb-link-box">Contractor link: <a href="${escapeHtml(link)}" target="_blank">${escapeHtml(link)}</a></div>`;
+  const linkBox = `<div class="rb-link-box">Contractor link: <a href="${escapeHtml(link)}" target="_blank" onclick="return rtsLinkClick(event, this.href)">${escapeHtml(link)}</a></div>`;
 
   // Action buttons — always include Delete on the right so the owner can
   // remove the record entirely.
@@ -17704,12 +17761,7 @@ async function exportRatesPdf({ type, filename, title, intro }){
         extraCss: RATES_PDF_CSS,
         avoidBreakSelectors: [".section-title", ".price-edit-row", ".footnote"]
       });
-      // Trigger download
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      rtsDeliverBlob(blob, filename);                 // v34: stays inside the app
       try { flash && flash("Exported " + title); } catch(_){}
     } finally {
       if(el.parentNode) el.parentNode.removeChild(el);
@@ -17860,15 +17912,8 @@ function exportPricingSnapshot(){
   // 1. Download as a file
   try {
     const blob = new Blob([json], { type: "application/json" });
-    const url  = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
     const dateTag = now.toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    a.download = "RTS-pricing-snapshot-" + dateTag + ".json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    rtsDeliverBlob(blob, "RTS-pricing-snapshot-" + dateTag + ".json");   // v34: stays inside the app
   } catch(e){
     console.error("Snapshot download failed:", e);
   }
@@ -18657,7 +18702,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-13-v33-studio";
+window.RTS_BUILD = "2026-12-16-v34-studio-describe";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -22873,15 +22918,7 @@ async function downloadSubmissionPdf(estimateId){
       }
     });
 
-    // Trigger browser download
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    rtsDeliverBlob(blob, filename);                   // v34: stays inside the app
 
     if(statusEl){
       statusEl.textContent = "Downloaded · " + Math.round(blob.size/1024) + " KB";
@@ -25069,7 +25106,7 @@ function dashboardCards(){
       action: () => openEstimatorHome() },
 
     { key: "studio", requireFeature: "studio", title: "Studio", icon: "ti-sparkles",
-      desc: "Turn a photo of any room into a design. Try real paint, flooring and stone, see the before and after, and add the selections to an estimate.",
+      desc: "Turn a photo of any room or exterior into a design. Pick a look, choose real paint, flooring and stone, or just describe what you want, then add it to an estimate.",
       action: () => navigateTo("studio") },
 
     { key: "import_pdf", requireFeature: "estimator", title: "Import from PDF", icon: "ti-file-import",
@@ -27121,7 +27158,7 @@ const MAT = {
         MAT._renderImportCard({
           kind:  "error",
           title: "PDF uploaded but parsing failed",
-          sub:   escapeHtml(parseErr.message || String(parseErr)) + ' — the file is safely in Storage. <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" target="_blank" rel="noopener">Open PDF ↗</a>',
+          sub:   escapeHtml(parseErr.message || String(parseErr)) + ' — the file is safely in Storage. <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" onclick="return rtsOpenUrl(this.href, null, event)">Open PDF ↗</a>',
         });
         return;
       }
@@ -27130,7 +27167,7 @@ const MAT = {
       MAT._renderImportCard({
         kind:  "success",
         title: n + " candidate row" + (n === 1 ? "" : "s") + " parsed",
-        sub:   'From <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" target="_blank" rel="noopener">' + escapeHtml(file.name) + ' ↗</a>. '
+        sub:   'From <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" onclick="return rtsOpenUrl(this.href, null, event)">' + escapeHtml(file.name) + ' ↗</a>. '
              + '<button class="mat-import-card-link" style="background:none;border:none;padding:0;font:inherit;text-decoration:underline;cursor:pointer;" onclick="MAT._openPreviewModal()">Review &amp; commit rows</button>'
              + '<br><span style="color:var(--muted);font-size:11px;">Edit any field inline, uncheck rows to skip, then commit to your catalog.</span>',
       });
@@ -34496,9 +34533,7 @@ async function supDownloadPdf(){
   const st = document.getElementById("ssStatus"); if(st) st.textContent = "Building PDF…";
   try {
     const blob = await _supPdfBlob();
-    const url = URL.createObjectURL(blob); const a = document.createElement("a");
-    a.href = url; a.download = _supFilename(); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    rtsDeliverBlob(blob, _supFilename());             // v34: stays inside the app
     if(st) st.textContent = "";
   } catch(e){ if(st) st.innerHTML = `<span class="warn">PDF failed: ${escapeHtml((e && e.message) || e)}</span>`; }
 }
@@ -35475,10 +35510,9 @@ function exportCSV(){
   (p.expenses||[]).forEach(e=>lines.push(
     [e.date,e.description,e.category,e.vendor,e.amount,e.planned===false?"Unplanned":"Planned",e.note].map(csvCell).join(",")));
   const blob=new Blob([lines.join("\n")],{type:"text/csv"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download=((p.name||"project").replace(/[^\w\-]+/g,"_"))+"_expenses.csv";
-  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  const csvName=((p.name||"project").replace(/[^\w\-]+/g,"_"))+"_expenses.csv";
+  if(typeof rtsDeliverBlob==="function") rtsDeliverBlob(blob, csvName);   // v34: stays inside the app
+  else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=csvName; document.body.appendChild(a); a.click(); a.remove(); }
   toast("Exported "+(p.expenses||[]).length+" expenses");
 }
 function parseCSV(text){
@@ -36980,7 +37014,7 @@ async function cpOpenDoc(id, list){
   cpToast("Opening…", 1500);
   const b = await cpStorageGet(CP_DOC_BUCKET, d.path);
   if(!b){ brandedAlert("That document couldn't be opened. Please try again."); return; }
-  rtsDeliverBlob(b, d.name);
+  rtsDeliverBlob(b, d.name, null, { view: true });   // v34: documents open in the app's own viewer
 }
 
 /* ---------- Prefs / project picker ---------- */
@@ -37623,7 +37657,8 @@ async function cptSignedPdf(pid){
 
 
 /* ======================================================================
-   STUDIO (v33) — turn a photo of a room into a design you can restyle.
+   STUDIO (v34) — turn a photo of a room, or of a home's exterior, into a
+   design you can restyle: pick a look, choose each finish, or type a request.
    Data: studio_projects (one row per design), studio_catalog (Dulux,
    Floors @ Work, The Stone Depot), studio_config (areas + options),
    studio_styles (curated looks, refreshed every quarter), studio_jobs
@@ -37633,7 +37668,7 @@ const ST = { on: false, view: "home", ready: false, booting: null, cfg: null, by
   list: [], listAt: 0, row: null, d: null, si: 0, zone: null, tab: "design", kind: {},
   f: { fam: "trend", q: "", ftype: "", fshade: "", stype: "", sshade: "" },
   img: {}, imgP: {}, busy: null, sl: 0.5, hot: true, saveT: null, saving: false, dirty: false, saveErr: false,
-  scope: null, place: null, pushed: false, obs: null, trend: [] };
+  scope: null, place: null, pushed: false, obs: null, trend: [], ask: "", askFrom: "look" };
 const ST_BUCKET = "studio";
 const ST_FAMS = [["trend", "Trending"], ["offwhite", "Whites"], ["neutral", "Neutrals"], ["beige", "Beiges"], ["grey", "Greys"], ["earth", "Earth"], ["black", "Darks"],
   ["green", "Greens"], ["blue", "Blues"], ["aqua", "Aquas"], ["yellow", "Yellows"], ["orange", "Oranges"], ["red", "Reds & pinks"], ["purple", "Purples"]];
@@ -37845,9 +37880,18 @@ function stNormalize(d){
     sp.photo = sp.photo || { path: "", w: 4, h: 3 }; sp.room = ST.cfg.rooms[sp.room] ? sp.room : "other"; sp.notes = sp.notes || "";
     if(sp.current && !sp.looks.some(l => l.id === sp.current)) sp.current = null;
     if(!sp.zones.length) sp.zones = stRoomZones(sp.room);
+    stEnsureCore(sp);
     stSortZones(sp);
   });
   return d;
+}
+function stIsExt(sp){ return !!sp && sp.room === "exterior"; }
+function stCoreTypes(sp){ return ((ST.cfg.rooms[sp && sp.room] || {}).core || []).filter(t => ST.cfg.zones[t]); }
+/* Parts a room always offers, whether or not the photo shows them today (a kitchen with a painted wall behind the counter still gets Backsplash) */
+function stEnsureCore(sp){
+  let added = false;
+  stCoreTypes(sp).forEach(t => { if(!sp.zones.some(z => z.type === t)){ sp.zones.push({ id: t, type: t, label: ST.cfg.zones[t].label }); added = true; } });
+  return added;
 }
 function stSortZones(sp){ const o = ST.cfg.order || []; sp.zones.sort((a, b) => (o.indexOf(a.type) - o.indexOf(b.type)) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true })); }
 function stRoomZones(room){ const r = ST.cfg.rooms[room] || ST.cfg.rooms.other || { zones: [] }; return r.zones.filter(t => ST.cfg.zones[t]).map(t => ({ id: t, type: t, label: ST.cfg.zones[t].label })); }
@@ -37976,6 +38020,13 @@ function stTag(sp, z, s){
   return zc ? (inc ? "inc" : "up") : null;
 }
 
+/* The typed requests that led to a look, oldest first (each request builds on the picture before it) */
+function stLookAsks(sp, look){
+  const out = []; let l = look, guard = 0;
+  while(l && guard++ < 12){ if(l.ask) out.unshift(l.ask); l = l.from ? sp.looks.find(x => x.id === l.from) : null; }
+  return out.slice(-8);
+}
+
 /* ---------- AI ---------- */
 async function stStatus(force){
   if(ST.status && !force) return ST.status;
@@ -37987,7 +38038,7 @@ async function stAnalyze(sp){
     const r = await callFn("studio-ai", { action: "analyze", path: sp.photo.path, project_id: ST.row && ST.row.id });
     if(r && r.ok && Array.isArray(r.zones) && r.zones.length){
       sp.room = ST.cfg.rooms[r.room] ? r.room : "other"; sp.furnished = !!r.furnished;
-      sp.zones = r.zones.filter(z => ST.cfg.zones[z.type]); stSortZones(sp); sp.analyzed = true;
+      sp.zones = r.zones.filter(z => ST.cfg.zones[z.type]); stEnsureCore(sp); stSortZones(sp); sp.analyzed = true;
       return true;
     }
   } catch(e){ console.warn("studio analyze:", e); }
@@ -38000,6 +38051,7 @@ function stJobMessage(r){
                 : "Your selections are saved. Photo renders are being switched on — you can still send your selections now." };
   if(code === "limit") return { title: "That's today's renders", body: (r && r.error) || "You've used today's renders. More tomorrow." };
   if(code === "busy") return { title: "One moment", body: (r && r.error) || "A render is already on the way." };
+  if(code === "empty") return { title: "Nothing to render yet", body: (r && r.error) || "Type what you'd like to change first." };
   return { title: "That didn't work", body: (r && r.error) || "Please check your connection and try again." };
 }
 async function stStartJob(kind, body, extra){
@@ -38044,9 +38096,10 @@ function stJobFail(sp, job, msg, detail){
 async function stJobDone(sp, job, res){
   const f = await stKeepCopies(res.path);
   if(sp.job !== job) return;
-  if(job.kind === "render"){
+  if(job.kind === "render" || job.kind === "edit"){
     const look = { id: stId("l"), at: new Date().toISOString(), path: f.path, view: f.view, thumb: f.thumb, sel: job.sel || {}, styleId: job.styleId || null, cleared: !!job.cleared, staged: null, fav: false };
-    sp.looks.push(look); sp.current = look.id; sp.furnish = false;
+    if(job.kind === "edit"){ look.ask = String(job.ask || "").slice(0, 700); look.from = job.from || null; if(ST.ask.replace(/\s+/g, " ").trim().slice(0, 600) === look.ask) ST.ask = ""; }
+    sp.looks.push(look); sp.current = look.id; sp.furnish = false; sp.useCleared = !!look.cleared && !!sp.cleared;
   } else if(job.kind === "clear"){
     sp.cleared = { path: f.path, view: f.view, thumb: f.thumb }; sp.useCleared = true;
     const l = sp.looks.filter(x => x.cleared).pop(); sp.current = l ? l.id : null;
@@ -38072,12 +38125,16 @@ function stResumeJobs(next){
 /* ======================================================================
    STUDIO — screens
    ====================================================================== */
-const ST_BUSY = {
-  render: ["Painting the walls", "Laying the floors", "Setting the stone", "Balancing the light", "Finishing touches"],
-  clear: ["Clearing the room", "Rebuilding what was hidden", "Finishing touches"],
-  stage: ["Bringing in furniture", "Styling the room", "Finishing touches"]
+const ST_BUSY = { render: "Creating your render", edit: "Creating your render", clear: "Clearing the space", stage: "Adding the finishing touches" };
+const ST_BUSY_CTA = { render: "Rendering", edit: "Rendering", clear: "Clearing", stage: "Finishing touches" };
+const ST_TABS = [["styles", "Styles", "ti-sparkles"], ["describe", "Describe", "ti-wand"], ["design", "Design", "ti-palette"], ["looks", "Looks", "ti-photo"], ["spec", "Spec", "ti-file-check"]];
+/* ideas offered under the Describe box (tap to use) */
+const ST_SUGG = {
+  kitchen: ["White shaker cabinets", "Add a white tile backsplash", "Black handles and faucet", "Light oak floor"],
+  bathroom: ["Bright white walls", "Brass faucet and mirror", "Glass walk-in shower", "Floating oak vanity"],
+  exterior: ["Dark siding with cedar accents", "Black garage door", "Fresh lawn and flower beds", "Remove the vehicles"],
+  other: ["Warm white walls", "Light oak floor", "Brighter and more modern", "Remove the clutter"]
 };
-const ST_TABS = [["styles", "Styles", "ti-sparkles"], ["design", "Design", "ti-palette"], ["looks", "Looks", "ti-photo"], ["spec", "Spec", "ti-file-check"]];
 const stHex = (it) => (it && /^#[0-9a-f]{6}$/i.test(it.hex || "") ? it.hex : "#3a3a42");
 const stCssUrl = (u) => String(u || "").replace(/['"()\\\s]/g, c => encodeURIComponent(c));
 function stSwStyle(it, w){ if(!it) return ""; const u = stThumb(it, w || 120); return `background-color:${stHex(it)}` + (u ? `;background-image:url('${stCssUrl(u)}')` : ""); }
@@ -38099,6 +38156,9 @@ function stEnsureDom(){
   host.addEventListener("click", stOnClick);
   host.addEventListener("input", stOnInput);
   host.addEventListener("change", stOnChange);
+  host.addEventListener("keydown", e => {                                    // Enter sends a typed request on a keyboard; on a phone it stays a new line
+    if(e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target && e.target.id === "stAsk" && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)){ e.preventDefault(); const r = ST_ACT.ask(); if(r && r.catch) r.catch(() => {}); }
+  });
   document.addEventListener("keydown", stOnKey);
   window.addEventListener("resize", () => { if(ST.on) stFit(); });
   document.addEventListener("visibilitychange", () => { if(ST.on && document.visibilityState === "hidden") stSaveNow(); });
@@ -38210,7 +38270,7 @@ async function stShowHome(){
   stEl("stMain").innerHTML = `<div class="st-home">
     <section class="st-hero">
       <h1>See it <em>before</em> it's built.</h1>
-      <p>Photograph a room. Restyle every surface with real materials.</p>
+      <p>Photograph a room or the outside of a home. Pick a look, choose each finish, or just describe what you want.</p>
       <div class="st-row">
         <button class="st-btn gold" data-a="cam"><i class="ti ti-camera" aria-hidden="true"></i>Take a photo</button>
         <button class="st-btn" data-a="pick"><i class="ti ti-photo-plus" aria-hidden="true"></i>Choose photos</button>
@@ -38234,7 +38294,7 @@ function stRenderList(){
   const sent = others.filter(r => r.status === "sent"), rest = others.filter(r => r.status !== "sent");
   let h = "";
   if(sent.length) h += `<div class="st-eyebrow">Sent by clients</div><div class="st-grid">${sent.map(r => stCard(r, false)).join("")}</div>`;
-  h += `<div class="st-eyebrow">Your designs</div>` + (mine.length ? `<div class="st-grid">${mine.map(r => stCard(r, true)).join("")}</div>` : `<div class="st-empty">Nothing yet. Start with a photo of any room.</div>`);
+  h += `<div class="st-eyebrow">Your designs</div>` + (mine.length ? `<div class="st-grid">${mine.map(r => stCard(r, true)).join("")}</div>` : `<div class="st-empty">Nothing yet. Start with a photo of any room or exterior.</div>`);
   if(rest.length) h += `<div class="st-eyebrow">Other designs</div><div class="st-grid">${rest.map(r => stCard(r, false)).join("")}</div>`;
   if(ST.status && ST.status.configured === false && stMe().role === "admin") h += `<div class="st-note"><i class="ti ti-bulb" aria-hidden="true"></i><span>Renders switch on as soon as the Google image key is added in Supabase (see the README). Everything else already works.</span></div>`;
   el.innerHTML = h; stFill(el);
@@ -38246,7 +38306,7 @@ async function stOpenProject(id){
     const row = rows && rows[0];
     if(!row){ stAlert("Design not found", "It may have been removed, or it belongs to another account."); if(ST.view !== "editor") stShowHome(); return false; }
     await stSaveNow();
-    ST.row = row; ST.d = stNormalize(row.data); ST.si = 0; ST.zone = null; ST.tab = "design"; ST.kind = {}; ST.sl = 0.5; ST.dirty = false; ST.saveErr = false; ST.place = null;
+    ST.row = row; ST.d = stNormalize(row.data); ST.si = 0; ST.zone = null; ST.tab = "design"; ST.kind = {}; ST.sl = 0.5; ST.dirty = false; ST.saveErr = false; ST.place = null; ST.ask = ""; ST.askFrom = "look";
     ST.scope = stScopeFor(row);
     stResumeJobs(); stShowEditor();
     return true;
@@ -38256,11 +38316,12 @@ async function stOpenProject(id){
 /* ---------- photos in ---------- */
 function stAskRoom(sp, n, total){
   return new Promise(res => {
-    const rooms = ST.cfg.rooms || {};
-    const s = stSheet(`<h3>Which room is this?</h3><p>${total > 1 ? "Photo " + n + " of " + total : "So Studio can offer the right areas to design."}</p>
-      <div class="st-rooms">${Object.keys(rooms).map(k => `<button class="st-room" data-room="${stEsc(k)}"><i class="ti ${stEsc(rooms[k].icon)}" aria-hidden="true"></i>${stEsc(rooms[k].label)}</button>`).join("")}</div>`);
+    const rooms = ST.cfg.rooms || {}, pref = ["kitchen", "bathroom", "living", "bedroom", "dining", "basement", "hallway", "exterior", "other"];
+    const keys = Object.keys(rooms).sort((a, b) => ((pref.indexOf(a) + 1) || 50) - ((pref.indexOf(b) + 1) || 50));   // the database returns them in its own order
+    const s = stSheet(`<h3>Which space is this?</h3><p>${total > 1 ? "Photo " + n + " of " + total : "So Studio can offer the right areas to design."}</p>
+      <div class="st-rooms">${keys.map(k => `<button class="st-room${sp.room === k && sp.zones && sp.zones.length ? " on" : ""}" data-room="${stEsc(k)}"${sp.room === k && sp.zones && sp.zones.length ? ' aria-current="true"' : ""}><i class="ti ${stEsc(rooms[k].icon)}" aria-hidden="true"></i>${stEsc(rooms[k].label)}</button>`).join("")}</div>`);
     s.dataset.lock = "1";
-    s.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if(!b) return; sp.room = b.dataset.room; sp.zones = stRoomZones(sp.room); s._done = null; stCloseSheet(); res(); });
+    s.addEventListener("click", e => { const b = e.target.closest("[data-room]"); if(!b) return; sp.room = b.dataset.room; sp.zones = stRoomZones(sp.room); stEnsureCore(sp); stSortZones(sp); s._done = null; stCloseSheet(); res(); });
   });
 }
 async function stNewFromFiles(fileList, adding){
@@ -38282,10 +38343,10 @@ async function stNewFromFiles(fileList, adding){
       const ins = await dbInsert("studio_projects", { id: pid, title: "", data, cover_path: spaces[0].photo.path, client_project_id: ctx.client_project_id || null, estimate_local_id: ctx.estimate_local_id || null });
       const row = Array.isArray(ins) ? ins[0] : ins;
       ST.row = row || { id: pid, owner_id: me.id, title: "", status: "draft", client_project_id: ctx.client_project_id || null, estimate_local_id: ctx.estimate_local_id || null };
-      ST.d = data; ST.si = 0; ST.kind = {}; ST.scope = stScopeFor(ST.row); ST.busy = null; ST.listAt = 0;
+      ST.d = data; ST.si = 0; ST.kind = {}; ST.scope = stScopeFor(ST.row); ST.busy = null; ST.listAt = 0; ST.ask = ""; ST.askFrom = "look";
     } else { spaces.forEach(sp => ST.d.spaces.push(sp)); ST.si = ST.d.spaces.length - spaces.length; }
   } catch(e){ console.error("studio upload:", e); stCloseSheet(); stAlert("That photo didn't go through", (e && e.message) || "Please try again."); return; }
-  stBusyText("Reading your room");
+  stBusyText(files.length > 1 ? "Reading your photos" : "Reading your photo");
   const unknown = [];
   for(const sp of spaces){ const ok = await stAnalyze(sp); if(!ok) unknown.push(sp); }
   stCloseSheet();
@@ -38326,25 +38387,25 @@ function stRenderStage(reveal){
   const sp = stSpace(); if(!sp){ host.innerHTML = ""; return; }
   const look = stLook(sp), base = sp.useCleared && sp.cleared ? sp.cleared : null;
   const af = look ? (sp.furnish && look.staged ? look.staged : look) : base, after = af ? (af.view || af.path) : "";
-  const busy = ST.busy && ST.busy.space === sp.id ? ST.busy : null, full = stEl("stApp").classList.contains("full");
+  const busy = ST.busy && ST.busy.space === sp.id ? ST.busy : null, full = stEl("stApp").classList.contains("full"), ext = stIsExt(sp);
   const hots = sp.zones.filter(z => z.x != null && z.y != null).map(z => { const it = stShown(sp, z).item;
     return `<button class="st-hot${z.id === ST.zone ? " on" : ""}${it ? " set" : ""}" style="left:${(z.x * 100).toFixed(1)}%;top:${(z.y * 100).toFixed(1)}%;${it ? "--c:" + stHex(it) : ""}" data-a="zone" data-z="${stEsc(z.id)}" aria-label="${stEsc(z.label)}"><i></i><em>${stEsc(z.label)}</em></button>`; }).join("");
   const pz = ST.place && sp.zones.find(z => z.id === ST.place);
   host.innerHTML = `
     <div class="st-frame${after ? " cmp" : ""}${ST.hot ? "" : " nohot"}${busy ? " busy" : ""}" id="stFrame">
-      <img class="st-img b" id="stImgB" alt="Your room"${stSrc(sp.photo.path)}>
+      <img class="st-img b" id="stImgB" alt="Your photo"${stSrc(sp.photo.path)}>
       ${after ? `<img class="st-img a" id="stImgA" alt="Your design"${stSrc(after)}>` : ""}
-      <span class="st-lab l">Before</span><span class="st-lab r">${look ? (sp.furnish && look.staged ? "Furnished" : "After") : "Cleared"}</span>
+      <span class="st-lab l">Before</span><span class="st-lab r">${look ? (sp.furnish && look.staged ? (ext ? "Styled" : "Furnished") : "After") : "Cleared"}</span>
       <div class="st-div" id="stDiv"><span id="stKnob" tabindex="0" role="slider" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100"><i class="ti ti-arrows-horizontal" aria-hidden="true"></i></span></div>
       <div class="st-hots">${hots}</div>
       ${pz ? `<div class="st-place" data-a="placeAt"><span>Tap the ${stEsc(pz.label.toLowerCase())} in your photo</span></div>` : ""}
-      <div class="st-busy"><div><div class="st-ring"></div><b id="stBusyMsg">${busy ? stEsc(ST_BUSY[busy.kind][0]) : ""}</b><small>About 30 seconds</small></div></div>
+      <div class="st-busy"><div><div class="st-ring"></div><b id="stBusyMsg">${busy ? stEsc(ST_BUSY[busy.kind] || ST_BUSY.render) : ""}</b><small>Usually under a minute</small></div></div>
     </div>
     <div class="st-tools">
-      <button class="st-pill${sp.useCleared && sp.cleared ? " on" : ""}" data-a="clear" title="Remove furniture and small items" aria-pressed="${!!(sp.useCleared && sp.cleared)}"><i class="ti ti-eraser" aria-hidden="true"></i><span>Clear room</span></button>
-      <button class="st-pill${look && look.staged && sp.furnish ? " on" : ""}${look ? "" : " dim"}" data-a="furnish" title="Add furniture that suits the design" aria-pressed="${!!(look && look.staged && sp.furnish)}"><i class="ti ti-armchair" aria-hidden="true"></i><span>Furnish</span></button>
+      <button class="st-pill${sp.useCleared && sp.cleared ? " on" : ""}" data-a="clear" title="${ext ? "Remove vehicles and clutter" : "Remove furniture and small items"}" aria-pressed="${!!(sp.useCleared && sp.cleared)}"><i class="ti ti-eraser" aria-hidden="true"></i><span>${ext ? "Declutter" : "Clear room"}</span></button>
+      <button class="st-pill${look && look.staged && sp.furnish ? " on" : ""}${look ? "" : " dim"}" data-a="furnish" title="${ext ? "Add planters and finishing touches" : "Add furniture that suits the design"}" aria-pressed="${!!(look && look.staged && sp.furnish)}"><i class="ti ${ext ? "ti-flower" : "ti-armchair"}" aria-hidden="true"></i><span>${ext ? "Curb appeal" : "Furnish"}</span></button>
       ${hots ? `<button class="st-pill ic" data-a="hots" title="Show or hide the dots" aria-label="Show or hide the dots"><i class="ti ${ST.hot ? "ti-eye" : "ti-eye-off"}" aria-hidden="true"></i></button>` : ""}
-      ${after ? `<button class="st-pill ic" data-a="dl" title="Download" aria-label="Download"><i class="ti ti-download" aria-hidden="true"></i></button>` : ""}
+      ${after ? `<button class="st-pill ic" data-a="dl" title="Save this picture" aria-label="Save this picture"><i class="ti ti-download" aria-hidden="true"></i></button>` : ""}
       <button class="st-pill ic" data-a="full" title="${full ? "Exit full screen" : "Full screen"}" aria-label="${full ? "Exit full screen" : "Full screen"}"><i class="ti ${full ? "ti-x" : "ti-arrows-maximize"}" aria-hidden="true"></i></button>
     </div>`;
   stFit(); stFill(host);
@@ -38359,9 +38420,8 @@ function stRenderStage(reveal){
     else stSlide(ST.sl);
   }
   clearInterval(ST.busyT);
-  if(ST.busy){ let n = 0; ST.busyT = setInterval(() => {
+  if(ST.busy){ ST.busyT = setInterval(() => {
     if(!ST.busy || !ST.on){ clearInterval(ST.busyT); return; }
-    const list = ST_BUSY[ST.busy.kind], m = stEl("stBusyMsg"); n = Math.min(list.length - 1, n + 1); if(m) m.textContent = list[Math.min(list.length - 1, Math.floor((Date.now() - ST.busy.at) / 7000))];
     const u = document.querySelector("#stCta .st-prog u"), t = document.querySelector("#stCta .st-prog em");
     const el = (Date.now() - ST.busy.at) / 1000; if(u) u.style.width = Math.min(96, el / 38 * 100).toFixed(1) + "%"; if(t) t.textContent = Math.floor(el / 60) + ":" + String(Math.floor(el % 60)).padStart(2, "0");
   }, 1000); }
@@ -38378,19 +38438,25 @@ function stRenderBody(keep){
     b.innerHTML = `<div class="st-chips" id="stZones"></div><div id="stCur"></div><div id="stKinds"></div><div id="stFilt"></div><div id="stPal"></div><div id="stOptsBox"></div>
       <div class="st-eyebrow">Anything else</div><textarea class="st-notes" data-i="notes" maxlength="300" placeholder="e.g. add a window seat" aria-label="Extra request">${stEsc(sp.notes || "")}</textarea>`;
     stRZones(); stRCur(); stRKinds(); stRFilt(); stRPal(); stROpts();
-  } else b.innerHTML = ({ styles: stTabStyles, looks: stTabLooks, spec: stTabSpec }[ST.tab] || stTabSpec)(sp);
+  } else b.innerHTML = ({ styles: stTabStyles, describe: stTabDescribe, looks: stTabLooks, spec: stTabSpec }[ST.tab] || stTabSpec)(sp);
   b.scrollTop = keep ? y : 0; stFill(b);
 }
 function stRenderCta(){
   const el = stEl("stCta"), sp = stSpace(); if(!el || !sp || ST.view !== "editor") return;
   if(ST.busy){
-    const here = ST.busy.space === sp.id, label = { render: "Rendering", clear: "Clearing the room", stage: "Furnishing" }[ST.busy.kind];
+    const here = ST.busy.space === sp.id, label = ST_BUSY_CTA[ST.busy.kind] || ST_BUSY_CTA.render;
     el.innerHTML = `<div class="st-prog"><b><span>${label}${here ? "" : " another photo"}</span><em style="font-style:normal;">0:00</em></b><i><u></u></i></div>`; return;
   }
   const n = stPending(sp), look = stLook(sp), any = Object.keys(stSelClean(sp.sel, sp)).length, s = ST.status || {};
   const left = s.limit ? `<span class="left">${Math.max(0, s.remaining == null ? s.limit : s.remaining)} of ${s.limit}<br>left today</span>` : "";
+  if(ST.tab === "describe"){ el.innerHTML = `${left}<button class="st-btn gold" data-a="ask" ${ST.ask.trim() ? "" : "disabled"}><i class="ti ti-wand" aria-hidden="true"></i>Create render</button>`; return; }
+  if(!any){                                   // nothing picked: never a dead "Render · 6 changes"; a typed look offers the way to change it
+    el.innerHTML = look && look.ask ? `${left}<button class="st-btn" data-a="tab" data-t="describe"><i class="ti ti-wand" aria-hidden="true"></i>Change something</button>`
+      : `${left}<button class="st-btn ${look ? "" : "gold"}" data-a="render" disabled><i class="ti ti-sparkles" aria-hidden="true"></i>Render</button>`;
+    return;
+  }
   const label = n ? `Render${n > 1 ? " · " + n + " changes" : look ? " · 1 change" : ""}` : (look ? "Render again" : "Render");
-  el.innerHTML = `${left}<button class="st-btn ${n || !look ? "gold" : ""}" data-a="render" ${any ? "" : "disabled"}><i class="ti ti-sparkles" aria-hidden="true"></i>${label}</button>`;
+  el.innerHTML = `${left}<button class="st-btn ${n || !look ? "gold" : ""}" data-a="render"><i class="ti ti-sparkles" aria-hidden="true"></i>${label}</button>`;
 }
 
 /* ----- Design tab pieces ----- */
@@ -38398,7 +38464,7 @@ function stRZones(){
   const el = stEl("stZones"), sp = stSpace(); if(!el) return;
   el.innerHTML = sp.zones.map(z => { const it = stShown(sp, z).item, zc = stZoneCfg(z);
     return `<button class="st-chip${z.id === ST.zone ? " on" : ""}${z.parent ? " sub" : ""}" data-a="zone" data-z="${stEsc(z.id)}">${it ? `<i class="dot" style="${stSwStyle(it, 60)}"></i>` : `<i class="ti ${stEsc(zc.icon)}" aria-hidden="true"></i>`}${stEsc(z.label)}</button>`; }).join("")
-    + `<button class="st-chip" data-a="addZone" aria-label="Add an area"><i class="ti ti-plus" aria-hidden="true"></i></button>`;
+    + `<button class="st-chip add" data-a="addZone"><i class="ti ti-plus" aria-hidden="true"></i>Add area</button>`;
   const on = el.querySelector(".on"); if(on){ const l = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; el.scrollLeft = Math.max(0, l); }
 }
 function stRCur(){
@@ -38424,7 +38490,7 @@ function stRKinds(){
   el.innerHTML = `<div style="margin:14px 0 0;"><div class="st-seg">${zc.kinds.map(x => `<button class="${x === k ? "on" : ""}" data-a="kind" data-k="${x}">${stEsc((ST.cfg.kinds || {})[x] || x)}</button>`).join("")}</div></div>`;
 }
 function stRFilt(){
-  const el = stEl("stFilt"), z = stZone(); if(!el) return;
+  const el = stEl("stFilt"), z = stZone(), sp = stSpace(); if(!el) return;
   const k = z && stCurKind(z); let h = "";
   const chips = (list, cur, act) => list.map(x => `<button class="st-chip${cur === x[0] ? " on" : ""}" data-a="${act}" data-v="${x[0]}">${x[1]}</button>`).join("");
   if(k === "paint"){
@@ -38434,7 +38500,8 @@ function stRFilt(){
   } else if(k === "floor"){
     h = `<div class="st-eyebrow">Floors @ Work</div><div class="st-chips">${chips(ST_FLOOR_TYPES, ST.f.ftype, "ftype")}</div><div class="st-chips">${chips(ST_SHADES, ST.f.fshade, "fshade")}</div>`;
   } else if(k === "slab"){
-    h = `<div class="st-eyebrow">The Stone Depot</div><div class="st-chips">${chips(ST_SLAB_TYPES, ST.f.stype, "stype")}${chips(ST_SHADES, ST.f.sshade, "sshade")}</div>`;
+    const ct = z.type === "backsplash" && sp ? (sp.sel.countertop || {}).item : null, same = ct && (sp.sel[z.id] || {}).item === ct;
+    h = `<div class="st-eyebrow">The Stone Depot${ct && stItem(ct) && stItem(ct).kind === "slab" && !same ? `<button class="st-link" data-a="matchCounter"><i class="ti ti-copy" aria-hidden="true"></i>Match countertop</button>` : ""}</div><div class="st-chips">${chips(ST_SLAB_TYPES, ST.f.stype, "stype")}${chips(ST_SHADES, ST.f.sshade, "sshade")}</div>`;
   } else if(k) h = `<div class="st-eyebrow">${stEsc((ST.cfg.kinds || {})[k] || "Options")}</div>`;
   el.innerHTML = h;
 }
@@ -38467,7 +38534,7 @@ function stROpts(){
   const rows = ops.map(op => { const v = (s.opts && s.opts[op.k]) || op.def;
     return `<div class="st-opt${op.vals.length > 3 ? " col" : ""}"><label>${stEsc(op.label)}</label><div class="st-seg${op.vals.length > 3 ? " wrap" : ""}">${op.vals.map(x => `<button class="${x[0] === v ? "on" : ""}" data-a="opt" data-k="${stEsc(op.k)}" data-v="${stEsc(x[0])}">${stEsc(x[1])}${tags && x[3] ? `<span class="up">+</span>` : ""}</button>`).join("")}</div></div>`; }).join("");
   el.innerHTML = (rows ? `<div class="st-eyebrow">Details</div><div>${rows}</div>` : "")
-    + `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"><button class="st-btn sm ghost" data-a="pinZone"><i class="ti ti-crosshair" aria-hidden="true"></i>${z.x != null ? "Move dot" : "Pin on photo"}</button>${z.id !== "walls" ? `<button class="st-btn sm ghost" data-a="removeZone"><i class="ti ti-trash" aria-hidden="true"></i>Remove area</button>` : ""}</div>`;
+    + `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"><button class="st-btn sm ghost" data-a="pinZone"><i class="ti ti-crosshair" aria-hidden="true"></i>${z.x != null ? "Move dot" : "Pin on photo"}</button>${z.id !== "walls" && !stCoreTypes(sp).includes(z.type) ? `<button class="st-btn sm ghost" data-a="removeZone"><i class="ti ti-trash" aria-hidden="true"></i>Remove area</button>` : ""}</div>`;
 }
 /* after a pick: refresh only what changed (keeps the palette where it is) */
 function stAfterPick(){
@@ -38478,22 +38545,46 @@ function stAfterPick(){
 }
 
 /* ----- Styles / Looks / Spec tabs ----- */
-function stStylePal(s){
-  const pal = (s.data && s.data.palette) || [];
+function stStylePal(s, ext){
+  const pal = (s.data && ((ext && s.data.palette_ext) || s.data.palette)) || [];
   return pal.slice(0, 5).map(p => { const it = stItem(p); return `<i style="${it ? stSwStyle(it, 200) : "background:" + (/^#[0-9a-f]{6}$/i.test(p) ? p : "#333")}"></i>`; }).join("");
 }
 function stTabStyles(sp){
   if(!ST.styles.length) return `<div class="st-empty">Curated styles are on their way.</div>`;
-  return `<div class="st-eyebrow">Trending now${ST.styles[0].quarter ? `<span style="letter-spacing:.1em;">${stEsc(ST.styles[0].quarter)}</span>` : ""}</div>
-    <div class="st-styles">${ST.styles.map(s => `<button class="st-style${sp.styleId === s.id ? " on" : ""}" data-a="style" data-id="${stEsc(s.id)}"><span class="pal">${stStylePal(s)}</span><b>${stEsc(s.name)}</b><small>${stEsc(s.tagline || "")}</small></button>`).join("")}</div>
-    <p class="st-fine">One tap sets every surface. Fine-tune anything in Design.</p>`;
+  const ext = stIsExt(sp), list = ST.styles.filter(s => !ext || (s.data && s.data.rooms && s.data.rooms.exterior));
+  if(!list.length) return `<div class="st-empty">Looks for exteriors are on their way.<br><br><button class="st-btn sm" data-a="tab" data-t="describe"><i class="ti ti-wand" aria-hidden="true"></i>Describe it instead</button></div>`;
+  const groups = [];
+  list.forEach(s => { const g = (s.data && s.data.group) || ""; let e = groups.find(x => x.g === g); if(!e) groups.push(e = { g, items: [] }); e.items.push(s); });
+  const nav = groups.length > 1 ? `<div class="st-chips st-gnav">${groups.map((e, i) => `<button class="st-chip" data-a="styleGroup" data-i="${i}">${e.g ? stEsc(e.g) : "Trending"}</button>`).join("")}</div>` : "";
+  return nav + groups.map((e, i) => `<div class="st-eyebrow" data-sg="${i}">${e.g ? stEsc(e.g) : "Trending now"}${!e.g && e.items[0].quarter ? `<span style="letter-spacing:.1em;">${stEsc(e.items[0].quarter)}</span>` : ""}</div>
+    <div class="st-styles">${e.items.map(s => `<button class="st-style${sp.styleId === s.id ? " on" : ""}" data-a="style" data-id="${stEsc(s.id)}"><span class="pal">${stStylePal(s, ext)}</span><b>${stEsc(s.name)}</b><small>${stEsc((ext && s.data && s.data.tagline_ext) || s.tagline || "")}</small></button>`).join("")}</div>`).join("")
+    + `<p class="st-fine">One tap sets every surface. Fine-tune anything in Design.</p>`;
 }
+/* ----- Describe: type what you want; each request builds on the picture on screen ----- */
+function stAskBase(sp){
+  const look = stLook(sp), cur = look ? (sp.furnish && look.staged ? look.staged : look) : (sp.useCleared && sp.cleared ? sp.cleared : null);
+  const useCur = !!cur && ST.askFrom !== "photo";
+  return { cur, look, useCur, path: useCur ? cur.path : sp.photo.path };
+}
+function stTabDescribe(sp){
+  const b = stAskBase(sp), sugg = ST_SUGG[sp.room] || ST_SUGG.other, asked = sp.looks.filter(l => l.ask).slice().reverse();
+  return `<div class="st-eyebrow">Describe what you'd like</div>
+    <div class="st-ask"><textarea id="stAsk" data-i="ask" maxlength="600" rows="3" placeholder="${b.cur ? "What would you like to change?" : "e.g. " + stEsc(sugg[0]) + ", " + stEsc(sugg[1].toLowerCase())}" aria-label="Describe what you'd like" enterkeyhint="enter" autocapitalize="sentences">${stEsc(ST.ask)}</textarea>
+      <button class="st-ask-go" data-a="ask" aria-label="Create render" title="Create render" ${ST.ask.trim() ? "" : "disabled"}><i class="ti ti-arrow-up" aria-hidden="true"></i></button></div>
+    <div class="st-chips st-sugg">${sugg.map(t => `<button class="st-chip" data-a="sugg" data-t="${stEsc(t)}">${stEsc(t)}</button>`).join("")}</div>
+    ${b.cur ? `<div class="st-opt"><label>Start from</label><div class="st-seg"><button class="${b.useCur ? "on" : ""}" data-a="askFrom" data-v="look">${b.look ? "This look" : "Cleared photo"}</button><button class="${b.useCur ? "" : "on"}" data-a="askFrom" data-v="photo">Original photo</button></div></div>` : ""}
+    ${asked.length ? `<div class="st-eyebrow">Your requests</div><div class="st-asks">${asked.map(l => `<button class="st-arow${l.id === sp.current ? " on" : ""}" data-a="look" data-id="${l.id}"><span class="im"${stBg(l.thumb || l.view || l.path)}></span><span class="tx">${stEsc(l.ask)}</span></button>`).join("")}</div>` : ""}
+    <p class="st-fine">Say it your way: colours, materials, things to add or remove. Each request makes a new look.</p>`;
+}
+function stAskSync(){ const on = !!ST.ask.trim(); document.querySelectorAll('#stApp [data-a="ask"]').forEach(b => { b.disabled = !on; }); }
 function stTabLooks(sp){
   if(!sp.looks.length) return `<div class="st-empty"><i class="ti ti-photo" style="font-size:28px;color:#d4af6a;display:block;margin-bottom:8px;" aria-hidden="true"></i>Every render is kept here.</div>`;
   const look = stLook(sp);
-  return `<div class="st-looks">${sp.looks.slice().reverse().map((l, i) => `<button class="st-look${l.id === sp.current ? " on" : ""}" data-a="look" data-id="${l.id}"><span class="im"${stBg(l.thumb || l.view || l.path)}></span><span class="cap"><span>${stEsc(l.name || ("Look " + (sp.looks.length - i)))}</span>${l.fav ? `<i class="ti ti-star" aria-hidden="true"></i>` : ""}</span></button>`).join("")}</div>
+  return `<div class="st-looks">${sp.looks.slice().reverse().map((l, i) => `<button class="st-look${l.id === sp.current ? " on" : ""}" data-a="look" data-id="${l.id}"><span class="im"${stBg(l.thumb || l.view || l.path)}></span><span class="cap"><span>${stEsc(l.name || l.ask || ("Look " + (sp.looks.length - i)))}</span>${l.fav ? `<i class="ti ti-star" aria-hidden="true"></i>` : ""}</span></button>`).join("")}</div>
+    ${look && look.ask ? `<p class="st-quote">${stEsc(look.ask)}</p>` : ""}
     ${look ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-      <button class="st-btn sm" data-a="useLook"><i class="ti ti-palette" aria-hidden="true"></i>Edit these finishes</button>
+      <button class="st-btn sm" data-a="tab" data-t="describe"><i class="ti ti-wand" aria-hidden="true"></i>Change something</button>
+      ${Object.keys(look.sel || {}).length ? `<button class="st-btn sm" data-a="useLook"><i class="ti ti-palette" aria-hidden="true"></i>Edit these finishes</button>` : ""}
       <button class="st-btn sm ghost" data-a="favLook"><i class="ti ti-star" aria-hidden="true"></i>${look.fav ? "Unstar" : "Star"}</button>
       <button class="st-btn sm ghost" data-a="nameLook"><i class="ti ti-pencil" aria-hidden="true"></i>Name</button>
       <button class="st-btn sm ghost danger" data-a="delLook"><i class="ti ti-trash" aria-hidden="true"></i>Delete</button></div>` : ""}`;
@@ -38506,8 +38597,10 @@ function stTabSpec(sp){
   const sel = stSelClean(sp.sel, sp), rows = stSpecRows(sp, sel), client = stIsClient(), st = ST.row.status;
   const canPush = !client && typeof canUse === "function" && canUse("estimator");
   const up = Object.keys(sel).filter(k => { const z = sp.zones.find(x => x.id === k); return z && stTag(sp, z, sel[k]) === "up"; }).length;
+  const cur = stLook(sp), asks = cur ? stLookAsks(sp, cur) : [];
   return `<div class="st-eyebrow">${stEsc(stRoomLabel(sp))} selections${ST.scope && up ? `<span>${up} upgrade${up > 1 ? "s" : ""}</span>` : ""}</div>
-    ${rows ? `<div class="st-spec">${rows}</div>` : `<div class="st-empty">Your selections will be listed here.</div>`}
+    ${rows ? `<div class="st-spec">${rows}</div>` : (asks.length ? "" : `<div class="st-empty">Your selections will be listed here.</div>`)}
+    ${asks.length ? `${rows ? `<div class="st-eyebrow">Typed requests</div>` : ""}<ul class="st-asklist">${asks.map(a => `<li>${stEsc(a)}</li>`).join("")}</ul>` : ""}
     <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
       ${client ? `<button class="st-btn gold wide" data-a="send" ${stAnySel() ? "" : "disabled"}><i class="ti ti-send" aria-hidden="true"></i>${st === "sent" || st === "added" ? "Send update to Reno to Sold" : "Send to Reno to Sold"}</button>` : ""}
       ${canPush ? `<button class="st-btn gold wide" data-a="push" ${stAnySel() ? "" : "disabled"}><i class="ti ti-file-check" aria-hidden="true"></i>Add to estimate</button>` : ""}
@@ -38521,7 +38614,8 @@ function stAnySel(){ return ST.d.spaces.some(sp => Object.keys(stSelClean(sp.sel
 function stApplyStyle(s){
   const sp = stSpace(); if(!sp || !s) return;
   const before = JSON.stringify(sp.sel), prevStyle = sp.styleId; let n = 0, wallDone = false;
-  const picks = Object.assign({}, (s.data && s.data.picks) || {}, (s.data && s.data.rooms && s.data.rooms[sp.room]) || {});     // a bathroom gets tile on the floor, etc.
+  const rooms = (s.data && s.data.rooms) || {};
+  const picks = stIsExt(sp) ? Object.assign({}, rooms.exterior || {}) : Object.assign({}, (s.data && s.data.picks) || {}, rooms[sp.room] || {});     // a bathroom gets tile on the floor, an exterior its own finishes
   for(const z of sp.zones){
     let pk = picks[z.type];
     if(z.type === "wall"){ if(wallDone) pk = null; else if(pk) wallDone = true; }
@@ -38531,6 +38625,7 @@ function stApplyStyle(s){
     if(!id && !Object.keys(opts).length) continue;
     sp.sel[z.id] = id ? { item: id, opts } : { opts }; n++;
   }
+  if(!n){ stToast("That look has nothing for this photo yet."); return; }
   sp.styleId = s.id; ST.kind = {}; stSaveSoon(); stRenderStage(); stRenderPanel();
   stToast(s.name + " applied", "Undo", () => { sp.sel = JSON.parse(before); sp.styleId = prevStyle; stSaveSoon(); stRenderStage(); stRenderPanel(); });
 }
@@ -38547,6 +38642,7 @@ function stOnInput(e){
   const el = e.target.closest("[data-i]"); if(!el) return;
   const sp = stSpace();
   if(el.dataset.i === "notes" && sp){ sp.notes = el.value.slice(0, 300); stSaveSoon(); }
+  if(el.dataset.i === "ask"){ ST.ask = el.value.slice(0, 600); stAskSync(); }
   if(el.dataset.i === "q"){ ST.f.q = el.value; clearTimeout(ST.qT); ST.qT = setTimeout(() => { stRPal(); const f = stEl("stFilt"); if(f) f.querySelectorAll('[data-a="fam"]').forEach(b => b.classList.toggle("on", !ST.f.q && b.dataset.v === ST.f.fam)); }, 140); }
 }
 function stOnChange(e){
@@ -38583,8 +38679,23 @@ const ST_ACT = {
   addPick: () => { stCloseSheet(); ST._addInto = true; stEl("stPick").click(); },
   open: (el) => openStudio(el.dataset.id),
   rename: async () => { const v = await stPrompt("Name this design", ST.row.title || "", "Design name"); if(v == null) return; ST.row.title = v.slice(0, 80); stRenderTop(); stSaveSoon(); },
-  tab: (el) => { ST.tab = el.dataset.t; stRenderTabs(); stRenderBody(); },
-  space: (el) => { ST.si = +el.dataset.i || 0; ST.zone = (stSpace().zones[0] || {}).id || null; ST.sl = 0.5; ST.place = null; stRenderTop(); stRenderStage(); stRenderPanel(); },
+  tab: (el) => { ST.tab = el.dataset.t; stRenderTabs(); stRenderBody(); stRenderCta(); },
+  space: (el) => { ST.si = +el.dataset.i || 0; ST.zone = (stSpace().zones[0] || {}).id || null; ST.sl = 0.5; ST.place = null; ST.ask = ""; ST.askFrom = "look"; stRenderTop(); stRenderStage(); stRenderPanel(); },
+  /* a typed request: applied to the picture on screen (or to the original photo), with the original sent along for reference */
+  ask: async () => {
+    const sp = stSpace(); if(!sp || ST.busy) return;
+    const text = ST.ask.replace(/\s+/g, " ").trim().slice(0, 600);
+    if(!text){ stToast("Type what you'd like to see first."); return; }
+    try { if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
+    const b = stAskBase(sp), from = b.useCur && b.look ? b.look : null;
+    return stStartJob("edit", { base_path: b.path, orig_path: sp.photo.path, text, space: { room: sp.room } },
+      { ask: text, from: from ? from.id : null, sel: from ? JSON.parse(JSON.stringify(from.sel || {})) : {}, styleId: from ? (from.styleId || null) : null, cleared: from ? !!from.cleared : !!b.useCur });
+  },
+  askFrom: (el) => { ST.askFrom = el.dataset.v === "photo" ? "photo" : "look"; stRenderBody(true); },
+  styleGroup: (el) => { const b = stEl("stBody"), h = b && b.querySelector('[data-sg="' + (+el.dataset.i || 0) + '"]'); if(!h) return;
+    const top = Math.max(0, h.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 8); try { b.scrollTo({ top, behavior: "smooth" }); } catch(e){ b.scrollTop = top; } },
+  sugg: (el) => { const t = el.dataset.t || "", cur = ST.ask.trim(); ST.ask = (cur ? cur.replace(/[.,;]*$/, ". ") : "") + t; const a = stEl("stAsk"); if(a) a.value = ST.ask; stAskSync(); },
+  matchCounter: () => { const sp = stSpace(), z = stZone(), ct = sp && (sp.sel.countertop || {}).item; if(!z || !ct || !stItem(ct)) return; if((sp.sel[z.id] || {}).item !== ct) stSetItem(z, ct); stAfterPick(); stRFilt(); },
   zone: (el) => { if(ST.place) return; stGoZone(el.dataset.z, el.dataset.go || (ST.tab === "design" ? null : "design")); },
   kind: (el) => { const z = stZone(); if(!z) return; ST.kind[z.id] = el.dataset.k; stRKinds(); stRFilt(); stRPal(); },
   fam: (el) => { ST.f.fam = el.dataset.v; ST.f.q = ""; stRFilt(); stRPal(); },
@@ -38596,9 +38707,9 @@ const ST_ACT = {
   opt: (el) => { const z = stZone(); if(!z) return; stSetOpt(z, el.dataset.k, el.dataset.v); stAfterPick(); },
   clearZone: () => { const sp = stSpace(), z = stZone(); if(!z) return; delete sp.sel[z.id]; stSaveSoon(); stAfterPick(); },
   addZone: () => {
-    const sp = stSpace(), have = new Set(sp.zones.map(z => z.type));
-    const list = (ST.cfg.order || []).filter(t => ST.cfg.zones[t] && (t === "wall" || !have.has(t)));
-    stSheet(`<h3>Add an area</h3><p>Split the room further to design each part on its own.</p><div class="st-list">${list.map(t => `<button class="st-li" data-a="addZoneType" data-t="${stEsc(t)}"><i class="ti ${stEsc(ST.cfg.zones[t].icon)}" aria-hidden="true"></i><span class="tx"><b>${t === "wall" ? "Accent wall" : stEsc(ST.cfg.zones[t].label)}</b></span></button>`).join("") || `<div class="st-empty">Every area is already here.</div>`}</div>`);
+    const sp = stSpace(), have = new Set(sp.zones.map(z => z.type)), ext = stIsExt(sp);
+    const list = (ST.cfg.order || []).filter(t => ST.cfg.zones[t] && !!ST.cfg.zones[t].ext === ext && (t === "wall" || !have.has(t)));
+    stSheet(`<h3>Add an area</h3><p>${ext ? "Add another part of the exterior to design." : "Add a part of the room to design on its own."}</p><div class="st-list">${list.map(t => `<button class="st-li" data-a="addZoneType" data-t="${stEsc(t)}"><i class="ti ${stEsc(ST.cfg.zones[t].icon)}" aria-hidden="true"></i><span class="tx"><b>${t === "wall" ? "Accent wall" : stEsc(ST.cfg.zones[t].label)}</b></span></button>`).join("") || `<div class="st-empty">Every area is already here.</div>`}</div>`);
   },
   addZoneType: (el) => {
     const sp = stSpace(), t = el.dataset.t, zc = ST.cfg.zones[t]; if(!zc) return; stCloseSheet();
@@ -38616,7 +38727,7 @@ const ST_ACT = {
     stSaveSoon(); stRenderStage(); if(ST.tab === "design") stROpts();
   },
   removeZone: async () => {
-    const sp = stSpace(), z = stZone(); if(!z || z.id === "walls") return;
+    const sp = stSpace(), z = stZone(); if(!z || z.id === "walls" || stCoreTypes(sp).includes(z.type)) return;
     sp.zones = sp.zones.filter(x => x.id !== z.id && x.parent !== z.id); Object.keys(sp.sel).forEach(k => { if(!sp.zones.some(x => x.id === k)) delete sp.sel[k]; });
     ST.zone = (sp.zones[0] || {}).id || null; stSaveSoon(); stRenderStage(); stRenderBody(); stRenderCta();
   },
@@ -38629,23 +38740,30 @@ const ST_ACT = {
     sp.looks = sp.looks.filter(x => x.id !== l.id); const n = sp.looks.filter(x => !!x.cleared === !!(sp.useCleared && sp.cleared)).pop(); sp.current = n ? n.id : null; sp.furnish = false; stSaveSoon(); stRenderStage(); stRenderPanel(); },
   hots: () => { ST.hot = !ST.hot; stRenderStage(); },
   full: () => { stEl("stApp").classList.toggle("full"); stRenderStage(); },
+  /* Save the picture on screen. Phones and tablets: it opens in the app's own viewer with a Save button (never a browser tab). */
   dl: async () => {
     const sp = stSpace(), look = stLook(sp), f = look ? (sp.furnish && look.staged ? look.staged : look) : (sp.useCleared ? sp.cleared : null); if(!f) return;
+    const ttl = String(ST.row.title || "Studio").trim() || "Studio", rl = stRoomLabel(sp);
+    const name = sanitizeFilename(ttl.toLowerCase().includes(rl.toLowerCase()) ? ttl : ttl + "-" + rl) + (/\.png$/i.test(f.path) ? ".png" : ".jpg");
+    const get = cpStorageGet(ST_BUCKET, f.path);
+    if(typeof rtsKeepInApp === "function" && rtsKeepInApp()){ rtsViewerOpen(get, name); return; }
     stToast("Preparing your image…");
-    const blob = await cpStorageGet(ST_BUCKET, f.path); if(!blob){ stToast("The image couldn't be downloaded."); return; }
-    rtsDeliverBlob(blob, sanitizeFilename((ST.row.title || "Studio") + "-" + stRoomLabel(sp)) + (/png/.test(blob.type) ? ".png" : ".jpg"));
+    const blob = await get; if(!blob){ stToast("The image couldn't be downloaded."); return; }
+    rtsDeliverBlob(blob, name);
   },
   clear: async () => {
     const sp = stSpace(); if(!sp || ST.busy) return;
     if(sp.cleared){ sp.useCleared = !sp.useCleared; const l = sp.looks.filter(x => !!x.cleared === !!sp.useCleared).pop(); sp.current = l ? l.id : null; sp.furnish = false; ST.sl = 0.5; stSaveSoon(); stRenderStage(); stRenderPanel(); return; }
-    if(ST.status && ST.status.limit && !(await stConfirm("Clear the room", "Furniture and small items are removed so only the space is left. Uses 1 render.", "Clear room"))) return;
-    return stStartJob("clear", { base_path: sp.photo.path }, {});
+    const ext = stIsExt(sp);
+    if(ST.status && ST.status.limit && !(await stConfirm(ext ? "Clear the clutter" : "Clear the room", ext ? "Vehicles, bins and loose items are removed so only the property is left. Uses 1 render." : "Furniture and small items are removed so only the space is left. Uses 1 render.", ext ? "Declutter" : "Clear room"))) return;
+    return stStartJob("clear", { base_path: sp.photo.path, space: { room: sp.room } }, {});
   },
   furnish: async () => {
     const sp = stSpace(), look = stLook(sp); if(!sp || ST.busy) return;
-    if(!look){ stToast("Render a look first, then furnish it."); return; }
+    const ext = stIsExt(sp);
+    if(!look){ stToast(ext ? "Create a look first, then add curb appeal." : "Render a look first, then furnish it."); return; }
     if(look.staged){ sp.furnish = !sp.furnish; stSaveSoon(); stRenderStage(); return; }
-    if(ST.status && ST.status.limit && !(await stConfirm("Furnish this look", "Furniture and styling that suit the design are added. Uses 1 render.", "Furnish"))) return;
+    if(ST.status && ST.status.limit && !(await stConfirm(ext ? "Add curb appeal" : "Furnish this look", ext ? "Planters, a welcome mat and finishing touches are added. Uses 1 render." : "Furniture and styling that suit the design are added. Uses 1 render.", ext ? "Add" : "Furnish"))) return;
     return stStartJob("stage", { base_path: look.path, style_id: look.styleId || sp.styleId || null, space: { room: sp.room } }, { look: look.id });
   },
   render: async () => {
@@ -38659,14 +38777,33 @@ const ST_ACT = {
     const sp = stSpace(), mine = ST.row.owner_id === stMe().id;
     stSheet(`<h3>${stEsc(ST.row.title || "Design")}</h3><div class="st-list">
       <button class="st-li" data-a="renameM"><i class="ti ti-pencil" aria-hidden="true"></i><span class="tx"><b>Rename design</b></span></button>
-      <button class="st-li" data-a="roomM"><i class="ti ti-home" aria-hidden="true"></i><span class="tx"><b>Change room type</b><small>${stEsc(stRoomLabel(sp))}</small></span></button>
+      <button class="st-li" data-a="roomM"><i class="ti ti-home" aria-hidden="true"></i><span class="tx"><b>Change the type of space</b><small>${stEsc(stRoomLabel(sp))}</small></span></button>
+      <button class="st-li" data-a="rescan"><i class="ti ti-scan" aria-hidden="true"></i><span class="tx"><b>Detect areas again</b><small>Reads the photo and rebuilds the list of areas</small></span></button>
       <button class="st-li" data-a="addPhoto"><i class="ti ti-camera-plus" aria-hidden="true"></i><span class="tx"><b>Add a photo</b></span></button>
       ${ST.d.spaces.length > 1 ? `<button class="st-li" data-a="delSpace"><i class="ti ti-photo" aria-hidden="true"></i><span class="tx"><b>Remove this photo</b></span></button>` : ""}
       ${mine || stIsTeam() ? `<button class="st-li" data-a="delDesign"><i class="ti ti-trash" aria-hidden="true"></i><span class="tx"><b>Delete design</b></span></button>` : ""}</div>`);
   },
   renameM: () => { stCloseSheet(); return ST_ACT.rename(); },
-  roomM: async () => { stCloseSheet(); const sp = stSpace(), keep = sp.zones.filter(z => sp.sel[z.id] || z.x != null); await stAskRoom(sp, 1, 1);
-    keep.forEach(z => { if(!sp.zones.some(x => x.id === z.id)) sp.zones.push(z); else Object.assign(sp.zones.find(x => x.id === z.id), z); }); stSortZones(sp); ST.zone = (sp.zones[0] || {}).id; stSaveSoon(); stRenderStage(); stRenderPanel(); },
+  /* Read the photo again (e.g. a design made before Studio understood exteriors). Finishes stay wherever the same area is found again. */
+  rescan: async () => { stCloseSheet(); const sp = stSpace(); if(!sp || ST.busy) return;
+    const was = stRoomLabel(sp), old = { room: sp.room, zones: sp.zones, furnished: sp.furnished };
+    stBusySheet("Reading your photo");
+    const ok = await stAnalyze(sp);
+    stCloseSheet();
+    if(!ok){ sp.room = old.room; sp.zones = old.zones; sp.furnished = old.furnished; stToast("The photo couldn't be read just now. Nothing was changed."); return; }
+    Object.keys(sp.sel).forEach(k => { if(!sp.zones.some(z => z.id === k)) delete sp.sel[k]; });
+    if(!Object.keys(sp.sel).length) sp.styleId = null;
+    if(!sp.name && ST.row.title === was) ST.row.title = stRoomLabel(sp);
+    ST.zone = (sp.zones[0] || {}).id || null; ST.kind = {}; ST.place = null; ST.ask = "";
+    stSaveSoon(); stRenderTop(); stRenderStage(); stRenderPanel();
+    stToast(stRoomLabel(sp) + " · " + sp.zones.length + " areas found"); },
+  roomM: async () => { stCloseSheet(); const sp = stSpace(), keep = sp.zones.filter(z => sp.sel[z.id] || z.x != null), was = stRoomLabel(sp); await stAskRoom(sp, 1, 1);
+    if(!sp.name && ST.row.title === was){ ST.row.title = stRoomLabel(sp); stRenderTop(); }
+    const ext = stIsExt(sp);
+    keep.filter(z => !!(ST.cfg.zones[z.type] || {}).ext === ext).forEach(z => { if(!sp.zones.some(x => x.id === z.id)) sp.zones.push(z); else Object.assign(sp.zones.find(x => x.id === z.id), z); });
+    Object.keys(sp.sel).forEach(k => { if(!sp.zones.some(x => x.id === k)) delete sp.sel[k]; });
+    if(!Object.keys(sp.sel).length) sp.styleId = null;
+    stEnsureCore(sp); stSortZones(sp); ST.zone = (sp.zones[0] || {}).id; stSaveSoon(); stRenderStage(); stRenderPanel(); },
   delSpace: async () => { stCloseSheet(); if(!(await stConfirm("Remove this photo?", "Its looks and selections are removed from this design.", "Remove", true))) return;
     ST.d.spaces.splice(ST.si, 1); ST.si = Math.max(0, ST.si - 1); ST.zone = (stSpace().zones[0] || {}).id || null; stSaveSoon(); stRenderTop(); stRenderStage(); stRenderPanel(); },
   delDesign: async () => { stCloseSheet(); if(!(await stConfirm("Delete this design?", "This can't be undone.", "Delete", true))) return;
@@ -38715,7 +38852,8 @@ function stBuildSelections(row, data, scope){
     for(const sp of (data.spaces || [])){
       const look = sp.looks.find(l => l.id === sp.current) || sp.looks[sp.looks.length - 1] || null;
       let sel = stSelClean(sp.sel, sp); if(!Object.keys(sel).length && look) sel = stSelClean(look.sel, sp);
-      if(!Object.keys(sel).length) continue;
+      const notes = look ? stLookAsks(sp, look) : [];
+      if(!Object.keys(sel).length && !notes.length) continue;
       const img = look ? (sp.furnish && look.staged ? look.staged : look) : null;
       const items = sp.zones.filter(z => sel[z.id]).map(z => {
         const s = sel[z.id], it = s.item ? stItem(s.item) : null, ol = stOptLabels(z, s);
@@ -38723,7 +38861,7 @@ function stBuildSelections(row, data, scope){
           collection: it && it.kind === "floor" ? it.collection : "", type: it ? it.type : "", hex: it ? stHex(it) : "", img: it && it.img && (it.kind === "floor" || it.kind === "slab") ? 1 : 0,
           note: (it && it.note) || "", opts: it ? ol : ol.slice(1), tag: stTag(sp, z, s) || "" };
       });
-      rooms.push({ name: stRoomLabel(sp), image: img ? { path: img.view || img.path } : null, items });
+      rooms.push({ name: stRoomLabel(sp), image: img ? { path: img.view || img.path } : null, items, notes });
     }
     return { v: 1, source: "studio", projectId: row.id, title: row.title || "", updatedAt: new Date().toISOString(), rooms };
   } finally { ST.scope = keep; }
@@ -38765,7 +38903,8 @@ async function stPushSheet(){
     const ms = stBuildSelections(ST.row, ST.d, st ? stScopeFromState(st) : null), ch = st ? stEstimateChanges(st, ms) : { changes: [], missing: [] };
     ch.changes.forEach(c => { if(toggles[c.k] == null) toggles[c.k] = true; });
     const n = ms.rooms.reduce((a, r) => a + r.items.length, 0), late = ST.d.spaces.filter(sp => sp.looks.length && stPending(sp)).length;
-    const s = stSheet(`<h3>Add to estimate</h3><p>${n} selection${n === 1 ? "" : "s"} from ${ms.rooms.length} room${ms.rooms.length === 1 ? "" : "s"} become a Material Selections page in the estimate PDF.</p>
+    const nn = ms.rooms.reduce((a, r) => a + (r.notes || []).length, 0), what = [n ? n + " selection" + (n === 1 ? "" : "s") : "", nn ? nn + " typed request" + (nn === 1 ? "" : "s") : ""].filter(Boolean).join(" and ") || "Your renders";
+    const s = stSheet(`<h3>Add to estimate</h3><p>${what} from ${ms.rooms.length} photo${ms.rooms.length === 1 ? "" : "s"} become${n + nn === 1 ? "s" : ""} a Material Selections page in the estimate PDF.</p>
       <div class="st-list" style="max-height:34dvh;">
         <button class="st-li${pick === "new" ? " on" : ""}" data-e="new"><i class="ti ti-plus" aria-hidden="true"></i><span class="tx"><b>New estimate</b><small>Starts with these selections</small></span></button>
         ${list.map(e => `<button class="st-li${pick === e.id ? " on" : ""}" data-e="${stEsc(e.id)}"><i class="ti ti-file-text" aria-hidden="true"></i><span class="tx"><b>${stEsc(e.name || "Untitled")}</b><small>${stEsc((e.state && e.state.propAddress) || "")}${e.id === linked ? " · linked" : ""}</small></span></button>`).join("")}
@@ -38813,10 +38952,10 @@ async function stSend(){
   try { ST.dirty = true; await stSaveNow(); await restFetch("rpc/studio_send", { method: "POST", body: { p: ST.row.id } }); }
   catch(e){ console.error("studio send:", e); stCloseSheet(); stAlert("That didn't send", "Please check your connection and try again."); return; }
   ST.row.status = "sent"; ST.row.sent_at = new Date().toISOString(); ST.listAt = 0;
-  const ms = stBuildSelections(ST.row, ST.d), n = ms.rooms.reduce((a, r) => a + r.items.length, 0), up = ms.rooms.reduce((a, r) => a + r.items.filter(i => i.tag === "up").length, 0);
+  const ms = stBuildSelections(ST.row, ST.d), n = ms.rooms.reduce((a, r) => a + r.items.length, 0), up = ms.rooms.reduce((a, r) => a + r.items.filter(i => i.tag === "up").length, 0), nn = ms.rooms.reduce((a, r) => a + (r.notes || []).length, 0);
   if(ST.row.client_project_id){
     callFn("client-portal", { action: "notify_admin", project_id: ST.row.client_project_id, title: "Material selections sent from Studio",
-      message: (ST.row.title || "Studio design") + " — " + n + " selection" + (n === 1 ? "" : "s") + (up ? ", " + up + " marked as upgrades" : "") + ". Open Client portal → Studio to review and add them to the estimate.", urgent: false }).catch(() => {});
+      message: (ST.row.title || "Studio design") + " — " + n + " selection" + (n === 1 ? "" : "s") + (up ? ", " + up + " marked as upgrades" : "") + (nn ? ", " + nn + " typed request" + (nn === 1 ? "" : "s") : "") + ". Open Client portal → Studio to review and add them to the estimate.", urgent: false }).catch(() => {});
   }
   stCloseSheet(); stRenderBody(true); stToast("Sent. We'll be in touch.");
 }
@@ -38855,7 +38994,7 @@ async function stReviewAdd(id){
     const st = stEstimateState(estId);
     if(!st){ brandedAlert("This client's estimate isn't on this device yet. Open it from Saved estimates, then try again."); return; }
     const ms = stBuildSelections(row, stNormalize(row.data), stScopeFromState(st));
-    if(!ms.rooms.length){ brandedAlert("This design has no selections yet."); return; }
+    if(!ms.rooms.length){ brandedAlert("This design has no selections or renders yet."); return; }
     stWriteEstimate(estId, (s) => { s.materialSelections = ms; });
     await dbUpdate("studio_projects", { id: row.id }, { status: "added", reviewed_at: new Date().toISOString(), estimate_local_id: estId }, { prefer: "return=minimal" });
     stWarmMaterials(stEstimateState(estId)).catch(() => {});
@@ -38923,7 +39062,8 @@ function stMaterialsPageHtml(st){
       const sub = [it.supplier, it.collection, it.code && it.code !== it.name ? it.code : "", it.kind === "slab" && it.type ? it.type.charAt(0).toUpperCase() + it.type.slice(1) : ""].concat(it.opts || []).concat(it.note ? [it.note] : []).filter(Boolean).join(" · ");
       return `<tr><td class="sw">${th ? `<img src="${th}" alt="">` : `<span style="background:${hex(it.hex)}"${it.img && it.id ? ` data-st-thumb="${stEsc(it.id)}"` : ""}></span>`}</td><td class="z">${stEsc(it.zone)}</td><td class="n"><b>${stEsc(it.name)}</b>${sub ? `<span>${stEsc(sub)}</span>` : ""}${it.tag === "up" ? `<em class="es-mat-up">Upgrade — not priced yet</em>` : ""}</td></tr>`;
     }).join("");
-    return `<div class="es-mat-room"><div class="es-mat-room-h">${stEsc(r.name || "Room")}</div><div class="es-mat-body">${p ? `<div class="es-mat-pic"><img alt="" data-st-img="${stEsc(p)}"${src ? ` src="${src}"` : ""}><span>Concept render</span></div>` : ""}<table class="es-mat-table"><tbody>${rows}</tbody></table></div></div>`;
+    const asks = (r.notes || []).length ? `<div class="es-mat-asks"><b>Requested in Studio</b><ul>${r.notes.map(n => `<li>${stEsc(n)}</li>`).join("")}</ul></div>` : "";
+    return `<div class="es-mat-room"><div class="es-mat-room-h">${stEsc(r.name || "Room")}</div><div class="es-mat-body">${p ? `<div class="es-mat-pic"><img alt="" data-st-img="${stEsc(p)}"${src ? ` src="${src}"` : ""}><span>Concept render</span></div>` : ""}${rows || asks ? `<div class="es-mat-side">${rows ? `<table class="es-mat-table"><tbody>${rows}</tbody></table>` : ""}${asks}</div>` : ""}</div></div>`;
   }).join("");
   if(need) setTimeout(() => { stWarmMaterials(st).then(ch => { if(ch) stPaintMaterials(); }).catch(() => {}); }, 0);
   const when = ms.updatedAt ? new Date(ms.updatedAt).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }) : "";
@@ -38991,6 +39131,203 @@ async function stSettings(){
       } catch(e){ stToast("Couldn't save. Please try again."); }
     }
   });
+}
+
+/* ======================================================================
+   IN-APP FILE VIEWER (v34) — pictures, PDFs and other files open inside
+   the app (never in a browser tab), with one Save button.
+   rtsDeliverBlob() is the single door every "download" goes through.
+   ====================================================================== */
+const RTS_VW = { blob: null, name: "", url: "", seq: 0, obs: null, pdf: null };
+function rtsIsIOS(){ const ua = navigator.userAgent || ""; return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); }
+function rtsIsAndroid(){ return /Android/i.test(navigator.userAgent || ""); }
+/* Phones, tablets and the installed app keep files inside the app; a desktop browser simply downloads them. */
+function rtsKeepInApp(){
+  try {
+    if(rtsIsIOS() || rtsIsAndroid()) return true;
+    if(navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) return true;
+    return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches);
+  } catch(e){ return false; }
+}
+function rtsFileKind(blob, name){
+  const t = (blob && blob.type) || "", n = String(name || "").toLowerCase();
+  if(/^image\//.test(t) || /\.(jpe?g|png|webp|gif|heic|heif)$/.test(n)) return "image";
+  if(t === "application/pdf" || /\.pdf$/.test(n)) return "pdf";
+  return "file";
+}
+function rtsAsFile(blob, name){
+  const type = blob.type || ({ image: "image/jpeg", pdf: "application/pdf" }[rtsFileKind(blob, name)] || "application/octet-stream");
+  try { return new File([blob], name, { type }); } catch(e){ return null; }
+}
+function rtsFileSize(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+/* A plain download that stays on the page (desktop, Android). */
+function rtsAnchorDownload(blob, filename, existingUrl){
+  const url = existingUrl || URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename || "download"; a.rel = "noopener"; a.style.display = "none";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { try { a.remove(); if(!existingUrl) URL.revokeObjectURL(url); } catch(e){} }, 4000);
+}
+/* Hand a file to the person without ever leaving the app.
+   opts.view = always show it in the viewer (used by "Open" buttons). */
+function rtsDeliverBlob(blob, filename, existingUrl, opts){
+  opts = opts || {}; filename = filename || "document.pdf";
+  if(!blob) return;
+  try {
+    if(opts.view || rtsKeepInApp()){ rtsViewerOpen(blob, filename); return; }
+    rtsAnchorDownload(blob, filename, existingUrl);
+  } catch(e){
+    console.error("deliver:", e);
+    try { rtsViewerOpen(blob, filename); } catch(_){}
+  }
+}
+/* Open a file that lives at an address (our own storage) inside the app. */
+async function rtsOpenUrl(url, name, ev){
+  if(ev && ev.preventDefault) ev.preventDefault();
+  rtsViewerOpen(fetch(url).then(r => r.ok ? r.blob() : null).catch(() => null), name || String(url).split("/").pop().split("?")[0] || "file");
+  return false;
+}
+
+function rtsViewerEnsure(){
+  let v = document.getElementById("rtsViewer"); if(v) return v;
+  v = document.createElement("div"); v.id = "rtsViewer"; v.className = "rts-vw"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "File viewer");
+  v.innerHTML = `<header class="rts-vw-top"><button type="button" class="rts-vw-ib" data-vw="close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="rts-vw-name" id="rtsVwName"></div><button type="button" class="rts-vw-save" data-vw="save" id="rtsVwSave" disabled></button></header>
+    <div class="rts-vw-body" id="rtsVwBody"></div><div class="rts-vw-tip" id="rtsVwTip" aria-live="polite"></div>`;
+  v.addEventListener("click", e => {
+    const b = e.target.closest("[data-vw]"); if(!b) return;
+    if(b.dataset.vw === "close") rtsViewerClose();
+    else if(b.dataset.vw === "save") rtsViewerSave();
+    else if(b.dataset.vw === "zoom") rtsViewerZoom(e);
+  });
+  window.addEventListener("popstate", () => { if(rtsViewerIsOpen()) rtsViewerClose(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && v.classList.contains("on")){ e.stopPropagation(); e.preventDefault(); rtsViewerClose(); } }, true);
+  document.body.appendChild(v);
+  return v;
+}
+/* Tap to zoom in, tap again to zoom out. The spot that was tapped stays under the finger. */
+function rtsViewerZoom(e){
+  const body = document.getElementById("rtsVwBody"); if(!body) return;
+  const t = body.querySelector(".rts-vw-img img, .rts-vw-pages"); if(!t) return;
+  const br = body.getBoundingClientRect();
+  const cx = (e && e.clientX) ? e.clientX : br.left + br.width / 2, cy = (e && e.clientY) ? e.clientY : br.top + br.height / 2;
+  const box = () => {                                                   // where the picture itself is (a fitted picture is letterboxed inside its element)
+    const r = t.getBoundingClientRect(); let x = r.left, y = r.top, w = r.width, h = r.height;
+    if(t.tagName === "IMG" && t.naturalWidth && !body.classList.contains("zoom")){ const k = Math.min(w / t.naturalWidth, h / t.naturalHeight), pw = t.naturalWidth * k, ph = t.naturalHeight * k; x += (w - pw) / 2; y += (h - ph) / 2; w = pw; h = ph; }
+    return { x, y, w, h };
+  };
+  const a = box(), fx = a.w ? Math.min(1, Math.max(0, (cx - a.x) / a.w)) : 0.5, fy = a.h ? Math.min(1, Math.max(0, (cy - a.y) / a.h)) : 0.5;
+  body.classList.toggle("zoom");
+  const b = box();
+  body.scrollLeft = Math.max(0, body.scrollLeft + b.x + fx * b.w - cx);
+  body.scrollTop = Math.max(0, body.scrollTop + b.y + fy * b.h - cy);
+  if(RTS_VW.redraw) RTS_VW.redraw();
+}
+function rtsViewerReset(){
+  if(RTS_VW.obs){ try { RTS_VW.obs.disconnect(); } catch(e){} RTS_VW.obs = null; }
+  if(RTS_VW.pdf){ try { RTS_VW.pdf.destroy(); } catch(e){} RTS_VW.pdf = null; }
+  if(RTS_VW.url){ try { URL.revokeObjectURL(RTS_VW.url); } catch(e){} }
+  RTS_VW.url = ""; RTS_VW.blob = null; RTS_VW.redraw = null;
+}
+function rtsViewerIsOpen(){ const v = document.getElementById("rtsViewer"); return !!v && v.classList.contains("on"); }
+function rtsViewerClose(){
+  RTS_VW.seq++; rtsViewerReset();
+  const v = document.getElementById("rtsViewer"); if(!v) return;
+  v.classList.remove("on"); document.documentElement.classList.remove("rts-vw-open");
+  const b = document.getElementById("rtsVwBody"); if(b){ b.innerHTML = ""; b.classList.remove("zoom"); }
+}
+function rtsViewerTip(t){ const el = document.getElementById("rtsVwTip"); if(el) el.textContent = t || ""; }
+/* src: a file, or a promise of one (the viewer opens at once and shows a spinner while it arrives) */
+function rtsViewerOpen(src, name){
+  const v = rtsViewerEnsure(), my = ++RTS_VW.seq;
+  rtsViewerReset(); RTS_VW.name = name || "file";
+  document.getElementById("rtsVwName").textContent = RTS_VW.name.replace(/\.[a-z0-9]{2,5}$/i, "");
+  const save = document.getElementById("rtsVwSave"); save.disabled = true;
+  save.innerHTML = rtsIsIOS() ? '<i class="ti ti-share-2" aria-hidden="true"></i><span>Save</span>' : '<i class="ti ti-download" aria-hidden="true"></i><span>Download</span>';
+  const body = document.getElementById("rtsVwBody"); body.classList.remove("zoom"); body.scrollTop = 0;
+  body.innerHTML = '<div class="rts-vw-wait"><span class="rts-vw-ring"></span></div>'; rtsViewerTip("");
+  v.classList.add("on"); document.documentElement.classList.add("rts-vw-open");
+  const fail = () => { if(my !== RTS_VW.seq) return; body.innerHTML = `<div class="rts-vw-card"><i class="ti ti-alert-circle" aria-hidden="true"></i><b>That file couldn't be opened</b><span>Please check your connection and try again.</span></div>`; };
+  Promise.resolve(src).then(blob => { if(my !== RTS_VW.seq) return; if(!blob || !blob.size){ fail(); return; } rtsViewerShow(blob, my); }, fail);
+}
+function rtsViewerCard(blob, icon, note){
+  const body = document.getElementById("rtsVwBody"), e = (typeof escapeHtml === "function") ? escapeHtml : (x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+  body.innerHTML = `<div class="rts-vw-card"><i class="ti ${icon || "ti-file-text"}" aria-hidden="true"></i><b>${e(RTS_VW.name)}</b><span>${rtsFileSize(blob.size)}${note ? "<br>" + e(note) : ""}</span></div>`;
+}
+function rtsViewerShow(blob, my){
+  RTS_VW.blob = blob; RTS_VW.url = URL.createObjectURL(blob);
+  const body = document.getElementById("rtsVwBody"), kind = rtsFileKind(blob, RTS_VW.name), ios = rtsIsIOS();
+  document.getElementById("rtsVwSave").disabled = false;
+  if(kind === "image"){
+    body.innerHTML = `<div class="rts-vw-img"><img alt="" data-vw="zoom" src="${RTS_VW.url}"></div>`;
+    rtsViewerTip(ios ? "Tap Save, or press and hold the picture, to keep it in Photos." : "");
+  } else if(kind === "pdf"){
+    rtsViewerPdf(blob, my);
+  } else {
+    rtsViewerCard(blob, "ti-file-text", ios ? "Tap Save to keep or share it." : "");
+  }
+}
+async function rtsViewerPdf(blob, my){
+  const body = document.getElementById("rtsVwBody");
+  const fallback = () => { if(my === RTS_VW.seq) rtsViewerCard(blob, "ti-file-type-pdf", rtsIsIOS() ? "Tap Save to keep, print or share it." : "A preview isn't available here."); };
+  if(!window.pdfjsLib){ fallback(); return; }
+  let pdf;
+  try { pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise; }
+  catch(e){ console.warn("pdf preview:", e); fallback(); return; }
+  if(my !== RTS_VW.seq){ try { pdf.destroy(); } catch(e){} return; }
+  RTS_VW.pdf = pdf;
+  let ratio = 1.294;
+  try { const p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 }); ratio = v1.height / v1.width; } catch(e){}
+  if(my !== RTS_VW.seq) return;
+  const wrap = document.createElement("div"); wrap.className = "rts-vw-pages";
+  for(let n = 1; n <= pdf.numPages; n++){ const d = document.createElement("div"); d.className = "rts-vw-page"; d.dataset.n = n; d.dataset.vw = "zoom"; d.style.aspectRatio = (1 / ratio).toFixed(4); wrap.appendChild(d); }
+  body.innerHTML = ""; body.appendChild(wrap);
+  rtsViewerTip(pdf.numPages + (pdf.numPages === 1 ? " page" : " pages") + " · tap to zoom");
+  /* Each page is drawn when it comes into view, at the sharpness the current zoom needs (drawn again, sharper, after zooming in). */
+  const draw = async (d) => {
+    if(my !== RTS_VW.seq) return;
+    const cssW = d.clientWidth || wrap.clientWidth || 360, px = Math.round(Math.min(1800, cssW * Math.min(2, window.devicePixelRatio || 1)));
+    if(+d.dataset.px >= px || +d.dataset.want >= px) return;
+    d.dataset.want = px;
+    try {
+      const page = await pdf.getPage(+d.dataset.n), v1 = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: Math.min(4, px / v1.width) });
+      const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      if(my !== RTS_VW.seq) return;
+      if(+d.dataset.px >= px) return;                                   // a sharper copy is already showing
+      d.style.aspectRatio = (vp.width / vp.height).toFixed(4); d.innerHTML = ""; d.appendChild(c); d.dataset.px = px;
+    } catch(e){ console.warn("pdf page:", e); }
+    finally { if(+d.dataset.want === px) d.dataset.want = ""; }
+  };
+  const pages = Array.from(wrap.children);
+  if(window.IntersectionObserver){
+    const watch = () => { if(RTS_VW.obs){ try { RTS_VW.obs.disconnect(); } catch(e){} }
+      RTS_VW.obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) draw(e.target); }), { root: body, rootMargin: "700px 0px" });
+      pages.forEach(d => RTS_VW.obs.observe(d)); };
+    watch(); RTS_VW.redraw = () => { if(my === RTS_VW.seq) watch(); };
+  } else { for(const d of pages) await draw(d); RTS_VW.redraw = () => { pages.forEach(draw); }; }
+}
+/* Save: on an iPhone or iPad the system sheet opens over the app (Save Image, Save to Files, Print, AirDrop);
+   everywhere else the file downloads. Nothing navigates away. */
+async function rtsViewerSave(){
+  const blob = RTS_VW.blob, name = RTS_VW.name; if(!blob) return;
+  if(rtsIsIOS()){
+    const file = rtsAsFile(blob, name);
+    try {
+      if(file && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); return; }
+    } catch(e){ if(e && e.name === "AbortError") return; console.warn("share:", e); }
+    if(rtsFileKind(blob, name) === "image"){ rtsViewerTip("Press and hold the picture, then choose Save to Photos."); return; }
+  }
+  try { rtsAnchorDownload(blob, name); } catch(e){ console.warn("download:", e); }
+}
+/* A link meant to be sent to someone (e.g. a contractor's bid link): in the installed app it is copied, never opened in a browser sheet. */
+function rtsLinkClick(ev, href){
+  if(!rtsKeepInApp()) return true;                                   // desktop browser: open as usual
+  if(ev && ev.preventDefault) ev.preventDefault();
+  const said = () => { try { if(typeof flash === "function") flash("Link copied"); } catch(e){} };
+  const old = () => { try { const t = document.createElement("textarea"); t.value = href; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;left:-9999px;top:0;"; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); said(); } catch(e){} };
+  try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(href).then(said, old); return false; } } catch(e){}
+  old(); return false;
 }
 
 </script>
