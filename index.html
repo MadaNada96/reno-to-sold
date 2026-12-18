@@ -5689,6 +5689,206 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
 @media print{ .rts-vw{ display:none !important; } }
 
 </style>
+<style id="rc-css">
+/* ======================================================================
+   SCAN RECEIPT (v35) — Expense tracker. Everything is prefixed rc- .
+   ====================================================================== */
+html.rc-open, html.rc-open body{ overflow:hidden !important; }
+#rcApp{ position:fixed; inset:0; z-index:5000; display:none; flex-direction:column; background:#09090a; color:#f5f1e6;
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; }
+#rcApp.on{ display:flex; }
+#rcApp *{ box-sizing:border-box; }
+#rcApp button{ font-family:inherit; color:inherit; cursor:pointer; -webkit-appearance:none; appearance:none; }
+#rcApp button:disabled{ cursor:default; }
+#rcApp ::-webkit-scrollbar{ width:8px; height:8px; } #rcApp ::-webkit-scrollbar-thumb{ background:#2a2a30; border-radius:8px; }
+
+/* ---------- top bar ---------- */
+.rc-top{ flex:0 0 auto; height:calc(54px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 8px 0; display:flex; align-items:center; gap:6px;
+  border-bottom:1px solid #1d1d22; background:linear-gradient(180deg,#111114,#0b0b0d); }
+.rc-ib{ width:40px; height:40px; flex:0 0 40px; border-radius:50%; border:1px solid transparent; background:transparent; display:grid; place-items:center; font-size:20px; color:#cfc9ba !important; transition:background .15s,border-color .15s; }
+.rc-ib:hover{ background:#19191e; border-color:#2a2a30; }
+.rc-head{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:10px; padding-left:2px; white-space:nowrap; overflow:hidden; }
+.rc-head b{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; font-size:19px; letter-spacing:.3em; color:#e8c989; text-transform:uppercase; flex:0 0 auto; }
+.rc-head span{ font-size:12px; color:#8a8579; overflow:hidden; text-overflow:ellipsis; }
+
+/* ---------- several receipts at once ---------- */
+.rc-strip{ flex:0 0 auto; display:none; gap:8px; padding:8px 12px; overflow-x:auto; border-bottom:1px solid #17171b; background:#0c0c0e; scrollbar-width:none; }
+.rc-strip::-webkit-scrollbar{ display:none; }
+.rc-strip.on{ display:flex; }
+.rc-th{ position:relative; flex:0 0 44px; width:44px; height:44px; border-radius:10px; border:1px solid #2a2a30; background:#15151a center/cover no-repeat; padding:0; overflow:hidden; }
+.rc-th.cur{ border-color:#d4af6a; box-shadow:0 0 0 2px rgba(212,175,106,.25); }
+.rc-th i{ position:absolute; right:2px; bottom:2px; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:rgba(9,9,10,.82); color:#cfc9ba; }
+.rc-th.ok i{ background:#1f3b26; color:#9fdba7; } .rc-th.warn i{ background:#3d2f12; color:#f0c46a; } .rc-th.bad i{ background:#3f1d1d; color:#f0a3a3; } .rc-th.done{ opacity:.45; }
+.rc-th.busy i{ animation:rcSpin 1s linear infinite; }
+.rc-th.wait i{ background:#3d2f12; color:#f0c46a; }
+@keyframes rcSpin{ to{ transform:rotate(360deg); } }
+
+/* ---------- body: photo + form ---------- */
+.rc-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.rc-pane{ position:relative; flex:0 0 34%; min-height:150px; background:#050506; border-bottom:1px solid #1d1d22; display:flex; }
+.rc-pane.min{ flex-basis:54px; min-height:54px; }
+.rc-pic{ flex:1 1 auto; min-width:0; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+.rc-pic img, .rc-pic canvas{ display:block; width:100%; height:auto; cursor:zoom-in; }
+.rc-pic.zoom img, .rc-pic.zoom canvas{ width:240%; max-width:none; cursor:zoom-out; }
+.rc-pic .rc-nopic{ height:100%; display:grid; place-items:center; color:#6f6a5e; font-size:12px; text-align:center; padding:12px; }
+.rc-pane-tools{ position:absolute; right:8px; top:8px; display:flex; gap:6px; z-index:2; }
+.rc-pt{ height:32px; min-width:32px; padding:0 10px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(12,12,14,.78); color:#f5f1e6 !important; font-size:11.5px; font-weight:600; letter-spacing:.03em; display:inline-flex; align-items:center; gap:6px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.rc-pt i{ font-size:15px; }
+.rc-pages{ position:absolute; left:8px; top:8px; display:flex; gap:6px; z-index:2; }
+.rc-pages button{ height:32px; min-width:32px; padding:0 9px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(12,12,14,.78); color:#cfc9ba !important; font-size:11.5px; font-weight:700; }
+.rc-pages button.on{ background:#e3c382; color:#17130a !important; border-color:transparent; }
+.rc-scanline{ position:absolute; left:0; right:0; top:0; height:42%; pointer-events:none; background:linear-gradient(180deg,rgba(212,175,106,0),rgba(212,175,106,.16) 82%,rgba(232,201,137,.75) 99%,rgba(232,201,137,0)); animation:rcScan 2.1s cubic-bezier(.45,0,.55,1) infinite; z-index:1; }
+@keyframes rcScan{ 0%{ transform:translateY(-100%); } 100%{ transform:translateY(240%); } }
+.rc-form{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px 22px; }
+.rc-in{ max-width:620px; margin:0 auto; }
+
+/* ---------- banner ---------- */
+.rc-ban{ display:flex; gap:10px; align-items:flex-start; padding:11px 13px; border-radius:12px; border:1px solid #26262c; background:#101013; font-size:12.5px; line-height:1.45; color:#cfc9ba; margin-bottom:12px; }
+.rc-ban > i{ font-size:18px; flex:0 0 auto; margin-top:1px; }
+.rc-ban b{ display:block; color:#f5f1e6; font-weight:600; font-size:13px; }
+.rc-ban ul{ margin:4px 0 0; padding-left:16px; } .rc-ban li{ margin:1px 0; }
+.rc-ban.ok{ border-color:rgba(120,170,125,.4); background:#0e1510; } .rc-ban.ok > i{ color:#9fdba7; }
+.rc-ban.warn{ border-color:rgba(212,175,106,.5); background:#17130a; } .rc-ban.warn > i{ color:#f0c46a; }
+.rc-ban.bad{ border-color:rgba(226,109,109,.45); background:#1a0f0f; } .rc-ban.bad > i{ color:#f0a3a3; }
+.rc-ban.read > i{ color:#e8c989; animation:rcSpin 1s linear infinite; }
+.rc-ban .rc-link{ margin-top:6px; }
+.rc-link{ border:0; background:none; padding:0; color:#e8c989 !important; font-size:12.5px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+
+/* ---------- fields ---------- */
+.rc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.rc-grid .wide{ grid-column:1 / -1; }
+.rc-f{ display:block; min-width:0; }
+.rc-f > small{ display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#8a8579; margin:0 0 5px 2px; }
+.rc-f > small em{ font-style:normal; letter-spacing:.06em; color:#f0c46a; text-transform:none; font-weight:600; font-size:10.5px; display:none; }
+.rc-f.flag > small em{ display:inline; }
+#rcApp .rc-f input, #rcApp .rc-f select, #rcApp .rc-f textarea, #rcApp .rc-it input, #rcApp .rc-part input, #rcApp .rc-part select{ width:100%; min-height:44px; padding:10px 12px; border-radius:11px; border:1px solid #2a2a30; background:#121216; color:#f5f1e6;
+  font:inherit; font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s; -webkit-appearance:none; appearance:none; }
+#rcApp .rc-f select, #rcApp .rc-part select{ background-image:linear-gradient(45deg,transparent 50%,#8a8579 50%),linear-gradient(135deg,#8a8579 50%,transparent 50%); background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:30px; text-overflow:ellipsis; }
+#rcApp .rc-f input:focus, #rcApp .rc-f select:focus, #rcApp .rc-it input:focus, #rcApp .rc-part input:focus, #rcApp .rc-part select:focus{ border-color:#d4af6a; box-shadow:0 0 0 3px rgba(212,175,106,.14); }
+#rcApp .rc-f.flag input, #rcApp .rc-f.flag select{ border-color:#c9973a; background:#1a150b; }
+#rcApp .rc-f.total input{ font-size:24px; font-weight:700; min-height:54px; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+#rcApp input[type=date]{ min-width:0; display:block; text-align:left; line-height:1.3; }
+#rcApp input[type=date]::-webkit-date-and-time-value{ text-align:left; }
+#rcApp input::placeholder{ color:#5f5a50; }
+.rc-seg{ display:flex; padding:3px; border-radius:11px; background:#121216; border:1px solid #2a2a30; min-height:44px; }
+.rc-seg button{ flex:1 1 0; border:0; background:transparent; border-radius:8px; font-size:12.5px; font-weight:600; color:#a8a293 !important; white-space:nowrap; padding:0 6px; }
+.rc-seg button.on{ background:#2a2620; color:#e8c989 !important; box-shadow:inset 0 0 0 1px rgba(212,175,106,.45); }
+.rc-sk input, .rc-sk select, .rc-sk .rc-seg{ color:transparent !important; background:linear-gradient(100deg,#121216 30%,#1b1b21 50%,#121216 70%) !important; background-size:220% 100% !important; animation:rcSk 1.3s linear infinite; pointer-events:none; }
+.rc-sk .rc-seg button{ visibility:hidden; }
+@keyframes rcSk{ to{ background-position:-220% 0; } }
+
+/* ---------- sections ---------- */
+.rc-sec{ margin-top:14px; border:1px solid #1f1f25; border-radius:14px; background:#0e0e11; overflow:hidden; }
+.rc-sec > button.rc-sh{ width:100%; display:flex; align-items:center; gap:10px; padding:13px 14px; border:0; background:transparent; text-align:left; min-height:48px; }
+.rc-sh b{ font-size:13px; font-weight:600; color:#f5f1e6; flex:0 0 auto; }
+.rc-sh span{ flex:1 1 auto; min-width:0; font-size:12px; color:#8a8579; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rc-sh span.ok{ color:#9fdba7; } .rc-sh span.warn{ color:#f0c46a; }
+.rc-sh > i.ti-chevron-down{ flex:0 0 auto; font-size:16px; color:#8a8579; transition:transform .2s; }
+.rc-sec.open > .rc-sh > i.ti-chevron-down{ transform:rotate(180deg); }
+.rc-sec.flag{ border-color:rgba(201,151,58,.75); }
+.rc-sw{ flex:0 0 auto; width:42px; height:24px; border-radius:999px; background:#26262c; position:relative; transition:background .2s; }
+.rc-sw::after{ content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#8a8579; transition:transform .2s, background .2s; }
+.rc-sw.on{ background:#e3c382; } .rc-sw.on::after{ transform:translateX(18px); background:#17130a; }
+.rc-sb{ display:none; padding:2px 12px 12px; }
+.rc-sec.open > .rc-sb{ display:block; }
+
+/* ---------- items ---------- */
+.rc-it{ border-top:1px solid #1a1a1f; padding:9px 2px; }
+.rc-it:first-child{ border-top:0; }
+.rc-it-row{ display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent; padding:2px 0; text-align:left; min-height:40px; }
+.rc-it-row .d{ flex:1 1 auto; min-width:0; }
+.rc-it-row .d b{ display:block; font-size:13px; font-weight:500; color:#f5f1e6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rc-it-row .d small{ display:block; font-size:11.5px; color:#8a8579; margin-top:1px; font-variant-numeric:tabular-nums; }
+.rc-it-row .t{ flex:0 0 auto; font-size:13.5px; font-weight:600; font-variant-numeric:tabular-nums; color:#f5f1e6; }
+.rc-it-row .t.neg{ color:#9fdba7; }
+.rc-it-ed{ display:none; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:6px 0 4px; }
+.rc-it.open .rc-it-ed{ display:grid; }
+.rc-it-ed .wide{ grid-column:1 / -1; }
+.rc-it-ed label small{ display:block; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8a8579; margin:0 0 4px 2px; }
+.rc-it-ed .rc-del{ grid-column:1 / -1; justify-self:start; border:0; background:none; padding:6px 2px; font-size:12px; color:#f0a3a3 !important; display:inline-flex; align-items:center; gap:6px; }
+.rc-pp{ flex:0 0 auto; display:inline-flex; padding:2px; border-radius:999px; background:#121216; border:1px solid #2a2a30; }
+.rc-pp button{ width:28px; height:28px; border-radius:50%; border:0; background:transparent; font-size:11.5px; font-weight:700; color:#8a8579 !important; padding:0; }
+.rc-pp button.on{ background:#e3c382; color:#17130a !important; }
+.rc-add{ margin-top:8px; border:1px dashed #34343c; background:transparent; border-radius:11px; min-height:42px; width:100%; font-size:12.5px; font-weight:600; color:#cfc9ba !important; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.rc-sumline{ display:flex; justify-content:space-between; gap:10px; align-items:center; padding:10px 2px 0; margin-top:6px; border-top:1px solid #1a1a1f; font-size:12.5px; color:#8a8579; font-variant-numeric:tabular-nums; }
+.rc-sumline b{ color:#f5f1e6; font-weight:600; } .rc-sumline.ok span{ color:#9fdba7; } .rc-sumline.warn span{ color:#f0c46a; }
+
+/* ---------- split ---------- */
+.rc-part{ display:grid; grid-template-columns:28px 1fr 1fr; gap:8px; align-items:center; padding:9px 0; border-top:1px solid #1a1a1f; }
+.rc-part:first-child{ border-top:0; }
+.rc-part .n{ width:28px; height:28px; border-radius:50%; background:#e3c382; color:#17130a; display:grid; place-items:center; font-size:12px; font-weight:700; }
+.rc-part .amt{ grid-column:2 / 3; } .rc-part .rm{ grid-column:3 / 4; justify-self:end; border:0; background:none; font-size:12px; color:#8a8579 !important; padding:8px 2px; }
+.rc-part .amt input{ font-variant-numeric:tabular-nums; font-weight:600; }
+.rc-hint{ font-size:12px; color:#8a8579; line-height:1.5; margin:8px 2px 0; }
+.rc-hint.warn{ color:#f0c46a; }
+
+/* ---------- footer ---------- */
+.rc-foot{ flex:0 0 auto; display:flex; gap:10px; align-items:center; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #1d1d22; background:linear-gradient(180deg,#0b0b0d,#111114); }
+.rc-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 18px; border-radius:999px; border:1px solid #34343c; background:#15151a; color:#f5f1e6 !important;
+  font-size:13px; font-weight:600; letter-spacing:.04em; white-space:nowrap; transition:transform .12s, opacity .15s, filter .15s; }
+.rc-btn:active{ transform:scale(.98); }
+.rc-btn.gold{ flex:1 1 auto; min-width:0; background:linear-gradient(135deg,#e8c989 0%,#d4af6a 45%,#a8853f 100%); border-color:transparent; color:#17130a !important; box-shadow:0 6px 24px rgba(212,175,106,.22); font-size:14px; }
+.rc-btn.gold span{ overflow:hidden; text-overflow:ellipsis; }
+.rc-btn.gold:disabled{ opacity:.4; box-shadow:none; }
+.rc-btn.ghost{ background:transparent; }
+.rc-ask{ flex:1 1 100%; font-size:12.5px; color:#f0c46a; line-height:1.4; }
+.rc-foot.asking{ flex-wrap:wrap; }
+.rc-toast{ position:absolute; left:50%; bottom:calc(84px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,8px); background:#000; color:#e8c989; border:1px solid #d4af6a; border-radius:10px; padding:10px 18px; font-size:12px; font-weight:600; letter-spacing:.06em; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:5; max-width:88%; text-align:center; }
+.rc-toast.on{ opacity:1; transform:translate(-50%,0); }
+
+/* ---------- camera or library (phones and tablets) ---------- */
+.rc-start{ position:fixed; inset:0; z-index:5100; display:none; align-items:flex-end; justify-content:center; background:rgba(5,5,6,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-tap-highlight-color:transparent; }
+.rc-start.on{ display:flex; }
+.rc-start-card{ width:100%; max-width:460px; box-sizing:border-box; background:linear-gradient(180deg,#141418,#0d0d10); border:1px solid #26262c; border-bottom:0; border-radius:22px 22px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex; flex-direction:column; gap:10px; color:#f5f1e6; animation:rcUp .22s ease; box-shadow:0 -18px 50px rgba(0,0,0,.55); }
+@keyframes rcUp{ from{ transform:translateY(24px); opacity:0; } to{ transform:none; opacity:1; } }
+.rc-start-card > b{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; font-size:20px; letter-spacing:.28em; text-transform:uppercase; color:#e8c989; text-align:center; margin:2px 0 8px; }
+.rc-start-card .rc-btn{ width:100%; min-height:54px; font-size:14px; cursor:pointer; font-family:inherit; -webkit-appearance:none; appearance:none; }
+.rc-start-card .rc-btn.gold{ flex:0 0 auto; }
+.rc-start-card .rc-btn i{ font-size:19px; }
+.rc-start-card p{ margin:6px 4px 2px; font-size:12px; line-height:1.5; color:#8a8579; text-align:center; }
+.rc-start-card .rc-link{ align-self:center; padding:10px 16px; color:#cfc9ba !important; text-decoration:none; font-family:inherit; cursor:pointer; }
+@media (min-width:560px){ .rc-start{ align-items:center; } .rc-start-card{ border-bottom:1px solid #26262c; border-radius:22px; padding-bottom:18px; } }
+@media print{ .rc-start{ display:none !important; } }
+
+/* ---------- read-only details ---------- */
+.rc-kv{ display:grid; grid-template-columns:auto 1fr; gap:7px 14px; font-size:13px; padding:4px 2px 0; }
+.rc-kv dt{ color:#8a8579; font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; align-self:center; }
+.rc-kv dd{ margin:0; color:#f5f1e6; font-variant-numeric:tabular-nums; text-align:right; min-width:0; overflow-wrap:anywhere; }
+.rc-big{ font-family:'Cormorant Garamond',Georgia,serif; font-size:34px; font-weight:600; color:#fbf7ec; line-height:1.1; margin:2px 2px 2px; font-variant-numeric:tabular-nums; }
+.rc-big small{ display:block; font-family:'Montserrat',sans-serif; font-size:12px; font-weight:500; color:#8a8579; margin-top:6px; letter-spacing:.02em; }
+
+/* ---------- wide screens: photo beside the form ---------- */
+@media (min-width:760px){
+  .rc-body{ flex-direction:row; }
+  .rc-pane, .rc-pane.min{ flex:0 0 44%; min-height:0; border-bottom:0; border-right:1px solid #1d1d22; }
+  .rc-form{ padding:20px 22px 28px; }
+  .rc-foot{ justify-content:flex-end; padding-left:22px; padding-right:22px; }
+  .rc-btn.gold{ flex:0 1 380px; }
+  .rc-pt.rc-min{ display:none; }
+}
+@media (max-width:520px){ .rc-head b{ letter-spacing:.2em; font-size:17px; } .rc-head{ gap:8px; } }
+@media (max-width:359px){ .rc-grid{ grid-template-columns:1fr; } .rc-head b{ letter-spacing:.14em; font-size:16px; } }
+@media print{ #rcApp{ display:none !important; } }
+
+/* ---------- in the Expense tracker itself ---------- */
+#etApp .btn.rc-scan{ border-color:var(--gold); color:var(--gold-soft); background:#17130a; }
+#etApp .btn.rc-scan:hover{ background:#211a0c; border-color:var(--gold-soft); }
+#etApp .btn.rc-scan i{ font-size:16px; }
+#etApp .rc-chip{ display:inline-flex; align-items:center; gap:5px; margin-top:4px; padding:3px 9px 3px 7px; border-radius:20px; border:1px solid #3a3010; background:#19170f; color:var(--gold-soft); font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; line-height:1.3; }
+#etApp .rc-chip:hover{ border-color:var(--gold); }
+#etApp .rc-chip i{ font-size:13px; }
+#etApp .rc-wait{ display:none; align-items:center; gap:10px; background:#17130a; border:1px solid #3a3010; border-radius:10px; padding:9px 14px; margin-bottom:14px; font-size:13px; color:var(--gold-soft); }
+#etApp .rc-wait.on{ display:flex; }
+#etApp .rc-wait b{ flex:1 1 auto; font-weight:600; }
+#etApp #ex-receipt{ display:none; align-items:center; gap:10px; border:1px solid #3a3010; background:#19170f; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:12.5px; color:var(--muted); }
+#etApp #ex-receipt.on{ display:flex; }
+#etApp #ex-receipt b{ color:var(--text); font-weight:600; display:block; font-size:13px; }
+#etApp #ex-receipt > div{ flex:1 1 auto; min-width:0; }
+#etApp #ex-receipt i.ti-receipt{ font-size:20px; color:var(--gold-soft); }
+
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -6400,6 +6600,7 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
       </div>
     </div>
   </div>
+  <div class="rc-wait" id="rcWaitHome"><i class="ti ti-receipt" aria-hidden="true"></i><b></b><button class="btn sm gold" onclick="rcOpen()">Finish</button></div>
   <div id="projects-grid" class="grid projects-grid"></div>
   <div id="dash-wrap" class="hidden"></div>
   <div id="home-empty" class="empty hidden">
@@ -6465,6 +6666,7 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
         <span class="es-sub" id="es-filt-sub">0 shown</span>
       </div>
     </div>
+    <div class="rc-wait" id="rcWait"><i class="ti ti-receipt" aria-hidden="true"></i><b></b><button class="btn sm gold" onclick="rcOpen()">Finish</button></div>
     <div class="toolbar">
       <input class="search" id="exp-search" placeholder="Search expenses, vendors, notes…" oninput="ET.renderExpenses()" />
       <select id="exp-filter-cat" style="max-width:200px" onchange="ET.renderExpenses()"></select>
@@ -6476,6 +6678,7 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
       <button class="btn" onclick="ET.exportCSV()">⤓ Export CSV</button>
       <button class="btn" onclick="document.getElementById('csv-file').click()">⤒ Import CSV</button>
       <input type="file" id="csv-file" accept=".csv,text/csv" class="hidden" onchange="ET.importCSV(event)" />
+      <button class="btn rc-scan" onclick="rcScan()" title="Photograph a receipt and have it filled in"><i class="ti ti-scan" aria-hidden="true"></i> Scan receipt</button>
       <button class="btn gold" onclick="ET.openExpense()">＋ Add Expense</button>
     </div>
     <div id="bulk-bar" class="hidden" style="display:flex;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:14px">
@@ -6502,8 +6705,8 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
       </table>
       <div id="exp-empty" class="empty hidden" style="margin:0;border:none">
         <h3>No expenses logged</h3>
-        <p>Add your first expense to start tracking this project's cost.</p>
-        <div style="margin-top:14px"><button class="btn gold" onclick="ET.openExpense()">＋ Add Expense</button></div>
+        <p>Scan a receipt or add your first expense to start tracking this project's cost.</p>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn rc-scan" onclick="rcScan()" title="Photograph a receipt and have it filled in"><i class="ti ti-scan" aria-hidden="true"></i> Scan receipt</button><button class="btn gold" onclick="ET.openExpense()">＋ Add Expense</button></div>
       </div>
     </div>
   </div>
@@ -6581,6 +6784,7 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
   <div class="modal">
     <div class="modal-head"><h3 id="exp-modal-title">Add Expense</h3><button class="x" onclick="ET.closeModal('m-expense')">×</button></div>
     <div class="modal-body">
+      <div id="ex-receipt"></div>
       <div class="frow">
         <label class="fld"><small>Amount</small>
           <input id="ex-amount" type="text" inputmode="decimal" placeholder="$0.00" /></label>
@@ -6617,15 +6821,17 @@ html.rts-vw-open, html.rts-vw-open body{ overflow:hidden !important; }
     </div>
   </div>
 </div>
+<!-- v36: the tracker's printed statement and its short notes are INSIDE the tracker again. The fix
+     noted below had left them outside it, so none of their styles applied: the notes ("Expense deleted",
+     "Project not synced to cloud"…) came out as plain text at the very bottom of the page, the printed
+     statement was unstyled, and on a phone both could be printed together with a client estimate. -->
+<div id="print-area"></div>
+<div class="toast" id="toast"></div>
 </div><!-- /#etApp — RESTORED 2026-06-29. Removed by mistake during Push 1.1
                    structural cleanup. Without this close, every modal-bg
                    ended up nested inside #etApp (display:none), causing
                    "click does nothing" for every modal-opening button.
                    See Mo's diagnostic: modal had display:flex + 0×0 bounds. -->
-
-<div id="print-area"></div>
-
-<div class="toast" id="toast"></div>
 
 <div id="contractorView" class="contractor-view">
   <div class="contractor-toolbar no-print">
@@ -8001,6 +8207,8 @@ function rtsPendingMark(type, id, on){
 function rtsPendingIds(type){ const q = _rtsPendingRead(); return Object.keys(q[type] || {}); }
 function rtsPendingCount(){ const q = _rtsPendingRead(); return Object.values(q).reduce((n, o) => n + Object.keys(o || {}).length, 0); }
 window.rtsPendingMark = rtsPendingMark; window.rtsPendingIds = rtsPendingIds;
+function rtsPendingAt(type, id){ const q = _rtsPendingRead(); return (q[type] && q[type][id]) || 0; }
+window.rtsPendingAt = rtsPendingAt;
 
 let _rtsFlushing = false;
 async function flushPendingSync(){
@@ -11738,19 +11946,48 @@ function openSavedModal(){
     });
   }
 }
+/* v36 — the cloud's list plus this user's saves the cloud doesn't have yet.
+   A local estimate is kept when its upload is still waiting (now, or when the request was sent), or when
+   it was saved after the request was sent. Everything else is decided by the cloud, exactly as before:
+   that is how an estimate deleted on another device disappears here too, and why another account's
+   leftovers are never pushed. When the cloud holds a NEWER copy than the local one, the cloud's copy is
+   taken, as it always was; pendingAlwaysWins (the sign-in sync) keeps that sync's old rule that an
+   upload still waiting wins outright.   Pure: nothing is read or written here. */
+function rtsMergeSaved(cloudList, localList, info){
+  info = info || {};
+  const ms = v => { const n = Date.parse(v); return isNaN(n) ? 0 : n; };
+  const pendNow = new Set(info.pendNow || []), pend0 = new Set(info.pend0 || []), t0 = Number(info.t0) || 0;
+  const out = (cloudList || []).slice();
+  (localList || []).forEach(L => {
+    if(!L || !L.id) return;
+    const waiting = pendNow.has(L.id), onItsWay = pend0.has(L.id) || (t0 > 0 && ms(L.savedAt) >= t0);
+    if(!waiting && !onItsWay) return;
+    const at = []; out.forEach((c, i) => { if(c && c.id === L.id) at.push(i); });
+    if(!at.length){ out.push(L); return; }                                          // the cloud doesn't have it yet
+    if(!(waiting && info.pendingAlwaysWins)){
+      const newest = Math.max.apply(null, at.map(i => ms(out[i].savedAt)));
+      if(ms(L.savedAt) > 0 && newest > ms(L.savedAt)) return;                       // a newer copy was saved somewhere else
+    }
+    out[at[0]] = L;
+  });
+  out.sort((a,b) => new Date(b.savedAt) - new Date(a.savedAt));
+  return out;
+}
 /* Replace the local Saved list with the current cloud copy (statuses can
    change server-side when an admin reviews/reopens). Uses restFetch to avoid
-   the supabase-js from() hang the rest of the app documents. */
+   the supabase-js from() hang the rest of the app documents.
+   v36: saves that have not reached the cloud yet are kept (see rtsMergeSaved). */
 async function refreshSavedFromCloud(){
   if(!currentUser || !supa) return false;
+  const _uid = currentUser.id, _t0 = Date.now(), _pend0 = rtsPendingIds("estimate");
   try {
     const path = "estimates?select=client_id,name,state,updated_at" +
-      "&user_id=eq." + encodeURIComponent(currentUser.id) + "&type=eq.estimate";
+      "&user_id=eq." + encodeURIComponent(_uid) + "&type=eq.estimate";
     const cloud = await restFetch(path);
     if(!Array.isArray(cloud)) return false;
+    if(!currentUser || currentUser.id !== _uid) return false;   // signed out or switched account meanwhile: leave the list alone
     const cloudList = cloud.filter(r => r.client_id).map(r => cloudToLocal(r));
-    cloudList.sort((a,b) => new Date(b.savedAt) - new Date(a.savedAt));
-    persistSavedList(cloudList);
+    persistSavedList(rtsMergeSaved(cloudList, loadSavedList(), { pendNow: rtsPendingIds("estimate"), pend0: _pend0, t0: _t0 }));
     return true;   // caller can trust the local Saved list is now authoritative
   } catch(e){ console.warn("refreshSavedFromCloud failed:", e); return false; }
 }
@@ -18702,7 +18939,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-16-v34-studio-describe";
+window.RTS_BUILD = "2026-12-18-v36-safe-sync";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -24165,6 +24402,9 @@ function closeAllToolOverlays(){
       mainApp.style.display = "";
     }
   } catch(e){}
+  try {   // v36: nothing may leave these three views forced hidden (see the tracker's show())
+    ["contractorView","estimateView","internalView"].forEach(function(id){ var e = document.getElementById(id); if(e && e.style.display === "none") e.style.display = ""; });
+  } catch(e){}
   try {
     // Contractor Bid overlay — driven by body.show-contractor class
     document.body.classList.remove("show-contractor");
@@ -29202,6 +29442,22 @@ async function onAuthClick(){
         if(!goAhead){ console.log("[auth] Sign-out cancelled — unsynced estimates"); return; }
       }
     } catch(e){ console.error("[auth] Pre-sign-out sync check failed:", e); }
+    try {
+      if(window.ET && typeof ET.flushPending === "function") await ET.flushPending();          // one more try first
+      if(typeof rcQueueFlush === "function") await rcQueueFlush();
+      const waitingProjects = rtsPendingIds("tracker").length + rtsPendingIds("tracker_local").length;
+      const waitingRecords = (typeof rcQueueGet === "function") ? rcQueueGet().length : 0;
+      if(waitingProjects || waitingRecords){
+        const bits = [];
+        if(waitingProjects) bits.push(waitingProjects + " Expense tracker project" + (waitingProjects === 1 ? " has" : "s have") + " changes");
+        if(waitingRecords) bits.push(waitingRecords + " scanned receipt" + (waitingRecords === 1 ? "'s item list" : "s' item lists"));
+        const goAhead2 = await brandedConfirm(
+          bits.join(" and ") + " that couldn't be confirmed in the cloud.\n\nSigning out now will remove " + (waitingProjects + waitingRecords === 1 ? "it" : "them") +
+          " from this device. Cancel, check your connection, and try again.",
+          { confirmLabel: "Sign Out Anyway" });
+        if(!goAhead2){ console.log("[auth] Sign-out cancelled — unsynced tracker changes"); return; }
+      }
+    } catch(e){ console.error("[auth] Pre-sign-out tracker check failed:", e); }
     console.log("[auth] Signing out...");
     /* INSTANT SIGN-OUT — skip supa.auth.signOut() entirely.
        Background: supabase-js's signOut hangs (same hang we see on
@@ -29308,7 +29564,12 @@ async function upsertCloudEstimate(entry){
         }
       }
     }
-    rtsPendingMark("estimate", entry.id, false);
+    /* v36: only call it sent when what went up is still the newest copy on this device. If the estimate
+       was saved again while this upload was on its way (or uploads finished out of order), it stays
+       queued, so the newest copy is certain to follow. */
+    let _newer = false;
+    try { const cur = loadSavedList().find(x => x && x.id === entry.id); _newer = !!(cur && Date.parse(cur.savedAt) > Date.parse(entry.savedAt)); } catch(_){}
+    rtsPendingMark("estimate", entry.id, _newer);
     try { updateAutosaveStatus(); } catch(_){}
     return true;
   }catch(e){
@@ -29479,6 +29740,7 @@ async function bootstrapCloudSync(showMigratePrompt){
     const e = localList.find(x => x && x.id === id);
     if(e) await upsertCloudEstimate(e); else rtsPendingMark("estimate", id, false);
   }
+  const _syncT0 = Date.now(), _syncPend0 = rtsPendingIds("estimate");   // v36: what was still unsent when the pull began
 
   // Pull cloud copy, merge with local (newer wins per client_id).
   // Filter by type='estimate' so tracker rows (type='tracker' or
@@ -29536,14 +29798,12 @@ async function bootstrapCloudSync(showMigratePrompt){
     .map(r => cloudToLocal(r));
   // Keep this user's saves that still couldn't reach the cloud (offline) —
   // they stay queued and are retried automatically.
-  const _pendEst = rtsPendingIds("estimate");
-  localList.filter(e => e && _pendEst.includes(e.id)).forEach(e => {
-    const i = cloudList.findIndex(x => x.id === e.id);
-    if(i >= 0) cloudList[i] = e; else cloudList.push(e);
-  });
-  cloudList.sort((a,b) => new Date(b.savedAt) - new Date(a.savedAt));
-  persistSavedList(cloudList);
-  console.log("[sync] Loaded " + cloudList.length + " saved estimate(s) from cloud");
+  /* v36: merged against the list as it is on this device now, so an estimate saved or edited while the
+     pull was on its way is kept too (the old code used the copy read before the pull). Still only this
+     user's own unsent saves; never another account's leftovers. */
+  const mergedList = rtsMergeSaved(cloudList, loadSavedList(), { pendNow: rtsPendingIds("estimate"), pend0: _syncPend0, t0: _syncT0, pendingAlwaysWins: true });
+  persistSavedList(mergedList);
+  console.log("[sync] Loaded " + mergedList.length + " saved estimate(s) from cloud");
   try { if(typeof updateDashboardStats === "function") updateDashboardStats(); } catch(e){}
   // Refresh UI if the saved list modal is open
   if(document.getElementById("savedModal").classList.contains("show")){
@@ -29565,6 +29825,8 @@ async function bootstrapCloudSync(showMigratePrompt){
       await ET.bootstrapCloudSync({ user: currentUser, supa: supa }, showMigratePrompt);
     }
   }catch(e){ console.error("Tracker cloud sync failed:", e); }
+  // v36: scanned receipts that were not saved last time come back (kept on this device), and get read if they still need it
+  try{ if(typeof rcRestore === "function") rcRestore(); }catch(e){ console.warn("receipts kept on this device:", e); }
 
   // Sync the Contractors address book — same table, type='contractor'.
   // Lives in estimator scope (not the tracker IIFE), so we just call
@@ -34611,6 +34873,7 @@ const CATEGORIES = ["Labour","Materials","Permits & Fees","Demolition","Plumbing
 
 /* ---------- State ---------- */
 let DB = load();
+try{ (DB.projects || []).forEach(p => { if(p && !p._sig) p._sig = sigsOf(p); }); }catch(_){}      // v36: what each copy holds as the app opens, so what changes from here on can be told and time-stamped
 let currentId = null;       // open project id
 let editingExpenseId = null;
 let pendingPlanned = true;
@@ -34645,11 +34908,221 @@ function load(){
    the cloud (fire-and-forget). Most callers pass `curr()` or the project
    they just mutated so it syncs across devices on the next sign-in. */
 function save(projectToPush){
+  try{ if(projectToPush) stampChanges(projectToPush); }catch(_){}      // v36: time-stamp what was just changed here (see below)
   localStorage.setItem(STORE_KEY, JSON.stringify(DB));
   if(projectToPush && cloudReady()){
     upsertCloudProject(projectToPush);
+  } else if(projectToPush && projectToPush.id){
+    /* v36: this session has not linked up with the cloud (the start-up sync didn't finish, e.g. no
+       signal). Note the project as changed here, in this user's own queue, so the next sync keeps the
+       change instead of replacing the project with the cloud's copy. The time of the FIRST such change
+       is what is kept. */
+    try {
+      if(window.rtsPendingMark && window.rtsPendingIds && window.rtsPendingIds("tracker_local").indexOf(projectToPush.id) < 0)
+        window.rtsPendingMark("tracker_local", projectToPush.id, true);
+    } catch(_){}
   }
 }
+/* ============================================================
+   v36 — one project, more than one device.
+   Before this, a device sent its WHOLE copy of a project every time it saved, and took the cloud's whole
+   copy every time it started. A copy can be hours or days old (a tab left open on the computer, a phone
+   that had no signal), so either step could wipe what another device had done.
+
+   Now every expense carries the time it was last changed (updatedAt), the project carries the time its
+   name/address/invoice were last changed (metaAt) and a list of the expenses someone deleted on purpose,
+   with when (gone). Two copies of a project are then combined piece by piece:
+     · an expense only one side has is kept            (unless the other side deleted it AFTER that version)
+     · an expense both sides have: the later change wins
+     · name/address/invoice: the later change wins
+   so the result is the same whichever device does it and in whatever order — nothing depends on whose
+   copy arrived last. An expense is never removed just because it is missing from the cloud; only when a
+   device that had it deleted it.
+
+   Each copy also keeps two notes on the device only (never uploaded):
+     _base  the cloud version this copy is in step with (so it can tell when the cloud has moved on)
+     _sig   a short signature of what it held when it last looked (so it can tell what was changed HERE,
+            and time-stamp exactly that)
+   A copy from before this version has no _base; it is handled exactly as it used to be until its first
+   sync. A device still running an older version keeps no time-stamps and no list of deletions: what it
+   adds is kept, what it edits is taken unless the same expense was changed here since, and what it
+   deletes comes back (its deletion can't be told apart from its old habit of overwriting).
+   ============================================================ */
+function sigOf(v){
+  const canon = x => (x === null || typeof x !== "object") ? (JSON.stringify(x) || "null")
+    : Array.isArray(x) ? "[" + x.map(canon).join(",") + "]"
+    : "{" + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canon(x[k])).join(",") + "}";
+  const s = canon(v); let a = 5381, b = 2166136261 | 0;
+  for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = (Math.imul(a, 33) ^ c) | 0; b = Math.imul(b ^ c, 16777619); }
+  return (a >>> 0).toString(36) + "." + (b >>> 0).toString(36) + "." + s.length.toString(36);
+}
+function fieldsOf(p){ return [(p && p.name) || "", (p && p.address) || "", Number(p && p.invoice) || 0, (p && p.linkedEstimateId) || null]; }
+function sigsOf(p){
+  const e = {}, t = {};
+  (p && Array.isArray(p.expenses) ? p.expenses : []).forEach(x => { if(x && x.id){ e[x.id] = sigOf(x); if(Number(x.updatedAt) > 0) t[x.id] = Number(x.updatedAt); } });
+  return { f: sigOf(fieldsOf(p)), e: e, t: t };
+}
+/* Time-stamp what was changed on THIS device since the copy last looked: an expense entered or edited,
+   an expense deleted, the name/address/invoice. A stamp is never earlier than the one it replaces. */
+function stampChanges(p){
+  if(!p) return p;
+  const now = Date.now(), num = v => Number(v) || 0, old = (p._sig && p._sig.e) ? p._sig : null;
+  if(!p.gone || typeof p.gone !== "object" || Array.isArray(p.gone)) p.gone = {};
+  if(old){
+    const have = {};
+    (Array.isArray(p.expenses) ? p.expenses : []).forEach(e => {
+      if(!e || !e.id) return;
+      have[e.id] = 1;
+      if(old.e[e.id] !== sigOf(e)) e.updatedAt = Math.max(now, num(e.updatedAt) + 1);              // entered or changed here
+      if(p.gone[e.id]) delete p.gone[e.id];
+    });
+    Object.keys(old.e).forEach(id => { if(!have[id] && !p.gone[id]) p.gone[id] = Math.max(now, num(old.t && old.t[id]) + 1); });   // deleted here
+    if(old.f !== sigOf(fieldsOf(p))) p.metaAt = Math.max(now, num(p.metaAt) + 1);                  // name, address or invoice changed here
+  }
+  p._sig = sigsOf(p);
+  return p;
+}
+/* Combine this device's copy L with the cloud's copy C, piece by piece (see above). Changes L in place.
+   → { added, took, removed: what came from the cloud · fields · more: L now holds something C doesn't } */
+function mergeOntoCloud(L, C){
+  stampChanges(L);                                                                   // anything changed here and not stamped yet is stamped first
+  const num = v => Number(v) || 0, st = e => num(e && e.updatedAt), obj = g => (g && typeof g === "object" && !Array.isArray(g)) ? g : {};
+  const cList = (C && Array.isArray(C.expenses)) ? C.expenses : [], cGone = obj(C && C.gone), lGone = obj(L.gone);
+  const key = e => e.id || ("#" + sigOf(e)), cBy = {}, have = {}, out = [], gone = {}, present = {};
+  const r = { added: 0, took: 0, removed: 0, fields: false, more: false };
+  cList.forEach(c => { if(c && !cBy[key(c)]) cBy[key(c)] = c; });
+  (Array.isArray(L.expenses) ? L.expenses : []).forEach(l => {
+    if(!l) return;
+    const k = key(l);
+    if(have[k]){ out.push(l); return; }                                              // (the same id twice on this device: left alone)
+    have[k] = 1;
+    const c = cBy[k], tl = st(l);
+    if(c){
+      const tc = st(c);
+      if(tl > tc){ out.push(l); r.more = true; }                                     // changed here more recently
+      else if(tc > tl){ out.push(c); r.took++; }                                     // changed on another device more recently
+      else if(sigOf(c) === sigOf(l)) out.push(l);                                    // the same
+      else { out.push(c); r.took++; }                                                // same stamp, different content: edited by a device on an older version (it keeps no stamps) — the cloud's, as a reload always took it
+      return;
+    }
+    if((l.id ? num(cGone[l.id]) : 0) > tl){ r.removed++; return; }                   // deleted on another device after this version of it
+    out.push(l); r.more = true;                                                      // only here: entered here · missing from the cloud with no note of a deletion · or edited here after it was deleted elsewhere
+  });
+  cList.forEach(c => {
+    if(!c) return;
+    const k = key(c); if(have[k]) return;
+    have[k] = 1;
+    if((c.id ? num(lGone[c.id]) : 0) > st(c)){ r.more = true; return; }              // deleted here after that version of it: stays deleted
+    out.push(c); r.added++;                                                          // entered on another device (or edited there after it was deleted here)
+  });
+  out.forEach(e => { if(e && e.id) present[e.id] = 1; });
+  [cGone, lGone].forEach(g => Object.keys(g).forEach(id => { const t = num(g[id]); if(!present[id] && t > num(gone[id])) gone[id] = t; }));   // every deletion either side knows of, except what is (still, or again) there
+  if(Object.keys(gone).some(id => !(num(cGone[id]) >= gone[id]))) r.more = true;     // a deletion the cloud hasn't heard of
+  const ml = num(L.metaAt), mc = num(C && C.metaAt);
+  if(sigOf(fieldsOf(C)) !== sigOf(fieldsOf(L))){
+    if(ml > mc) r.more = true;                                                       // changed here more recently
+    else r.fields = true;                                                            // changed on another device more recently (or by a device on an older version)
+  }
+  /* everything is worked out before anything is changed: either the whole result is applied, or nothing is */
+  if(r.fields){ L.name = C.name; L.address = C.address; L.invoice = C.invoice; L.linkedEstimateId = C.linkedEstimateId; }
+  if(mc > ml) L.metaAt = mc;
+  L.expenses = out; L.gone = gone; L._sig = sigsOf(L);
+  return r;
+}
+/* Before a project is sent: if the cloud has moved on since this copy last synced, combine with the
+   cloud's copy first (one extra request, only in that case). Nothing is sent blind any more. */
+async function takeInFromCloud(p, head){
+  const base = Number(p._base) || 0, stamp = new Date(head && head.updated_at).getTime();
+  if(!base || !stamp || stamp === base) return;                                      // in step with the cloud · or a copy from before this version (sent as it always was)
+  const got = await restFetch("estimates?select=client_id,name,state,updated_at&id=eq." + encodeURIComponent(head.id));
+  const row = Array.isArray(got) ? got[0] : null;
+  if(!row || row.client_id !== p.id) return;
+  const C = cloudProjToLocal(row), cT = Number(C.updatedAt) || 0;
+  if(!cT || cT === (Number(p._base) || 0)) return;                                   // (an upload of ours landed while we were asking)
+  let r = null;
+  try{ r = mergeOntoCloud(p, C); }
+  catch(e){ console.error("Tracker: combining with the cloud's copy failed; sending this copy as it is", e); return; }   // never leave a project unable to upload
+  p._base = cT;
+  p.updatedAt = Math.max(Date.now(), cT + 1, Number(p.updatedAt) || 0);
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(_){}
+  if(r.added || r.took || r.removed || r.fields) showMerged(p, r);
+}
+function showMerged(p, r){
+  try{
+    const etApp = document.getElementById("etApp");
+    if(!(etApp && etApp.style.display && etApp.style.display !== "none")) return;
+    const homeView = document.getElementById("view-home"), projView = document.getElementById("view-project");
+    if(homeView && !homeView.classList.contains("hidden")) renderHome();
+    else if(projView && !projView.classList.contains("hidden") && currentId === p.id){
+      if(r.fields) renderProject(); else { refreshFilterCategories(); renderExpenses(); }
+      if(activeTab === "profit") renderProfit();
+    }
+    toast(r.added ? (r.added + " expense" + (r.added === 1 ? "" : "s") + " added from another device") : "Updated from another device");
+  }catch(_){}
+}
+/* v36 — the start-up sync: the cloud's projects plus what this user changed on this device and the cloud
+   doesn't have yet.
+   info: { pendNow, pend0: ids whose upload is (was, when the pull began) still waiting · held: ids changed
+   in a session that never linked up · heldAt: id → when that began · t0: when the pull began · now }.
+   For each project on the device:
+     · not in the cloud: kept (and sent) only when this user's own queue says it is unsent; otherwise it is
+       gone, as before (deleted on another device, or another account's leftovers).
+     · in the cloud, and this copy has synced before on this version: the two copies are combined piece by
+       piece (see above). Nothing changed here → it simply becomes the cloud's copy.
+     · in the cloud, copy from before this version: as before — the cloud's copy, unless this user's queue
+       says this one is unsent and it is the newer of the two.
+   → { list, push: [projects to send up] }   (reads and writes nothing outside the two lists) */
+function mergeProjectsWithCloud(cloudList, localList, info){
+  info = info || {};
+  const num = v => Number(v) || 0, now = info.now || Date.now(), t0 = num(info.t0);
+  const pendNow = new Set(info.pendNow || []), pend0 = new Set(info.pend0 || []), held = new Set(info.held || []), heldAt = info.heldAt || {};
+  const out = (cloudList || []).slice(), push = [];
+  (localList || []).forEach(L => {
+    if(!L || !L.id) return;
+    const wasHeld = held.has(L.id), marked = pendNow.has(L.id) || pend0.has(L.id) || wasHeld || (t0 > 0 && num(L.updatedAt) >= t0);
+    const i = out.findIndex(c => c && c.id === L.id);
+    if(i < 0){ if(marked){ out.push(L); push.push(L); } return; }
+    const C = out[i], cT = num(C.updatedAt), hasBase = L._base != null && num(L._base) > 0;
+    if(hasBase){
+      out[i] = L;                                                                   // (whatever happens below, the copy on this device is not let go)
+      let r = null;
+      try{ r = mergeOntoCloud(L, C); }catch(e){ try{ console.error("Tracker: combining with the cloud's copy failed; this copy is kept as it is", e); }catch(_){} return; }
+      L._base = cT;
+      if(r.more){ L.updatedAt = Math.max(now, cT + 1, num(L.updatedAt)); push.push(L); } else L.updatedAt = cT;
+      return;
+    }
+    if(!marked) return;                                                             // a copy from before this version with nothing unsent: the cloud's
+    if(num(L.updatedAt) >= cT){ out[i] = L; if(num(L.updatedAt) !== cT || wasHeld) push.push(L); return; }
+    if(!wasHeld) return;                                                            // …unsent but the cloud's is newer: the cloud's, as before
+    const since = num(heldAt[L.id]) ? num(heldAt[L.id]) - 5000 : -1;                // …entered in a session with no cloud link: the cloud's copy plus what was entered then
+    const have = new Set((C.expenses || []).map(e => e && e.id));
+    const extra = (L.expenses || []).filter(e => e && e.id && !have.has(e.id) && num(e.createdAt) >= since);
+    if(extra.length){ C.expenses = (C.expenses || []).concat(extra); C.updatedAt = Math.max(now, cT + 1); push.push(C); }
+  });
+  return { list: out, push: push };
+}
+/* v36 — coming back to the app, the tab or the tracker after a while: look at the cloud again, so what
+   another device did shows here without a reload. Safe at any moment: the copies are combined piece by
+   piece (above), nothing on this device is replaced. At most once a minute. */
+let _lookedAt = 0, _looking = false;
+async function lookAgain(){
+  if(!cloudReady() || _looking || Date.now() - _lookedAt < 60000) return;
+  if(typeof navigator !== "undefined" && navigator.onLine === false) return;
+  try{ if(!getStoredAuthToken() || typeof currentUser === "undefined" || !currentUser || !cloudCtx.user || currentUser.id !== cloudCtx.user.id) return; }catch(_){ return; }   // only for the account that is signed in right now
+  _looking = true; _lookedAt = Date.now();
+  try{
+    const before = {}; (DB.projects || []).forEach(p => (p.expenses || []).forEach(e => { if(e && e.id) before[e.id] = 1; }));
+    await bootstrapCloudSync(cloudCtx);
+    let added = 0; (DB.projects || []).forEach(p => (p.expenses || []).forEach(e => { if(e && e.id && !before[e.id]) added++; }));
+    if(currentId && !curr()){ goHome(); try{ toast("That project was deleted on another device"); }catch(_){} }
+    else if(added){ try{ toast(added + " expense" + (added === 1 ? "" : "s") + " added from another device"); }catch(_){} }
+  }catch(e){ console.warn("tracker refresh:", e); }
+  finally{ _looking = false; }
+}
+try{
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") lookAgain(); });
+  window.addEventListener("focus", () => { lookAgain(); });
+}catch(_){}
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
 /* ============================================================
@@ -34670,7 +35143,7 @@ function cloudReady(){ return !!(cloudCtx && cloudCtx.user && cloudCtx.supa); }
 function cloudProjToLocal(row){
   const s = (row && row.state) || {};
   const cT = new Date(row.updated_at).getTime();
-  return {
+  const p = {
     id: row.client_id,
     name:    s.name    || row.name || "",
     address: s.address || "",
@@ -34680,6 +35153,13 @@ function cloudProjToLocal(row){
     createdAt: s.createdAt || cT,
     updatedAt: cT
   };
+  /* v36 (see "one project, more than one device"): what travels with the project — the expenses deleted on
+     purpose and when the name/address/invoice last changed — and this copy's two notes about the cloud
+     version it came from (kept on the device only). */
+  p.gone = (s.gone && typeof s.gone === "object" && !Array.isArray(s.gone)) ? s.gone : {};
+  if(Number(s.metaAt) > 0) p.metaAt = Number(s.metaAt);
+  p._base = cT; p._sig = sigsOf(p);
+  return p;
 }
 function localProjToCloud(p){
   return {
@@ -34693,7 +35173,9 @@ function localProjToCloud(p){
       invoice: Number(p.invoice) || 0,
       expenses: Array.isArray(p.expenses) ? p.expenses : [],
       linkedEstimateId: p.linkedEstimateId || null,
-      createdAt: p.createdAt || Date.now()
+      createdAt: p.createdAt || Date.now(),
+      ...((p.gone && typeof p.gone === "object" && Object.keys(p.gone).length) ? { gone: p.gone } : {}),     // v36: deleted on purpose, and when
+      ...(Number(p.metaAt) > 0 ? { metaAt: Number(p.metaAt) } : {})                                        // v36: when the name/address/invoice last changed
     },
     updated_at: new Date(p.updatedAt || Date.now()).toISOString()
   };
@@ -34712,21 +35194,35 @@ async function upsertCloudProject(p){
       "&client_id=eq." + encodeURIComponent(p.id) +
       "&type=eq.tracker&order=updated_at.desc");
 
-    const payload = localProjToCloud(p);
+    /* v36: nothing is sent blind any more. If the cloud has moved on since this copy last synced (another
+       device saved the project), the two copies are combined first. Whatever was changed here is
+       time-stamped, and what goes up is fixed at this very moment (_body). */
+    if(Array.isArray(rows) && rows.length) await takeInFromCloud(p, rows[0]);
+    try{ stampChanges(p); }catch(_){}
+    const payload = localProjToCloud(p), _body = JSON.stringify(payload);
     if(!Array.isArray(rows) || rows.length === 0){
-      await dbInsert("estimates", payload, { prefer: "return=minimal" });
+      await dbInsert("estimates", _body, { prefer: "return=minimal" });
     } else {
-      await dbUpdate("estimates", { id: rows[0].id }, payload, { prefer: "return=minimal" });
+      await dbUpdate("estimates", { id: rows[0].id }, _body, { prefer: "return=minimal" });
       if(rows.length > 1){
         const dupeIds = rows.slice(1).map(r => r.id);
         console.warn("[tracker] Cleaning up " + dupeIds.length + " duplicate cloud rows for project " + p.id);
         for(const d of dupeIds){ try { await dbDelete("estimates", { id: d }); } catch(e){} }
       }
     }
-    try { window.rtsPendingMark && window.rtsPendingMark("tracker", p.id, false); } catch(_){}
+    /* v36: note which version the cloud now has, and only call the project sent when that is still the
+       newest copy on this device (same rule as estimates). */
+    const _sent = new Date(payload.updated_at).getTime();
+    const _cur = (DB.projects || []).find(x => x && x.id === p.id), _newer = !!(_cur && (Number(_cur.updatedAt) || 0) > _sent);
+    try {
+      if(_cur && !(Number(_cur._base) > _sent)) _cur._base = _sent;
+      if(p !== _cur && !(Number(p._base) > _sent)) p._base = _sent;
+      localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+    } catch(_){}
+    try { window.rtsPendingMark && window.rtsPendingMark("tracker", p.id, _newer); } catch(_){}
   }catch(e){
     console.error("Tracker cloud upsert failed:", e);
-    try { toast("⚠ Project not synced to cloud"); } catch(_){}
+    try { toast("Saved on this device. Not uploaded yet — it will retry by itself."); } catch(_){}      // v36: (was "⚠ Project not synced to cloud", and was never actually visible)
   }
 }
 async function deleteCloudProject(clientId){
@@ -34781,6 +35277,7 @@ async function bootstrapCloudSync(ctx, showMigratePrompt){
     if(p) await upsertCloudProject(p); else if(window.rtsPendingMark) window.rtsPendingMark("tracker", id, false);
   }
 
+  const _t0 = Date.now(), _pend0 = (window.rtsPendingIds ? window.rtsPendingIds("tracker") : []);   // v36: what was still unsent when the pull began
   // Pull tracker projects + tracker_meta from the cloud
   let cloudRows = null;
   try {
@@ -34795,9 +35292,14 @@ async function bootstrapCloudSync(ctx, showMigratePrompt){
   /* SECURITY HARDENING — cloud is source of truth for tracker projects.
      Same fix as the main estimates list: never auto-push local-only
      projects on bootstrap. Closes the cross-user data leak. */
-  DB.projects = cloudProjects
-    .filter(r => r.client_id)
-    .map(r => cloudProjToLocal(r));
+  /* v36: this user's changes that the cloud doesn't have yet are kept (see mergeProjectsWithCloud).
+     Only ids in this user's own queue can bring back a project the cloud doesn't have. */
+  const _ids = t => { try { return (window.rtsPendingIds ? window.rtsPendingIds(t) : []) || []; } catch(e){ return []; } };
+  const _held = _ids("tracker_local"), _heldAt = {};
+  _held.forEach(id => { try { _heldAt[id] = window.rtsPendingAt ? window.rtsPendingAt("tracker_local", id) : 0; } catch(e){} });
+  const _merge = mergeProjectsWithCloud(cloudProjects.filter(r => r.client_id).map(r => cloudProjToLocal(r)), DB.projects || [],
+    { pendNow: _ids("tracker"), pend0: _pend0, held: _held, heldAt: _heldAt, t0: _t0 });
+  DB.projects = _merge.list;
 
   // Merge customCategories (union of cloud + local, case-insensitive dedup,
   // excluding anything already in the standard set). Push back if local had
@@ -34821,6 +35323,10 @@ async function bootstrapCloudSync(ctx, showMigratePrompt){
 
   // Persist the merged DB locally without triggering another cloud push
   localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+  _lookedAt = Date.now();      // v36: the cloud has just been looked at (see lookAgain)
+  // v36: what was kept goes up now (each stays queued until it gets there); the "changed here" notes are settled
+  _held.forEach(id => { try { window.rtsPendingMark("tracker_local", id, false); } catch(e){} });
+  _merge.push.forEach(p => { try { upsertCloudProject(p); } catch(e){} });
 
   // Refresh any visible tracker view so cloud-pulled data shows immediately
   try{
@@ -34875,6 +35381,7 @@ function closeModal(id){ document.getElementById(id).classList.remove("show"); }
 
 /* ---------- Home rendering ---------- */
 function renderHome(){
+  try{ if(typeof rcToolbarSync==="function") rcToolbarSync(); }catch(_){}
   const grid=document.getElementById("projects-grid");
   const empty=document.getElementById("home-empty");
   if(!DB.projects.length){ grid.innerHTML=""; empty.classList.remove("hidden"); return; }
@@ -35017,6 +35524,7 @@ function filteredExpenses(){
 
 function renderExpenses(){
   const p=curr(); if(!p) return;
+  try{ if(typeof rcToolbarSync==="function") rcToolbarSync(); }catch(_){}
   document.getElementById("exp-count").textContent=(p.expenses||[]).length;
   const rows=filteredExpenses();
   const body=document.getElementById("exp-body");
@@ -35064,7 +35572,7 @@ function renderExpenses(){
   body.innerHTML=rows.map(e=>`<tr class="${selectedExpenses.has(e.id)?'sel':''}">
     <td><input type="checkbox" style="width:auto;cursor:pointer" ${selectedExpenses.has(e.id)?'checked':''} onclick="ET.toggleSelect('${e.id}',this)"></td>
     <td>${fmtDate(e.date)}</td>
-    <td>${esc(e.description)||"<span style='color:var(--muted)'>—</span>"}${e.note?`<div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(e.note)}</div>`:""}</td>
+    <td>${esc(e.description)||"<span style='color:var(--muted)'>—</span>"}${e.note?`<div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(e.note)}</div>`:""}${typeof rcRowChip==="function"?rcRowChip(e):""}</td>
     <td><span class="tag cat">${esc(e.category)||"Other"}</span></td>
     <td>${esc(e.vendor)||"<span style='color:var(--muted)'>—</span>"}</td>
     <td><span class="tag ${e.planned?"planned":"unplanned"}">${e.planned?"Planned":"Unplanned"}</span></td>
@@ -35178,6 +35686,7 @@ function openExpense(id){
     document.getElementById("ex-note").value = "";
     setPlanned(true);
   }
+  try{ if(typeof rcExpenseModal==="function") rcExpenseModal(id ? curr().expenses.find(x=>x.id===id) : null); }catch(_){}
   openModal("m-expense");
   setTimeout(()=>document.getElementById("ex-amount").focus(),50);
 }
@@ -35211,7 +35720,8 @@ function saveExpense(){
     planned: pendingPlanned
   };
   if(editingExpenseId){
-    const e = p.expenses.find(x=>x.id===editingExpenseId); Object.assign(e,data);
+    const e = p.expenses.find(x=>x.id===editingExpenseId);
+    if(e) Object.assign(e,data); else p.expenses.push({id:editingExpenseId,createdAt:Date.now(),...data});   // v36: deleted on another device while this window was open: what was typed is kept
   } else {
     p.expenses.push({id:uid(),createdAt:Date.now(),...data});
   }
@@ -35505,10 +36015,11 @@ function printStatement(){
 function csvCell(v){ v=String(v==null?"":v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
 function exportCSV(){
   const p=curr(); if(!p) return;
-  const header=["Date","Description","Category","Vendor","Amount","Type","Note"];
+  const header=["Date","Description","Category","Vendor","Amount","Type","Note","HST","Receipt #","Paid with"];
   const lines=[header.join(",")];
   (p.expenses||[]).forEach(e=>lines.push(
-    [e.date,e.description,e.category,e.vendor,e.amount,e.planned===false?"Unplanned":"Planned",e.note].map(csvCell).join(",")));
+    [e.date,e.description,e.category,e.vendor,e.amount,e.planned===false?"Unplanned":"Planned",e.note,
+     (e.tax||e.tax===0)&&e.receipt?e.tax:"",(e.receipt&&e.receipt.no)||"",(e.receipt&&e.receipt.pay)||""].map(csvCell).join(",")));
   const blob=new Blob([lines.join("\n")],{type:"text/csv"});
   const csvName=((p.name||"project").replace(/[^\w\-]+/g,"_"))+"_expenses.csv";
   if(typeof rtsDeliverBlob==="function") rtsDeliverBlob(blob, csvName);   // v34: stays inside the app
@@ -35618,9 +36129,15 @@ renderHome();
 /* ---------- In-page bridge to the estimator ---------- */
 function show(){
   var app=document.querySelector(".app"); if(app) app.style.display="none";
-  ["contractorView","estimateView","internalView"].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display="none";});
+  /* v36: the estimate, contractor and internal views are closed the proper way (their own on/off switch).
+     They used to be forced hidden here and nothing ever undid it: after one visit to the tracker, the
+     estimate's Print / PDF, the Contractor Bid Sheet and the internal view opened as a blank screen until
+     the page was reloaded. */
+  try{ document.body.classList.remove("show-contractor","show-estimate","show-internal"); }catch(_){}
+  ["contractorView","estimateView","internalView"].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display="";});
   document.getElementById("etApp").style.display="block";
   window.scrollTo(0,0);
+  try{ lookAgain(); }catch(_){}      // v36: opening the tracker after a while: show what other devices did
 }
 function backToEstimator(){
   document.getElementById("etApp").style.display="none";
@@ -35640,11 +36157,12 @@ function openFromEstimator(ctx){
   if(existing){
     // Sync the linked tracker's meta from the estimate so it always reflects
     // the latest name / address / invoice (in case the estimate changed).
+    var _was = JSON.stringify([existing.name, existing.address, existing.invoice]);
     if(ctx.name)    existing.name    = ctx.name;
     if(ctx.address) existing.address = ctx.address;
     if(ctx.invoice !== "" && ctx.invoice != null) existing.invoice = parseNum(ctx.invoice);
-    existing.updatedAt = Date.now();
-    save(existing);
+    // v36: saved and sent only when something really changed (it used to re-send the whole project every time)
+    if(JSON.stringify([existing.name, existing.address, existing.invoice]) !== _was){ existing.updatedAt = Date.now(); save(existing); }
     openProject(existing.id);
     return;
   }
@@ -35670,11 +36188,12 @@ function syncLinkedFromEstimate(ctx){
   if(!ctx || !ctx.est) return;
   var p = DB.projects.find(function(x){ return x.linkedEstimateId === ctx.est; });
   if(!p) return;
+  var _was = JSON.stringify([p.name, p.address, p.invoice]);
   if(ctx.name)    p.name    = ctx.name;
   if(ctx.address) p.address = ctx.address;
   if(ctx.invoice !== "" && ctx.invoice != null) p.invoice = parseNum(ctx.invoice);
-  p.updatedAt = Date.now();
-  save(p);
+  // v36: saved and sent only when something really changed (it used to re-send the whole project on every estimate save)
+  if(JSON.stringify([p.name, p.address, p.invoice]) !== _was){ p.updatedAt = Date.now(); save(p); }
 }
 function openEstimate(id){
   backToEstimator();
@@ -35725,7 +36244,21 @@ window.ET={ flushPending:flushPendingTracker, goHome:goHome, openNewProject:open
   // Invoicing tie-ins (Phase 1)
   getProjectForEstimate:getProjectForEstimate,
   setExpenseInvoice:setExpenseInvoice,
-  bootstrapCloudSync:bootstrapCloudSync };
+  bootstrapCloudSync:bootstrapCloudSync,
+  _mergeProjects:mergeProjectsWithCloud, _sync:{ sigOf:sigOf, sigsOf:sigsOf, stamp:stampChanges, merge:mergeOntoCloud, toLocal:cloudProjToLocal, look:lookAgain, lookReset:function(){ _lookedAt = 0; } },
+  // Scan receipt (v35): what the scanner needs from the tracker
+  rc:{ db:function(){ return DB; }, curr:curr, uid:uid, save:save, toast:toast, std:CATEGORIES,
+    categories:function(){ return CATEGORIES.concat(previouslyUsedCategories()); },
+    addCategory:function(name){
+      name=String(name||"").trim(); if(!name) return;
+      DB.customCategories=DB.customCategories||[];
+      if(CATEGORIES.some(function(c){ return c.toLowerCase()===name.toLowerCase(); })) return;
+      if(DB.customCategories.some(function(c){ return String(c).toLowerCase()===name.toLowerCase(); })) return;
+      DB.customCategories.push(name);
+      try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(_){}
+      if(cloudReady()) upsertCloudCustomCategories();
+    },
+    refresh:function(){ try{ if(curr()){ refreshFilterCategories(); renderExpenses(); if(activeTab==="profit") renderProfit(); } else renderHome(); }catch(e){ console.error("tracker refresh:", e); } } } };
 
 })();
 </script>
@@ -39328,6 +39861,1330 @@ function rtsLinkClick(ev, href){
   const old = () => { try { const t = document.createElement("textarea"); t.value = href; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;left:-9999px;top:0;"; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); said(); } catch(e){} };
   try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(href).then(said, old); return false; } } catch(e){}
   old(); return false;
+}
+
+
+/* ======================================================================
+   SCAN RECEIPT (v35) — Expense tracker. Photograph a receipt (or choose a
+   photo / PDF); the reader fills in the store, date, totals, HST and every
+   item; a quick review screen shows the photo beside the fields with
+   anything doubtful highlighted; one tap saves it as an expense, or splits
+   it between jobs and categories. Functions are prefixed rc, styles rc-.
+   Server side: edge function receipt-scan, bucket "receipts" (the photos),
+   table "receipts" (what was read, every item, where it was booked).
+   ====================================================================== */
+const RC = { jobs: [], at: 0, open: false, mode: "scan", view: null, n: 0, reading: 0, cache: {}, toastT: 0 };
+const RC_FN = "receipt-scan", RC_BUCKET = "receipts", RC_VENDORS = "rts_rc_vendors_v1", RC_QUEUE = "rts_rc_queue_v1";
+
+/* ---------- numbers ---------- */
+function rcR2(n){ return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function rcNear(a, b){ return Math.abs(a - b) <= 0.021; }
+/* "$1,234.56", "1 234,56", "(12.00)", "12.00-" → number, or null when it isn't one */
+function rcNum(v){
+  if(typeof v === "number") return Number.isFinite(v) ? rcR2(v) : null;
+  if(v == null) return null;
+  let s = String(v).trim(); if(!s) return null;
+  const neg = /^\(.*\)$/.test(s) || /-\s*$/.test(s) || /^-/.test(s);
+  s = s.replace(/[^0-9.,]/g, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  if(!s || isNaN(Number(s))) return null;
+  return rcR2(neg ? -Math.abs(Number(s)) : Number(s));
+}
+function rcMoney(n){ const v = Number(n) || 0; return (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function rcPlain(n){ return n == null || n === "" || isNaN(n) ? "" : rcR2(n).toFixed(2); }
+function rcQty(q){ const n = Number(q); return Number.isFinite(n) ? String(Math.round(n * 1000) / 1000) : "1"; }
+function rcEsc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function rcToday(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function rcUuid(){
+  try { if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+  const b = new Uint8Array(16); try { crypto.getRandomValues(b); } catch(e){ for(let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+function rcDateOk(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) && !isNaN(Date.parse(s)); }
+
+/* ---------- do the numbers on a receipt agree with each other? ----------
+   f: { items:[{t}], subtotal, tax, tip, discount, total } (numbers or null) */
+function rcChecks(f){
+  const items = (f.items || []).filter(it => it && it.t != null && !isNaN(it.t));
+  const itemsSum = rcR2(items.reduce((a, it) => a + Number(it.t), 0));
+  const tip = Math.abs(Number(f.tip) || 0), discount = Math.abs(Number(f.discount) || 0);
+  const sub = f.subtotal == null || f.subtotal === "" ? null : Number(f.subtotal), tax = f.tax == null || f.tax === "" ? null : Number(f.tax), total = f.total == null || f.total === "" ? null : Number(f.total);
+  let sumOk = null, itemsOk = null, want = null;
+  if(sub != null && tax != null && total != null) sumOk = rcNear(sub + tax + tip, total);
+  if(items.length){
+    const net = rcR2(itemsSum - discount), paid = total != null ? rcR2(total - tip) : null;
+    if(sub != null){ itemsOk = rcNear(net, sub) || (paid != null && rcNear(net, paid)); want = sub; }      // prices that already include the tax add up to the total instead
+    else if(paid != null){ itemsOk = rcNear(net, paid) || (tax != null && rcNear(net + tax, paid)); want = tax != null && !rcNear(net, paid) ? rcR2(paid - tax) : paid; }
+    return { itemsSum, itemsNet: net, itemsOk, itemsWant: want, itemsDiff: want == null ? null : rcR2(net - want), sumOk, sumDiff: sumOk == null ? null : rcR2(sub + tax + tip - total), count: items.length };
+  }
+  return { itemsSum: 0, itemsNet: 0, itemsOk: null, itemsWant: null, itemsDiff: null, sumOk, sumDiff: sumOk == null ? null : rcR2(sub + tax + tip - total), count: 0 };
+}
+
+/* ---------- splitting one receipt between jobs or categories ----------
+   Shares always add up to the receipt total, to the cent. */
+function rcShare(total, weights){
+  const n = weights.length, sum = weights.reduce((a, b) => a + Math.max(0, b), 0), out = new Array(n).fill(0);
+  if(!n) return out;
+  if(!(sum > 0)){ out[0] = rcR2(total); return out; }
+  let used = 0, big = 0;
+  for(let i = 0; i < n; i++){ out[i] = rcR2(total * Math.max(0, weights[i]) / sum); used = rcR2(used + out[i]); if(Math.max(0, weights[i]) > Math.max(0, weights[big])) big = i; }
+  out[big] = rcR2(out[big] + (total - used));                                   // the cent or two left over goes to the largest share
+  return out;
+}
+/* items → each part's share of the total (tax included), following which part every item was given to */
+function rcSplitByItems(items, nParts, total){
+  const w = new Array(nParts).fill(0);
+  (items || []).forEach(it => { const p = Math.min(nParts - 1, Math.max(0, it.p || 0)); w[p] += Number(it.t) || 0; });
+  return rcShare(total, w);
+}
+/* a typed amount for one part: another part takes up the difference so the parts still add up */
+function rcSplitBalance(amounts, total, edited){
+  const out = amounts.map(a => rcR2(Number(a) || 0)), n = out.length;
+  if(n < 2) return { amounts: [rcR2(total)], ok: true };
+  const other = edited === n - 1 ? n - 2 : n - 1;
+  let rest = rcR2(total); for(let i = 0; i < n; i++) if(i !== other) rest = rcR2(rest - out[i]);
+  out[other] = rest;
+  return { amounts: out, ok: out.every(a => total >= 0 ? a >= 0 : a <= 0) };
+}
+
+/* ---------- has this receipt been entered before? ---------- */
+function rcVendorKey(v){ return String(v || "").toLowerCase().replace(/&/g, "and").replace(/\b(the|inc|ltd|limited|corp|co|store|canada)\b/g, "").replace(/#?\s*\d{3,}\s*$/g, "").replace(/[^a-z0-9]/g, ""); }
+function rcNoKey(v){ return String(v || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function rcSameVendor(a, b){ const x = rcVendorKey(a), y = rcVendorKey(b); return !!x && !!y && (x === y || (x.length >= 4 && y.length >= 4 && (x.indexOf(y) === 0 || y.indexOf(x) === 0))); }
+/* db: the tracker's projects. f: { vendor, date, total, no }. → { project, expense, why } or null */
+function rcFindDuplicate(db, f, skipReceiptId){
+  const no = rcNoKey(f.no), total = Math.abs(Number(f.total) || 0);
+  for(const p of ((db && db.projects) || [])){
+    const byReceipt = {};
+    for(const e of (p.expenses || [])){
+      const r = e.receipt;
+      if(r && r.id){
+        if(skipReceiptId && r.id === skipReceiptId) continue;
+        if(byReceipt[r.id]) continue; byReceipt[r.id] = 1;                       // a split receipt counts once
+        if(no && no.length >= 4 && rcNoKey(r.no) === no && rcSameVendor(e.vendor, f.vendor)) return { project: p, expense: e, why: "number" };
+        if(total && rcSameVendor(e.vendor, f.vendor) && e.date && e.date === f.date && rcNear(Math.abs(Number(r.total) || 0), total)) return { project: p, expense: e, why: "same" };
+      } else if(total && e.date && e.date === f.date && rcNear(Math.abs(Number(e.amount) || 0), total) && rcSameVendor(e.vendor, f.vendor)) return { project: p, expense: e, why: "typed" };
+    }
+  }
+  return null;
+}
+
+/* ---------- which category does this store usually go to? (remembered on this device) ---------- */
+function rcVendorCats(){ try { return JSON.parse(localStorage.getItem(RC_VENDORS)) || {}; } catch(e){ return {}; } }
+function rcRememberCat(vendor, cat){
+  const k = rcVendorKey(vendor); if(!k || !cat) return;
+  try { const m = rcVendorCats(); delete m[k]; m[k] = cat; const keys = Object.keys(m); while(keys.length > 250) delete m[keys.shift()]; localStorage.setItem(RC_VENDORS, JSON.stringify(m)); } catch(e){}
+}
+function rcRecallCat(vendor){ const k = rcVendorKey(vendor); return (k && rcVendorCats()[k]) || ""; }
+
+/* ---------- talking to the server ---------- */
+function rcUid(){ try { return (typeof currentUser !== "undefined" && currentUser && currentUser.id) || ""; } catch(e){ return ""; } }
+async function rcBlob64(blob){
+  const u8 = new Uint8Array(await blob.arrayBuffer()); let s = "";
+  for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+/* → the reader's answer { ok, data, checks, flags, notes } or { ok:false, code, error }. Never throws. */
+async function rcCall(body, ms){
+  if(typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, code: "net", error: "You're offline. Connect and try again, or type it in." };
+  try { await refreshStoredAuthToken(false); } catch(e){}
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 100000);
+  try {
+    const r = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/" + RC_FN, { method: "POST", signal: ctl.signal,
+      headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json", Authorization: "Bearer " + (getStoredAuthToken() || SUPABASE_ANON_KEY) }, body: JSON.stringify(body) });
+    let j = null; try { j = await r.json(); } catch(e){}
+    if(j && typeof j.ok === "boolean") return j;
+    if(r.status === 401) return { ok: false, code: "auth", error: "Please sign in again, then scan the receipt." };
+    return { ok: false, code: "api", error: "That receipt couldn't be read. Try again, or type it in." };
+  } catch(e){
+    return e && e.name === "AbortError" ? { ok: false, code: "slow", error: "Reading took too long. Try again, or type it in." }
+      : { ok: false, code: "net", error: "The connection dropped. Try again, or type it in." };
+  } finally { clearTimeout(t); }
+}
+
+/* Receipt records that could not be written yet (no connection) wait here and go up next time. */
+function rcQueueGet(){ try { const a = JSON.parse(localStorage.getItem(RC_QUEUE)); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function rcQueueSet(a){ try { localStorage.setItem(RC_QUEUE, JSON.stringify(a.slice(-40))); } catch(e){} }
+async function rcRecordPut(row){
+  try { await restFetch("receipts?on_conflict=id", { method: "POST", body: row, headers: { Prefer: "resolution=merge-duplicates,return=minimal" } }); return true; }
+  catch(e){ console.warn("receipt record:", e && e.message); return false; }
+}
+async function rcQueueFlush(soft){
+  if(!rcUid() || RC._flushing) return; const q = rcQueueGet(); if(!q.length) return;
+  if(soft && Date.now() - (RC._flushAt || 0) < 30000) return;                     // from a screen redraw: at most every half minute
+  RC._flushing = true; RC._flushAt = Date.now();
+  try { const left = []; for(const row of q){ if(!(await rcRecordPut(row))) left.push(row); } rcQueueSet(left); }
+  finally { RC._flushing = false; }
+}
+async function rcRecordSave(row){ RC.cache[row.id] = row; if(!(await rcRecordPut(row))){ const q = rcQueueGet().filter(r => r.id !== row.id); q.push(row); rcQueueSet(q); } }
+async function rcRecordGet(id){
+  if(RC.cache[id]) return RC.cache[id];
+  const waiting = rcQueueGet().find(r => r.id === id); if(waiting) return (RC.cache[id] = waiting);
+  try { const rows = await restFetch("receipts?select=*&id=eq." + encodeURIComponent(id)); if(Array.isArray(rows) && rows[0]) return (RC.cache[id] = rows[0]); } catch(e){ console.warn("receipt load:", e && e.message); }
+  return null;
+}
+
+/* ---------- Scan receipt: getting a photo ready to be read ----------
+   The reader looks at every picture at a fixed level of detail, however large the file is. So a long
+   receipt photographed in one shot arrives too small to read. Before sending, the photo is trimmed to
+   the paper (only when the paper clearly stands out) and a long receipt is cut into overlapping parts,
+   each sent as its own close-up after one picture of the whole receipt. */
+const RC_IMG = { MAX_AREA: 12e6, LONG_SIDE: 1800, PART_SIDE: 1500, OVER_SIDE: 1200, KEEP_SIDE: 2200, SHOW_SIDE: 2400, Q: 0.8, MAX_PARTS: 4, TALL: 3.4 };
+
+/* Where the paper is, as fractions of the picture {x,y,w,h}, or null when it doesn't clearly stand out.
+   g: grey levels (Uint8), gw × gh, a small copy of the photo (about 96 px on the long side). */
+function rcFindPaper(g, gw, gh){
+  const n = gw * gh, hist = new Uint32Array(256);
+  for(let i = 0; i < n; i++) hist[g[i]]++;
+  let sum = 0; for(let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, best = 0, thr = 127;                                   // Otsu: the level that best separates light from dark
+  for(let t = 0; t < 256; t++){
+    wB += hist[t]; if(!wB) continue; const wF = n - wB; if(!wF) break;
+    sumB += t * hist[t]; const mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if(v > best){ best = v; thr = t; }
+  }
+  let lo = 0, hi = 0, nlo = 0, nhi = 0;
+  for(let i = 0; i < n; i++){ if(g[i] > thr){ hi += g[i]; nhi++; } else { lo += g[i]; nlo++; } }
+  if(!nlo || !nhi) return null;
+  if(hi / nhi - lo / nlo < 38) return null;                                      // paper and surface look too alike (white counter): leave the photo whole
+  /* the largest light patch */
+  const lab = new Int32Array(n), stack = new Int32Array(n); let bestA = 0, bb = null;
+  for(let s = 0; s < n; s++){
+    if(g[s] <= thr || lab[s]) continue;
+    let top = 0, a = 0, x0 = gw, y0 = gh, x1 = 0, y1 = 0; stack[top++] = s; lab[s] = 1;
+    while(top){
+      const p = stack[--top], x = p % gw, y = (p - x) / gw; a++;
+      if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y;
+      if(x > 0 && !lab[p - 1] && g[p - 1] > thr){ lab[p - 1] = 1; stack[top++] = p - 1; }
+      if(x < gw - 1 && !lab[p + 1] && g[p + 1] > thr){ lab[p + 1] = 1; stack[top++] = p + 1; }
+      if(y > 0 && !lab[p - gw] && g[p - gw] > thr){ lab[p - gw] = 1; stack[top++] = p - gw; }
+      if(y < gh - 1 && !lab[p + gw] && g[p + gw] > thr){ lab[p + gw] = 1; stack[top++] = p + gw; }
+    }
+    if(a > bestA){ bestA = a; bb = { x0, y0, x1, y1, a }; }
+  }
+  if(!bb) return null;
+  const bw = bb.x1 - bb.x0 + 1, bh = bb.y1 - bb.y0 + 1, box = bw * bh;
+  if(box < n * 0.06) return null;                                                // a small bright spot is not the receipt
+  if(bb.a / box < 0.72) return null;                                             // not a solid sheet (glare, a window, a patchy surface)
+  if(box > n * 0.80) return null;                                                // already fills the frame
+  if(nhi - bb.a > bb.a * 0.35) return null;                                      // other large light areas: can't be sure which one is the paper
+  const mx = Math.max(2, bw * 0.05), my = Math.max(2, bh * 0.03);               // keep a margin so nothing printed is cut off
+  const x = Math.max(0, bb.x0 - mx), y = Math.max(0, bb.y0 - my), X = Math.min(gw, bb.x1 + 1 + mx), Y = Math.min(gh, bb.y1 + 1 + my);
+  return { x: x / gw, y: y / gh, w: (X - x) / gw, h: (Y - y) / gh };
+}
+/* How a picture w × h is cut for reading: one piece, or parts from top to bottom that overlap a little.
+   force: cut into at least this many parts whatever the shape (used for a second, closer look). */
+function rcPlanParts(w, h, force){
+  const tall = h / w;
+  if(!force && tall <= RC_IMG.TALL) return [{ y: 0, h: 1 }];
+  const k = Math.min(RC_IMG.MAX_PARTS, Math.max(force || 0, Math.ceil(tall / 1.3))), ov = 0.12;
+  if(k < 2) return [{ y: 0, h: 1 }];
+  const ph = 1 / (k - (k - 1) * ov), out = [];
+  for(let i = 0; i < k; i++){ const y = i * ph * (1 - ov); out.push({ y: Math.max(0, y), h: Math.min(ph, 1 - y) }); }
+  return out;
+}
+function rcCanvas(w, h){ const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function rcToBlob(c, q){ return new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error("picture could not be made")), "image/jpeg", q || RC_IMG.Q); } catch(e){ rej(e); } }); }
+/* A picture element is used first: every current browser turns a phone photo the right way up that way. */
+async function rcDecode(file){
+  try {
+    return await new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("not a picture")); }; im.src = u; });
+  } catch(e){
+    if(window.createImageBitmap){ try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch(_){} }
+    throw new Error("That picture can't be opened here.");
+  }
+}
+/* file → { keep: the photo kept with the expense · show: the receipt itself, for the review screen ·
+            one: the receipt as a single picture · over + parts: the whole receipt and close-ups of it (long receipts) · w, h, crop } */
+async function rcPrepare(file, opt){
+  opt = opt || {};
+  const src = await rcDecode(file), sw = src.width || src.naturalWidth, sh = src.height || src.naturalHeight;
+  if(!sw || !sh) throw new Error("That picture can't be opened here.");
+  const k0 = Math.min(1, Math.sqrt(RC_IMG.MAX_AREA / (sw * sh))), W = Math.round(sw * k0), H = Math.round(sh * k0);
+  const full = rcCanvas(W, H); full.getContext("2d").drawImage(src, 0, 0, W, H);
+  try { if(src.close) src.close(); } catch(e){}
+  /* a small grey copy to look for the paper */
+  const gs = 96 / Math.max(W, H), gw = Math.max(8, Math.round(W * gs)), gh = Math.max(8, Math.round(H * gs));
+  const small = rcCanvas(gw, gh), sx = small.getContext("2d", { willReadFrequently: true });
+  sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = "high";
+  /* step down in halves first so the small copy is a true average (a single big shrink skips pixels and print turns to speckle) */
+  let step = full, cw = W, ch = H;
+  while(cw > gw * 2.2){ const nw = Math.max(gw, Math.round(cw / 2)), nh = Math.max(gh, Math.round(ch / 2)); const c = rcCanvas(nw, nh); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(step, 0, 0, nw, nh); step = c; cw = nw; ch = nh; }
+  sx.drawImage(step, 0, 0, gw, gh);
+  const px = sx.getImageData(0, 0, gw, gh).data, g = new Uint8Array(gw * gh);
+  for(let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (px[i] * 77 + px[i + 1] * 150 + px[i + 2] * 29) >> 8;
+  const box = rcFindPaper(g, gw, gh);
+  const cx = box ? Math.round(box.x * W) : 0, cy = box ? Math.round(box.y * H) : 0, cW = box ? Math.round(box.w * W) : W, cH = box ? Math.round(box.h * H) : H;
+  const cut = (y0, h0, side, q) => { const k = Math.min(1, side / Math.max(cW, h0)), c = rcCanvas(cW * k, h0 * k), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(full, cx, cy + y0, cW, h0, 0, 0, c.width, c.height); return rcToBlob(c, q); };
+  const plan = rcPlanParts(cW, cH, opt.force), parts = [];
+  const one = opt.partsOnly ? null : await cut(0, cH, RC_IMG.LONG_SIDE);
+  let over = null;
+  if(plan.length > 1){
+    over = await cut(0, cH, RC_IMG.OVER_SIDE, 0.72);                             // the whole receipt first, then the close-ups
+    for(const p of plan) parts.push(await cut(Math.round(p.y * cH), Math.round(p.h * cH), RC_IMG.PART_SIDE));
+  }
+  if(opt.partsOnly){ full.width = full.height = 1; return { over, parts, crop: box }; }
+  const show = plan.length > 1 ? await cut(0, cH, RC_IMG.SHOW_SIDE) : one;
+  const kk = Math.min(1, RC_IMG.KEEP_SIDE / Math.max(W, H)), kc = rcCanvas(W * kk, H * kk), kx = kc.getContext("2d"); kx.imageSmoothingQuality = "high"; kx.drawImage(full, 0, 0, kc.width, kc.height);
+  const keep = await rcToBlob(kc, 0.8);
+  full.width = full.height = 1;                                                  // let the large canvas go (phones are short on picture memory)
+  return { keep, show, one, over, parts, w: kc.width, h: kc.height, crop: box, big: cW * cH >= 1.4e6 };
+}
+
+/* ---------- Scan receipt: receipts that are not saved yet are kept on this device (v36) ----------
+   Storage "rts_receipts" in the browser: "jobs" holds what is on the review screen (the fields, what the
+   reader said), "files" holds the pictures. A receipt is written here as soon as it is chosen and is removed
+   the moment it is saved as an expense or discarded. So closing the app, or having no signal, loses nothing:
+   the receipts are back, as they were, the next time the app is opened.
+   If this storage can't be used, scanning works exactly as before, in memory only. */
+const RC_KEEP = { db: null, opening: null, fails: 0, off: false, timers: {}, jobs: {}, chain: Promise.resolve(), restoredFor: "", restoring: null };
+
+function rcKeepDb(){
+  if(RC_KEEP.off) return Promise.reject(new Error("storage is off"));
+  if(RC_KEEP.db) return Promise.resolve(RC_KEEP.db);
+  if(RC_KEEP.opening) return RC_KEEP.opening;
+  RC_KEEP.opening = new Promise((res, rej) => {
+    let settled = false;
+    const fail = e => { if(settled) return; settled = true; RC_KEEP.opening = null; if(++RC_KEEP.fails >= 3) RC_KEEP.off = true; rej(e || new Error("storage unavailable")); };
+    const timer = setTimeout(() => fail(new Error("storage did not answer")), 5000);                     // a scan never waits on storage
+    try {
+      const rq = indexedDB.open("rts_receipts", 1);
+      rq.onupgradeneeded = () => { const db = rq.result; if(!db.objectStoreNames.contains("jobs")) db.createObjectStore("jobs"); if(!db.objectStoreNames.contains("files")) db.createObjectStore("files"); };
+      rq.onerror = () => { clearTimeout(timer); fail(rq.error); };
+      rq.onsuccess = () => {
+        clearTimeout(timer); const db = rq.result;
+        if(settled){ try { db.close(); } catch(e){} return; }
+        settled = true; RC_KEEP.opening = null; RC_KEEP.fails = 0; RC_KEEP.db = db;
+        db.onversionchange = () => { try { db.close(); } catch(e){} if(RC_KEEP.db === db) RC_KEEP.db = null; };
+        db.onclose = () => { if(RC_KEEP.db === db) RC_KEEP.db = null; };
+        res(db);
+      };
+    } catch(e){ clearTimeout(timer); fail(e); }
+  });
+  return RC_KEEP.opening;
+}
+/* One transaction. work(tx, set) does its puts, gets and deletes and may call set(value); the promise gives
+   that value once everything has really been written. */
+function rcKeepRun(stores, mode, work){
+  return rcKeepDb().then(db => new Promise((res, rej) => {
+    let out, tx;
+    try { tx = db.transaction(stores, mode); } catch(e){ if(RC_KEEP.db === db) RC_KEEP.db = null; rej(e); return; }
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error || new Error("storage error"));
+    tx.onabort = () => rej(tx.error || new Error("storage stopped"));
+    try { work(tx, v => { out = v; }); } catch(e){ try { tx.abort(); } catch(_){} rej(e); }
+  }));
+}
+/* Writes happen one after the other, in the order they were asked for (a delete can never be overtaken by an
+   older write). A failed write is noted and never stops the scan. */
+function rcKeepQueue(task){
+  const run = () => Promise.resolve().then(task).catch(e => { console.warn("receipt storage:", (e && e.message) || e); return false; });
+  RC_KEEP.chain = RC_KEEP.chain.then(run, run);
+  return RC_KEEP.chain;
+}
+function rcKeepKey(id, page, name){ return id + "/" + page + "/" + name; }
+async function rcKeepPutFile(id, page, name, blob){
+  if(!blob) return false;
+  const b = await blob.arrayBuffer();                                                                    // plain bytes: every browser stores these reliably
+  await rcKeepRun(["files"], "readwrite", tx => { tx.objectStore("files").put({ b: b, t: blob.type || "" }, rcKeepKey(id, page, name)); });
+  return true;
+}
+async function rcKeepGetFile(id, page, name){
+  try {
+    const v = await rcKeepRun(["files"], "readonly", (tx, set) => { const rq = tx.objectStore("files").get(rcKeepKey(id, page, name)); rq.onsuccess = () => set(rq.result || null); });
+    if(!v || !v.b) return null;
+    return new Blob([v.b], { type: v.t || "" });
+  } catch(e){ return null; }
+}
+
+/* What is written for one receipt (everything except the pictures themselves). */
+function rcKeepMeta(job){
+  const st = job.state === "ready" ? "ready" : job.state === "wait" ? "wait" : "prep";                   // a reading that was under way is simply done again
+  return JSON.parse(JSON.stringify({
+    v: 1, id: job.id, uid: job.uid || rcUid(), n: job.n || 0, at: job.at || Date.now(), pid: job.pid || "", name: job.name || "", state: st,
+    f: job.f, flags: Array.from(job.flags || []), seen: Array.from(job.seen || []), notes: job.notes || [], okd: job.okd || {}, sec: job.sec || {},
+    res: job.res || null, read0: job.read0 || null, err: job.err || null, pending: job.pending || null,
+    manual: !!job.manual, noDate: !!job.noDate, sent: job.sent || "", looked: !!job.looked, page: job.page || 0, tries: job.tries || 0,
+    raw: (job.src || []).length || (job.rawKept ? 1 : 0),
+    pages: (job.files || []).map(pg => ({ kind: pg.kind, mime: pg.mime, w: pg.w || 0, h: pg.h || 0, big: !!pg.big, pages: pg.pages || 1, path: pg.path || "", upOk: pg.upOk === true,
+      one: !!(pg.one && pg.one !== pg.keep), show: !!(pg.show && pg.show !== pg.one && pg.show !== pg.keep), over: !!pg.over, parts: (pg.parts || []).length, file: !!pg.fileKept }))
+  }));
+}
+function rcKeepGone(job){ return !job || job.dead || job.state === "saved"; }
+/* A receipt was just chosen: note it and keep the original picture, so it can still be made ready and read after a restart. */
+function rcKeepNew(job, file){
+  if(RC_KEEP.off || !rcUid()) return;
+  job.uid = rcUid(); RC_KEEP.jobs[job.id] = job;
+  rcKeepQueue(async () => {
+    if(rcKeepGone(job)) return;
+    await rcKeepRun(["jobs"], "readwrite", tx => { tx.objectStore("jobs").put(rcKeepMeta(job), job.id); });
+    if(file && file.size <= 25e6){ await rcKeepPutFile(job.id, 0, "file", file); if(job.files[0]) job.files[0].fileKept = true; else job.rawKept = true; }
+    if(rcKeepGone(job)){ await rcKeepErase(job.id); return; }
+    await rcKeepRun(["jobs"], "readwrite", tx => { tx.objectStore("jobs").put(rcKeepMeta(job), job.id); });
+    job.kept = true;
+    try { if(typeof rcBanSync === "function") rcBanSync(job); } catch(e){}
+  });
+}
+/* A picture has been made ready (or added): keep what is stored, shown and sent. */
+function rcKeepPage(job, k, file){
+  if(RC_KEEP.off || !rcUid() || !job.uid) return;
+  const pg = job.files[k]; if(!pg) return;
+  rcKeepQueue(async () => {
+    if(rcKeepGone(job)) return;
+    if(k === 0 && job.rawKept){ pg.fileKept = true; job.rawKept = false; }
+    if(pg.kind !== "image" && pg.fileKept){                                          // a PDF (or a photo kept as it is) is its own original: no second copy
+      await rcKeepRun(["files"], "readwrite", tx => { tx.objectStore("files").delete(rcKeepKey(job.id, k, "file")); }); pg.fileKept = false;
+    }
+    if(k > 0 && file && pg.kind === "image" && file.size <= 25e6){ await rcKeepPutFile(job.id, k, "file", file); pg.fileKept = true; }
+    await rcKeepPutFile(job.id, k, "keep", pg.keep);
+    if(pg.one && pg.one !== pg.keep) await rcKeepPutFile(job.id, k, "one", pg.one);
+    if(pg.show && pg.show !== pg.one && pg.show !== pg.keep) await rcKeepPutFile(job.id, k, "show", pg.show);
+    if(pg.over) await rcKeepPutFile(job.id, k, "over", pg.over);
+    for(let i = 0; i < (pg.parts || []).length; i++) await rcKeepPutFile(job.id, k, "p" + i, pg.parts[i]);
+    if(rcKeepGone(job)){ await rcKeepErase(job.id); return; }
+    await rcKeepRun(["jobs"], "readwrite", tx => { tx.objectStore("jobs").put(rcKeepMeta(job), job.id); });
+    job.kept = true;
+    try { if(typeof rcBanSync === "function") rcBanSync(job); } catch(e){}
+  });
+}
+/* The fields changed: write them shortly (typing doesn't write on every key). */
+function rcKeepSoon(job){
+  if(RC_KEEP.off || rcKeepGone(job) || !job.uid) return;
+  clearTimeout(RC_KEEP.timers[job.id]);
+  RC_KEEP.timers[job.id] = setTimeout(() => { delete RC_KEEP.timers[job.id]; rcKeepWrite(job); }, 350);
+}
+function rcKeepWrite(job){
+  if(RC_KEEP.off || rcKeepGone(job) || !job.uid) return;
+  clearTimeout(RC_KEEP.timers[job.id]); delete RC_KEEP.timers[job.id];
+  rcKeepQueue(async () => { if(rcKeepGone(job)) return; await rcKeepRun(["jobs"], "readwrite", tx => { tx.objectStore("jobs").put(rcKeepMeta(job), job.id); }); });
+}
+function rcKeepFlush(){ Object.keys(RC_KEEP.timers).forEach(id => { const job = RC_KEEP.jobs[id]; clearTimeout(RC_KEEP.timers[id]); delete RC_KEEP.timers[id]; if(job) rcKeepWrite(job); }); }
+/* The receipt has been read: the original picture is no longer needed here (what is stored, shown and sent stays). */
+function rcKeepForgetOriginals(job){
+  if(RC_KEEP.off || !job.uid) return;
+  const ks = (job.files || []).map((pg, k) => pg.fileKept ? k : -1).filter(k => k >= 0); if(!ks.length) return;
+  ks.forEach(k => { job.files[k].fileKept = false; });
+  rcKeepQueue(async () => { await rcKeepRun(["files"], "readwrite", tx => { ks.forEach(k => tx.objectStore("files").delete(rcKeepKey(job.id, k, "file"))); }); });
+}
+async function rcKeepErase(id){
+  await rcKeepRun(["jobs", "files"], "readwrite", tx => { tx.objectStore("jobs").delete(id); tx.objectStore("files").delete(IDBKeyRange.bound(id + "/", id + "/\uffff")); });
+}
+/* Saved as an expense, or discarded: nothing of it stays here. */
+function rcKeepDrop(id){
+  clearTimeout(RC_KEEP.timers[id]); delete RC_KEEP.timers[id]; delete RC_KEEP.jobs[id];
+  if(RC_KEEP.off) return Promise.resolve();
+  return rcKeepQueue(() => rcKeepErase(id));
+}
+async function rcKeepList(){
+  return rcKeepRun(["jobs", "files"], "readonly", (tx, set) => {
+    const out = { metas: [], keys: [] }; set(out);
+    const a = tx.objectStore("jobs").getAll(); a.onsuccess = () => { out.metas = a.result || []; };
+    const b = tx.objectStore("files").getAllKeys(); b.onsuccess = () => { out.keys = (b.result || []).map(String); };
+  });
+}
+try {
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") rcKeepFlush(); });
+  window.addEventListener("pagehide", rcKeepFlush);
+} catch(e){}
+
+/* ---------- Scan receipt: receipts being worked on ---------- */
+function rcCur(){ return RC.jobs[RC.at] || null; }
+function rcLeft(){ return RC.jobs.filter(j => j.state !== "saved").length; }
+function rcApi(){ return (window.ET && ET.rc) || null; }
+function rcNewForm(pid){ return { vendor: "", date: rcToday(), total: null, subtotal: null, tax: null, tip: 0, discount: 0, refund: false, category: "Materials", catNew: "", pid: pid || "", planned: true, desc: "", no: "", pay: "", items: [], split: false, parts: [], mode: "items" }; }
+function rcBad(res){ const c = (res && res.checks) || {}; return (c.sum === false ? 1 : 0) + (c.items === false ? 1 : 0) + (res && res.data && res.data.total == null ? 1 : 0); }
+
+/* The Scan receipt button in the Expense tracker. */
+function rcScan(){
+  const api = rcApi(); if(!api) return;
+  if(rcLeft()){ rcOpen(); return; }                                              // receipts still waiting: pick up where it was left
+  const p = api.curr(); if(!p){ try { api.toast("Open a project first"); } catch(e){} return; }
+  RC.pid = p.id; rcPick("new");
+}
+/* Where the picture comes from. On a phone or tablet a small sheet offers the camera or the photo library
+   (the same two choices as everywhere else in the app); on a computer the file window opens straight away.
+   mode "new": new receipts (several at once) · "page": one more picture of the receipt on screen. */
+function rcInput(id, camera){
+  let inp = document.getElementById(id);
+  if(!inp){
+    inp = document.createElement("input"); inp.type = "file"; inp.id = id; inp.accept = camera ? "image/*" : "image/*,application/pdf";
+    if(camera) inp.setAttribute("capture", "environment");
+    inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;"; inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;
+    inp.addEventListener("change", () => { const files = Array.from(inp.files || []), m = inp.dataset.mode; inp.value = ""; if(files.length) rcOnFiles(files, m); });
+    document.body.appendChild(inp);
+  }
+  return inp;
+}
+function rcIsTouch(){ try { return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches) || (typeof rtsIsIOS === "function" && rtsIsIOS()); } catch(e){ return false; } }
+function rcPick(mode){
+  mode = mode || "new";
+  if(!rcIsTouch()){ const inp = rcInput("rcFile", false); inp.dataset.mode = mode; inp.multiple = mode !== "page"; inp.click(); return; }
+  let sh = document.getElementById("rcStart");
+  if(!sh){
+    sh = document.createElement("div"); sh.id = "rcStart"; sh.className = "rc-start"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Scan receipt");
+    sh.addEventListener("click", e => {
+      const b = e.target.closest("[data-rs]"), a = b ? b.dataset.rs : (e.target === sh ? "x" : "");
+      if(!a) return;
+      if(a === "cam" || a === "lib"){ const inp = rcInput(a === "cam" ? "rcCam" : "rcFile", a === "cam"); inp.dataset.mode = sh.dataset.mode; inp.multiple = a === "lib" && sh.dataset.mode !== "page"; inp.click(); }
+      sh.classList.remove("on");
+    });
+    document.addEventListener("keydown", e => { if(e.key === "Escape" && sh.classList.contains("on")){ e.stopPropagation(); e.preventDefault(); sh.classList.remove("on"); } }, true);
+    window.addEventListener("popstate", () => sh.classList.remove("on")); window.addEventListener("hashchange", () => sh.classList.remove("on"));
+    document.body.appendChild(sh);
+  }
+  sh.dataset.mode = mode;
+  sh.innerHTML = `<div class="rc-start-card"><b>${mode === "page" ? "Add a page" : "Scan receipt"}</b>
+    <button type="button" class="rc-btn gold" data-rs="cam"><i class="ti ti-camera" aria-hidden="true"></i><span>Take a photo</span></button>
+    <button type="button" class="rc-btn" data-rs="lib"><i class="ti ti-photo-plus" aria-hidden="true"></i><span>${mode === "page" ? "Choose a photo" : "Choose photos or a PDF"}</span></button>
+    <p>${mode === "page" ? "Another photo of this same receipt: the rest of a long one, or the back." : "Fill the frame with the receipt, flat and in good light. A long receipt can go in as two or three photos."}</p>
+    <button type="button" class="rc-link" data-rs="x">Cancel</button></div>`;
+  sh.classList.add("on");
+}
+function rcOnFiles(files, mode){
+  files = files.filter(f => f && f.size > 0).slice(0, 20); if(!files.length) return;
+  if(mode === "page"){ const job = rcCur(); if(job && job.state !== "saved") rcAddPage(job, files[0]); return; }
+  const api = rcApi(), p = api && api.curr(), pid = (p && p.id) || RC.pid || "", first = RC.jobs.length;
+  for(const f of files){
+    const job = { id: rcUuid(), n: ++RC.n, at: Date.now(), pid, name: f.name || "receipt", src: [f], files: [], page: 0, state: "prep", f: rcNewForm(pid), flags: new Set(), seen: new Set(), notes: [], okd: {}, sec: {}, itOpen: -1 };
+    RC.jobs.push(job); rcKeepNew(job, f);                                           // kept on this device from this moment until it is saved or discarded
+  }
+  RC.at = first; RC.mode = "scan"; rcShow(); rcRender(); rcPump(); rcQueueFlush();
+}
+/* Two receipts are read at a time; the rest wait their turn. */
+function rcPump(){
+  while(RC.reading < 2){
+    const job = RC.jobs.find(j => j.state === "prep" && !j.busy && !j.dead); if(!job) break;
+    job.busy = true; RC.reading++;
+    rcProcess(job).catch(e => { if(e && e.code) console.warn("receipt:", e.message); else console.error("receipt:", e); rcFail(job, { code: (e && e.code) || "app", error: (e && e.code && e.message) || "Something went wrong with this one. Try again, or type it in." }); })
+      .then(() => { job.busy = false; RC.reading--; rcPump(); });
+  }
+}
+async function rcProcess(job){
+  for(const file of job.src.splice(0)){
+    const pg = await rcPage(file); if(job.dead) return;
+    pg.fileKept = !!job.rawKept && !job.files.length;
+    job.files.push(pg); rcKeepPage(job, job.files.length - 1, file); rcUpload(job, pg, job.files.length - 1); rcTouch(job);
+  }
+  await rcReadFlow(job);
+}
+/* One photo or PDF made ready: what is kept, what is shown and what is sent. */
+async function rcPage(file){
+  const type = (file.type || "").toLowerCase(), name = (file.name || "").toLowerCase();
+  if(type === "application/pdf" || /\.pdf$/.test(name)) return rcPagePdf(file);
+  try { const p = await rcPrepare(file); return Object.assign(p, { file, kind: "image", mime: "image/jpeg", showUrl: URL.createObjectURL(p.show) }); }
+  catch(e){
+    if((/hei[cf]/.test(type) || /\.hei[cf]$/.test(name)) && file.size <= 8e6)       // an iPhone format this browser can't draw: the reader still can
+      return { file, kind: "raw", mime: /heif/.test(type + name) ? "image/heif" : "image/heic", keep: file, show: null, showUrl: "", one: file, over: null, parts: [], w: 0, h: 0 };
+    throw Object.assign(new Error("That picture can't be opened here. Use a JPG or PNG photo, or type it in."), { code: "type" });
+  }
+}
+async function rcPagePdf(file){
+  if(file.size > 8.5e6) throw Object.assign(new Error("That PDF is too large to read. Use one under 8 MB, or type it in."), { code: "size" });
+  const blob = file.type === "application/pdf" ? file : new Blob([file], { type: "application/pdf" });
+  const pg = { file, kind: "pdf", mime: "application/pdf", keep: blob, show: null, showUrl: "", one: blob, over: null, parts: [], w: 0, h: 0, pages: 1 };
+  try {
+    if(window.pdfjsLib){
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; pg.pages = pdf.numPages;
+      const page = await pdf.getPage(1), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, 1500 / v1.width) });
+      const c = rcCanvas(vp.width, vp.height), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: x, viewport: vp }).promise;
+      pg.show = await rcToBlob(c, 0.85); pg.showUrl = URL.createObjectURL(pg.show); pg.w = c.width; pg.h = c.height;
+      try { pdf.destroy(); } catch(e){}
+    }
+  } catch(e){ console.warn("pdf preview:", e); }
+  return pg;
+}
+/* The photo goes to storage while the receipt is being read. */
+function rcUpload(job, pg, k){
+  const uid = rcUid(); if(!uid || !pg.keep){ pg.up = Promise.resolve(false); pg.upOk = false; return; }
+  const ext = pg.kind === "pdf" ? "pdf" : pg.kind === "raw" ? (pg.mime === "image/heif" ? "heif" : "heic") : "jpg";
+  pg.path = uid + "/" + job.id + (k ? "-" + (k + 1) : "") + "." + ext;
+  const put = () => cpStoragePut(RC_BUCKET, pg.path, pg.keep, pg.mime).then(() => true);
+  pg.up = put().catch(() => new Promise(r => setTimeout(r, 1500)).then(put)).catch(e => { console.warn("receipt photo:", e && e.message); return false; });
+  pg.up.then(ok => { pg.upOk = ok === true; rcBanSync(job); rcKeepSoon(job); });
+}
+/* "The photo stays attached" is only said once the photo really is stored. */
+function rcPhotoNote(job){ return job.files.length && job.files.every(pg => pg.upOk === true) ? "The photo stays attached to the expense." : ""; }
+function rcBanSync(job){
+  if(!RC.open || RC.mode !== "scan" || rcCur() !== job || job.dead || !(job.manual || job.typing || job.state === "wait")) return;
+  const ban = document.getElementById("rcBan"); if(ban) ban.innerHTML = rcBanner(job);          // the notice only: the boxes being typed in are never touched
+}
+async function rcAddPage(job, file){
+  if(job.files.length >= 5){ rcToast("Five pictures is the most for one receipt"); return; }
+  job.state = "prep"; job.busy = true; job.note = "Adding the picture…"; job.typing = false; job.pending = null; rcTouch(job);
+  try {
+    const pg = await rcPage(file); if(job.dead) return;
+    job.files.push(pg); job.page = job.files.length - 1; rcKeepPage(job, job.files.length - 1, file); rcUpload(job, pg, job.files.length - 1); job.looked = true;
+    await rcReadFlow(job);
+  } catch(e){ console.error("receipt page:", e); job.state = "ready"; rcTouch(job); rcToast((e && e.code && e.message) || "That picture couldn't be added"); }
+  finally { job.busy = false; }
+}
+async function rcRead(job, closer){
+  job.state = "reading"; job.err = null; job.note = closer ? "Taking a closer look…" : ""; job.tries = (job.tries || 0) + 1; rcTouch(job); rcKeepWrite(job);
+  const pages = job.files, imgs = []; let layout = "pages";
+  if(pages.length === 1){
+    const p = pages[0], cl = closer ? job.closeups : (p.parts && p.parts.length ? p : null);
+    if(cl){ layout = "closeups"; for(const b of [cl.over].concat(cl.parts)) imgs.push({ data: await rcBlob64(b), mime: "image/jpeg" }); }
+    else imgs.push({ data: await rcBlob64(p.one), mime: p.mime });
+  } else for(const p of pages.slice(0, 5)) imgs.push({ data: await rcBlob64(p.one), mime: p.mime });
+  job.sent = layout === "closeups" ? "parts" : pages.length > 1 ? "pages" : "one";
+  const api = rcApi();
+  const res = await rcCall({ action: "read", images: imgs, layout, categories: api ? api.categories() : [] });
+  job.tries = 0;                                                                   // it answered (a reading, or a plain "couldn't"): only a reading cut short by the app closing counts
+  return res;
+}
+async function rcReadFlow(job){
+  if(job.dead) return;
+  if(!job.files.length){ rcFail(job, { code: "type", error: "That file couldn't be used." }); return; }
+  let res = await rcRead(job); if(job.dead) return;
+  /* numbers that don't add up on a photo read in one piece: look again, closer */
+  const p0 = job.files[0];
+  if(res.ok && rcBad(res) && !(res.data && res.data.incomplete) && job.sent === "one" && job.files.length === 1 && p0.kind === "image" && p0.big && !job.looked){
+    job.looked = true;
+    try {
+      const orig = p0.file || (p0.fileKept ? await rcKeepGetFile(job.id, 0, "file") : null);          // after a restart the original picture comes from this device
+      const cl = orig ? await rcPrepare(orig, { force: 3, partsOnly: true }) : null;
+      if(cl && cl.parts.length > 1 && !job.dead){ job.closeups = cl; const again = await rcRead(job, true); if(again.ok && rcBad(again) < rcBad(res)) res = again; job.closeups = null; }
+    } catch(e){ console.warn("closer look:", e); }
+    if(job.dead) return;
+  }
+  if(job.typing){                                                                   // typing it in already: offer the reading, never touch the boxes
+    if(res.ok){ job.pending = res; if(RC.open && RC.mode === "scan" && rcCur() === job){ const ban = document.getElementById("rcBan"); if(ban) ban.innerHTML = rcBanner(job); } rcRenderStrip(); rcKeepSoon(job); }
+    return;
+  }
+  if(res.ok) rcFill(job, res); else if(res.code === "net") rcWait(job); else rcFail(job, res);
+}
+/* No signal: the receipt stays where it is (and on this device) and is read as soon as there is a connection. */
+function rcWait(job){
+  if(job.dead) return;
+  job.state = "wait"; job.err = null; job.manual = false; job.note = "";
+  RC.waitDelay = Math.min((RC.waitDelay || 7500) * 2, 120000);                      // 15 s, 30 s, 1 min, then every 2 min
+  rcTouch(job); rcToolbarSync(); rcWaitArm();
+}
+function rcWaitArm(){
+  clearTimeout(RC.waitT); RC.waitT = 0;
+  if(RC.jobs.some(j => j.state === "wait" && !j.dead && !j.hold)) RC.waitT = setTimeout(rcWaitTick, RC.waitDelay || 15000);
+}
+/* Try one waiting receipt; when it gets through, rcFill starts the rest. */
+function rcWaitTick(){
+  RC.waitT = 0;
+  const w = RC.jobs.filter(j => j.state === "wait" && !j.dead && !j.busy && !j.hold); if(!w.length) return;
+  if(typeof navigator !== "undefined" && navigator.onLine === false){ rcWaitArm(); return; }            // the "online" event starts them
+  w[0].state = "prep"; w[0].note = "Reading the receipt…"; rcTouch(w[0]); rcPump();
+}
+/* The connection is back: read everything that was waiting, and send up the photos that couldn't go. */
+function rcWaitAll(){
+  let any = false;
+  RC.jobs.forEach(j => { if(j.state === "wait" && !j.dead && !j.busy && !j.hold){ j.state = "prep"; j.note = "Reading the receipt…"; any = true; } });
+  clearTimeout(RC.waitT); RC.waitT = 0;
+  if(any){ if(RC.open && RC.mode === "scan") rcRender(); rcPump(); }
+}
+function rcOnline(){
+  RC.waitDelay = 7500;
+  try { rcRestore(); } catch(e){}
+  RC.jobs.forEach(j => { if(j.dead || j.state === "saved") return; (j.files || []).forEach((pg, k) => { if(pg.upOk === false && pg.keep) rcUpload(j, pg, k); }); });
+  rcWaitAll(); rcQueueFlush();
+}
+try { window.addEventListener("online", rcOnline); } catch(e){}
+function rcFail(job, res){
+  if(job.dead) return;
+  job.state = "ready"; job.manual = true; job.err = { code: (res && res.code) || "api", error: (res && res.error) || "That receipt couldn't be read. Try again, or type it in." };
+  job.sec = { items: false, more: false }; rcTouch(job);
+}
+/* The reader's answer goes into the form. */
+function rcFill(job, res){
+  const d = res.data || {}, f = job.f, api = rcApi();
+  f.vendor = d.vendor || ""; f.total = d.total == null ? null : d.total; f.subtotal = d.subtotal == null ? null : d.subtotal; f.tax = d.tax == null ? null : d.tax;
+  f.tip = d.tip || 0; f.discount = d.discount || 0; f.refund = !!d.refund; f.no = d.no || ""; f.pay = d.pay || "";
+  f.desc = d.summary ? d.summary.charAt(0).toUpperCase() + d.summary.slice(1) : "";
+  f.items = (d.items || []).map(it => ({ d: it.d || "", q: it.q == null ? 1 : it.q, u: it.u == null ? null : it.u, t: it.t == null ? null : it.t, p: 0 }));
+  const flags = new Set((res.flags || []).map(k => ({ receipt_no: "no", payment: "pay" }[k] || k)));
+  job.noDate = !rcDateOk(d.date);
+  if(!job.noDate) f.date = d.date; else { f.date = rcToday(); flags.add("date"); }
+  const known = api ? api.categories() : [], mine = rcRecallCat(f.vendor);
+  f.category = (mine && known.indexOf(mine) >= 0 && mine) || (d.category && known.indexOf(d.category) >= 0 && d.category) || "Materials"; f.catNew = "";
+  f.split = false; f.parts = []; f.mode = "items";
+  job.flags = flags; job.seen = new Set(); job.okd = {}; job.ask = null;
+  job.notes = (res.notes || []).filter(n => !/^Subtotal .* makes |^The items add up to /.test(n));
+  if(job.noDate) job.notes.push("No date could be read, so today's date is filled in.");
+  job.res = { checks: res.checks || null, flags: res.flags || [], ms: res.ms || 0, pages: res.pages || 1 };
+  job.read0 = { vendor: f.vendor, date: f.date, total: f.total, subtotal: f.subtotal, tax: f.tax, no: f.no, pay: f.pay, category: f.category, n: f.items.length };
+  const c = rcChecks(rcFormNums(f));
+  job.sec = { items: flags.has("items") || c.itemsOk === false, more: ["subtotal", "tax", "no", "pay"].some(k => flags.has(k)) || c.sumOk === false };
+  job.manual = false; job.err = null; job.typing = false; job.pending = null; job.itOpen = -1; job.state = "ready";
+  rcKeepForgetOriginals(job); RC.waitDelay = 7500;
+  rcTouch(job); rcKeepWrite(job);
+  if(RC.jobs.some(j => j.state === "wait" && !j.dead && !j.hold)) rcWaitAll();      // one got through: the others that were waiting for signal go next
+}
+function rcFormNums(f){ return { items: f.items.map(it => ({ t: rcNum(it.t) })), subtotal: rcNum(f.subtotal), tax: rcNum(f.tax), tip: rcNum(f.tip) || 0, discount: rcNum(f.discount) || 0, total: rcNum(f.total) }; }
+function rcCatOf(f){ return f.category === "__new" ? ((f.catNew || "").trim() || "Other") : (f.category || "Other"); }
+/* A change in a receipt that is on screen redraws it; one in the background only updates its thumbnail. */
+function rcTouch(job){ rcKeepSoon(job); if(!RC.open || RC.mode !== "scan") return; if(rcCur() === job) rcRender(); else rcRenderStrip(); }
+
+/* ---------- the screen ---------- */
+function rcEnsure(){
+  let el = document.getElementById("rcApp"); if(el) return el;
+  el = document.createElement("div"); el.id = "rcApp"; el.className = "rc"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Scan receipt");
+  el.innerHTML = `<header class="rc-top"><button type="button" class="rc-ib" data-rc="close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="rc-head"><b id="rcTtl">Scan receipt</b><span id="rcSub"></span></div>
+    <button type="button" class="rc-ib" data-rc="more" id="rcMore" aria-label="Scan another receipt"><i class="ti ti-camera-plus" aria-hidden="true"></i></button></header>
+    <div class="rc-strip" id="rcStrip"></div>
+    <div class="rc-body"><section class="rc-pane" id="rcPane"></section><section class="rc-form" id="rcForm"></section></div>
+    <footer class="rc-foot" id="rcFoot"></footer><div class="rc-toast" id="rcToast" role="status" aria-live="polite"></div>`;
+  el.addEventListener("click", rcOnClick);
+  el.addEventListener("input", rcOnInput);
+  el.addEventListener("change", rcOnChange);
+  el.addEventListener("focusin", rcOnFocus);
+  document.body.appendChild(el);
+  const nav = () => { if(RC.open) rcHide(); };                                     // leaving the page (back, sidebar) puts the screen away; unsaved receipts wait
+  window.addEventListener("popstate", nav); window.addEventListener("hashchange", nav);
+  document.addEventListener("keydown", e => {
+    if(e.key !== "Escape" || !RC.open) return;
+    if(document.getElementById("brandedDialog") || (typeof rtsViewerIsOpen === "function" && rtsViewerIsOpen())) return;
+    e.preventDefault(); rcClose();
+  });
+  return el;
+}
+function rcShow(){ const el = rcEnsure(); el.classList.add("on"); document.documentElement.classList.add("rc-open"); RC.open = true; rcToolbarSync(); }
+function rcToastOff(){ const t = document.getElementById("rcToast"); if(t) t.classList.remove("on"); clearTimeout(RC.toastT); }
+function rcHide(){
+  const el = document.getElementById("rcApp"); if(el) el.classList.remove("on"); rcToastOff();
+  document.documentElement.classList.remove("rc-open"); RC.open = false;
+  if(RC.mode === "view"){ rcViewDrop(); RC.mode = "scan"; }
+  rcToolbarSync();
+}
+function rcOpen(){
+  if(!rcLeft()) return;
+  RC.mode = "scan"; if(!rcCur() || rcCur().state === "saved") RC.at = Math.max(0, RC.jobs.findIndex(j => j.state !== "saved"));
+  rcShow(); rcRender(); rcQueueFlush();
+}
+function rcReset(){
+  RC.jobs.forEach(j => { j.dead = true; rcKeepDrop(j.id); (j.files || []).forEach(pg => { if(pg.showUrl){ try { URL.revokeObjectURL(pg.showUrl); } catch(e){} } }); });
+  RC.jobs = []; RC.at = 0; clearTimeout(RC.waitT); RC.waitT = 0;
+}
+async function rcClose(){
+  if(RC.mode === "view"){ rcHide(); return; }
+  const n = rcLeft();
+  if(n){
+    const drop = await brandedConfirm(n === 1 ? "This receipt isn't saved yet." : n + " receipts aren't saved yet.", { title: "Not saved", confirmLabel: "Discard", cancelLabel: "Keep for later", destructive: true });
+    if(drop) rcReset();
+  } else rcReset();
+  rcHide();
+}
+function rcToast(msg){
+  const t = document.getElementById("rcToast"); if(!t) return;
+  t.textContent = msg; t.classList.add("on"); clearTimeout(RC.toastT); RC.toastT = setTimeout(() => t.classList.remove("on"), 2200);
+}
+function rcProjects(){ const api = rcApi(), db = api ? api.db() : { projects: [] }; return (db.projects || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); }
+function rcProjectName(pid){ const p = rcProjects().find(x => x.id === pid); return p ? (p.name || "Untitled project") : ""; }
+
+function rcRender(){
+  if(!RC.open) return;
+  if(RC.mode === "view"){ rcRenderView(); return; }
+  const job = rcCur(); if(!job){ rcHide(); return; }
+  document.getElementById("rcTtl").textContent = "Scan receipt";
+  document.getElementById("rcSub").textContent = RC.jobs.length > 1 ? (RC.at + 1) + " of " + RC.jobs.length : rcProjectName(job.f.pid);
+  document.getElementById("rcMore").style.display = "";
+  rcRenderStrip(); rcRenderPane(); rcRenderForm(); rcRenderFoot();
+}
+function rcJobTone(job){
+  if(job.state === "saved") return "done";
+  if(job.state === "wait") return "wait";
+  if(job.state !== "ready") return "busy";
+  if(job.manual) return "bad";
+  return rcProblems(job).length || rcUnseen(job).length ? "warn" : "ok";
+}
+function rcRenderStrip(){
+  const el = document.getElementById("rcStrip"); if(!el) return;
+  if(RC.mode !== "scan" || RC.jobs.length < 2){ el.classList.remove("on"); el.innerHTML = ""; return; }
+  const icon = { done: "ti-checks", busy: "ti-loader-2", wait: "ti-wifi-off", bad: "ti-pencil", warn: "ti-alert-triangle", ok: "ti-check" };
+  el.classList.add("on");
+  el.innerHTML = RC.jobs.map((j, i) => { const tone = rcJobTone(j), u = j.files[0] && j.files[0].showUrl;
+    return `<button type="button" class="rc-th ${tone}${i === RC.at ? " cur" : ""}" data-rc="go" data-i="${i}" aria-label="Receipt ${i + 1}${tone === "done" ? ", saved" : ""}"${tone === "done" ? " disabled" : ""}${u ? ` style="background-image:url('${u}')"` : ""}><i class="ti ${icon[tone]}" aria-hidden="true"></i></button>`; }).join("");
+}
+function rcRenderPane(){
+  const pane = document.getElementById("rcPane"), job = rcCur(); if(!pane || !job) return;
+  const pg = job.files[Math.min(job.page || 0, job.files.length - 1)] || null, busy = job.state === "prep" || job.state === "reading";
+  let inner;
+  if(pg && pg.showUrl) inner = `<img id="rcImg" src="${pg.showUrl}" alt="The receipt" data-rc="zoom">`;
+  else if(pg) inner = `<div class="rc-nopic"><div><i class="ti ${pg.kind === "pdf" ? "ti-file-type-pdf" : "ti-photo"}" style="font-size:34px;color:#8a8579" aria-hidden="true"></i><br>${pg.kind === "pdf" ? "PDF" + (pg.pages > 1 ? " · " + pg.pages + " pages" : "") : "No preview for this photo"}</div></div>`;
+  else inner = `<div class="rc-nopic">${busy ? "Getting the photo ready…" : "No photo"}</div>`;
+  const pages = job.files.length > 1 ? `<div class="rc-pages">${job.files.map((_, i) => `<button type="button" data-rc="pg" data-i="${i}" class="${i === (job.page || 0) ? "on" : ""}" aria-label="Picture ${i + 1}">${i + 1}</button>`).join("")}</div>` : "";
+  const tools = job.state === "saved" ? "" : `<div class="rc-pane-tools">
+      ${job.state === "ready" && job.files.length && job.files.length < 5 && job.files[0].kind !== "pdf" ? `<button type="button" class="rc-pt" data-rc="page" title="Add another photo of this same receipt"><i class="ti ti-plus" aria-hidden="true"></i>Add page</button>` : ""}
+      ${pg && (pg.showUrl || pg.keep) ? `<button type="button" class="rc-pt" data-rc="full" aria-label="Open the photo full screen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>` : ""}
+      <button type="button" class="rc-pt rc-min" data-rc="min" aria-label="Make the photo smaller or larger"><i class="ti ${pane.classList.contains("min") ? "ti-chevron-down" : "ti-chevron-up"}" aria-hidden="true"></i></button></div>`;
+  pane.innerHTML = `<div class="rc-pic" id="rcPic">${inner}</div>${pages}${tools}${busy && pg ? '<div class="rc-scanline"></div>' : ""}`;
+}
+
+/* ---------- what still needs a look ---------- */
+/* Arithmetic that doesn't work out right now (follows every edit). */
+function rcProblems(job){
+  const f = job.f, c = rcChecks(rcFormNums(f)), out = [];
+  if(c.sumOk === false) out.push({ key: "sum:" + [rcNum(f.subtotal), rcNum(f.tax), rcNum(f.tip) || 0, rcNum(f.total)].join("/"), fields: ["subtotal", "tax", "total"],
+    text: `Subtotal ${rcMoney(rcNum(f.subtotal))} + HST ${rcMoney(rcNum(f.tax))}${rcNum(f.tip) ? " + tip " + rcMoney(rcNum(f.tip)) : ""} makes ${rcMoney((rcNum(f.subtotal) || 0) + (rcNum(f.tax) || 0) + (rcNum(f.tip) || 0))}, not ${rcMoney(rcNum(f.total))}.` });
+  if(c.itemsOk === false) out.push({ key: "items:" + c.itemsNet + "/" + c.itemsWant, fields: ["items"],
+    text: `The items add up to ${rcMoney(c.itemsNet)}; the receipt says ${rcMoney(c.itemsWant)} (${rcMoney(Math.abs(c.itemsDiff))} ${c.itemsDiff > 0 ? "over" : "short"}).` });
+  return out;
+}
+/* Fields the reader wasn't sure of and nobody has looked at yet. */
+function rcUnseen(job){ return Array.from(job.flags || []).filter(k => !job.seen.has(k)); }
+function rcFlagged(job, key){
+  if(job.manual) return false;
+  if(job.flags.has(key) && !job.seen.has(key)) return true;
+  return rcProblems(job).some(p => p.fields.indexOf(key) >= 0);
+}
+function rcDup(job){
+  const api = rcApi(), f = job.f; if(!api || job.manual && rcNum(f.total) == null) return null;
+  return rcFindDuplicate(api.db(), { vendor: f.vendor, date: f.date, total: rcNum(f.total), no: f.no }, job.id);
+}
+function rcNiceDate(s){ if(!rcDateOk(s)) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }); }
+/* Questions asked once before saving. Each has a key so a changed number asks again. */
+function rcAsks(job){
+  const f = job.f, out = [], unseen = rcUnseen(job);
+  if(unseen.indexOf("date") >= 0) out.push({ key: "date:" + f.date, text: job.noDate && f.date === rcToday() ? "No date was read: today, " + rcNiceDate(f.date) + ", is filled in." : "Date read as " + rcNiceDate(f.date) + "." });
+  if(unseen.indexOf("total") >= 0) out.push({ key: "total:" + rcNum(f.total), text: "Total read as " + rcMoney(rcNum(f.total)) + "." });
+  if(unseen.indexOf("photo") >= 0) out.push({ key: "photo", text: "Part of the receipt may be missing from the photo." });
+  rcProblems(job).forEach(p => out.push({ key: p.key, text: p.fields[0] === "items" ? "The items don't add up to the receipt." : "Subtotal and HST don't add up to the total." }));
+  const d = rcDup(job); if(d) out.push({ key: "dup:" + d.expense.id, text: "Looks like one already saved in " + (d.project.name || "another project") + "." });
+  return out;
+}
+function rcBanner(job){
+  if(job.state === "prep") return `<div class="rc-ban read"><i class="ti ti-loader-2" aria-hidden="true"></i><div><b>${rcEsc(job.note || "Getting the photo ready…")}</b></div></div>`;
+  if(job.state === "reading") return `<div class="rc-ban read"><i class="ti ti-loader-2" aria-hidden="true"></i><div><b>${rcEsc(job.note || "Reading the receipt…")}</b>Store, date, every item, HST and total.<br><button type="button" class="rc-link" data-rc="type">Type it in instead</button></div></div>`;
+  if(job.state === "wait" && job.hold) return `<div class="rc-ban warn"><i class="ti ti-player-pause" aria-hidden="true"></i><div><b>Not read yet</b>Reading this receipt was cut short more than once, so it is waiting for you.<br><button type="button" class="rc-link" data-rc="again">Read it now</button> <button type="button" class="rc-link" data-rc="type" style="margin-left:14px">Type it in instead</button></div></div>`;
+  if(job.state === "wait") return `<div class="rc-ban warn"><i class="ti ti-wifi-off" aria-hidden="true"></i><div><b>No signal</b>${job.kept ? "This receipt is kept on this device and will be read when you're back online." : "This receipt will be read when you're back online, as long as the app stays open."}<br><button type="button" class="rc-link" data-rc="again">Try now</button> <button type="button" class="rc-link" data-rc="type" style="margin-left:14px">Type it in instead</button></div></div>`;
+  if(job.pending) return `<div class="rc-ban ok"><i class="ti ti-sparkles" aria-hidden="true"></i><div><b>The reading is ready</b><button type="button" class="rc-link" data-rc="use">Use it</button></div></div>`;
+  if(job.typing && job.busy) return `<div class="rc-ban"><i class="ti ti-pencil" aria-hidden="true"></i><div><b>Type it in</b>${rcPhotoNote(job)}</div></div>`;
+  if(job.manual){
+    const e = job.err || {}, again = job.files.length && ["key", "limit", "type", "size", "auth"].indexOf(e.code) < 0;
+    return `<div class="rc-ban ${job.err ? "bad" : ""}"><i class="ti ${job.err ? "ti-alert-circle" : "ti-pencil"}" aria-hidden="true"></i><div><b>${rcEsc(job.err ? e.error : "Type it in")}</b>${rcPhotoNote(job)}${again ? `<br><button type="button" class="rc-link" data-rc="again">Try reading it again</button>` : ""}</div></div>`;
+  }
+  const probs = rcProblems(job), unseen = rcUnseen(job), dup = rcDup(job), lines = probs.map(p => p.text).concat(job.notes.filter(n => /date|day and month/i.test(n) ? unseen.indexOf("date") >= 0 : /tax looks high/i.test(n) ? unseen.indexOf("tax") >= 0 : /missing from the photo/i.test(n) ? unseen.indexOf("photo") >= 0 : /total could not/i.test(n) ? unseen.indexOf("total") >= 0 : true));
+  let h = "";
+  if(dup) h += `<div class="rc-ban warn"><i class="ti ti-copy" aria-hidden="true"></i><div><b>Already saved?</b>${rcEsc(dup.expense.vendor || "This store")}, ${rcMoney(dup.expense.receipt ? dup.expense.receipt.total : dup.expense.amount)} on ${rcEsc(rcNiceDate(dup.expense.date))} is in ${rcEsc(dup.project.name || "another project")}.</div></div>`;
+  if(lines.length || unseen.length){
+    h += `<div class="rc-ban warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i><div><b>Check the highlighted ${unseen.length + probs.length === 1 ? "field" : "fields"}</b>${lines.length ? "<ul>" + lines.map(l => "<li>" + rcEsc(l) + "</li>").join("") + "</ul>" : ""}${unseen.indexOf("photo") >= 0 && job.files.length < 5 ? `<button type="button" class="rc-link" data-rc="page">Add the rest of the receipt</button>` : ""}</div></div>`;
+  } else {
+    const c = rcChecks(rcFormNums(job.f)), proven = c.itemsOk === true || c.sumOk === true;
+    h += proven ? `<div class="rc-ban ok"><i class="ti ti-circle-check" aria-hidden="true"></i><div><b>Read and checked</b>${c.itemsOk === true && c.sumOk === true ? "The items, HST and total all agree." : c.itemsOk === true ? "The items add up to the total." : "Subtotal and HST add up to the total."}</div></div>`
+      : `<div class="rc-ban"><i class="ti ti-eye" aria-hidden="true"></i><div><b>Give it a quick look</b>This receipt has nothing to check the total against.</div></div>`;
+  }
+  return h;
+}
+
+/* ---------- the form ---------- */
+function rcCatOptions(sel, withNew){
+  const api = rcApi(), std = api ? api.std : [], all = api ? api.categories() : [], extra = all.filter(c => std.indexOf(c) < 0);
+  const o = c => `<option value="${rcEsc(c)}"${c === sel ? " selected" : ""}>${rcEsc(c)}</option>`;
+  return std.map(o).join("") + (extra.length ? `<optgroup label="Previously used">${extra.map(o).join("")}</optgroup>` : "") + (sel && sel !== "__new" && all.indexOf(sel) < 0 ? o(sel) : "") + (withNew ? `<option value="__new"${sel === "__new" ? " selected" : ""}>＋ New category…</option>` : "");
+}
+function rcProjOptions(sel){ return rcProjects().map(p => `<option value="${rcEsc(p.id)}"${p.id === sel ? " selected" : ""}>${rcEsc(p.name || "Untitled project")}</option>`).join(""); }
+function rcF(job, key, label, inner, cls){ return `<label class="rc-f${cls ? " " + cls : ""}${rcFlagged(job, key) ? " flag" : ""}" data-k="${key}"><small>${label}<em>check</em></small>${inner}</label>`; }
+function rcItemsSummary(job){
+  const c = rcChecks(rcFormNums(job.f)), n = job.f.items.length;
+  if(!n) return { cls: "", head: "None read", line: "" };
+  const head = n + (n === 1 ? " item" : " items") + " · " + rcMoney(c.itemsSum);
+  if(c.itemsOk === true) return { cls: "ok", head, line: "✓ adds up" };
+  if(c.itemsOk === false) return { cls: "warn", head, line: rcMoney(Math.abs(c.itemsDiff)) + (c.itemsDiff > 0 ? " over" : " short") };
+  return { cls: "", head, line: "" };
+}
+function rcMoreSummary(f){
+  const bits = []; if(rcNum(f.subtotal) != null) bits.push("Subtotal " + rcMoney(rcNum(f.subtotal))); if(rcNum(f.tax) != null) bits.push("HST " + rcMoney(rcNum(f.tax)));
+  if(rcNum(f.tip)) bits.push("Tip " + rcMoney(rcNum(f.tip))); if(f.pay) bits.push(f.pay); if(f.refund) bits.push("Refund");
+  return bits.join(" · ") || "Subtotal, HST, receipt number";
+}
+function rcItemRow(job, i){
+  const f = job.f, it = f.items[i], t = rcNum(it.t), q = rcNum(it.q), u = rcNum(it.u), open = job.itOpen === i;
+  const sub = (q != null && q !== 1) || (u != null && t != null && !rcNear(u, t)) ? rcQty(q == null ? 1 : q) + " × " + (u == null ? "?" : rcMoney(u)) : "";
+  const pills = f.split ? `<span class="rc-pp" role="group" aria-label="Which part">${f.parts.map((_, k) => `<button type="button" data-rc="it-part" data-i="${i}" data-p="${k}" class="${(it.p || 0) === k ? "on" : ""}">${k + 1}</button>`).join("")}</span>` : "";
+  return `<div class="rc-it${open ? " open" : ""}" data-i="${i}"><div style="display:flex;align-items:center;gap:8px">
+      <button type="button" class="rc-it-row" data-rc="it" data-i="${i}"><span class="d"><b>${rcEsc(it.d) || "Item"}</b><small>${rcEsc(sub)}</small></span><span class="t${t != null && t < 0 ? " neg" : ""}">${t == null ? "?" : rcMoney(t)}</span></button>${pills}</div>
+    ${open ? `<div class="rc-it-ed"><label class="wide"><small>Item</small><input data-it="d" data-i="${i}" value="${rcEsc(it.d)}" autocomplete="off"></label>
+      <label><small>Qty</small><input data-it="q" data-i="${i}" inputmode="decimal" value="${rcEsc(it.q == null ? "" : rcQty(it.q))}" autocomplete="off"></label>
+      <label><small>Each</small><input data-it="u" data-i="${i}" inputmode="decimal" value="${rcEsc(rcPlain(rcNum(it.u)))}" autocomplete="off"></label>
+      <label><small>Total</small><input data-it="t" data-i="${i}" inputmode="decimal" value="${rcEsc(rcPlain(rcNum(it.t)))}" autocomplete="off"></label>
+      <button type="button" class="rc-del" data-rc="it-del" data-i="${i}"><i class="ti ti-trash" aria-hidden="true"></i>Remove item</button></div>` : ""}</div>`;
+}
+function rcItemsHtml(job){
+  const s = rcItemsSummary(job);
+  return job.f.items.map((_, i) => rcItemRow(job, i)).join("") + `<button type="button" class="rc-add" data-rc="it-add"><i class="ti ti-plus" aria-hidden="true"></i>Add an item</button>
+    <div class="rc-sumline ${s.cls}" id="rcSumline"><b>${rcEsc(s.head)}</b><span>${rcEsc(s.line)}</span></div>`;
+}
+/* Each part's amount: worked out from the items given to it, or as typed. */
+function rcPartAmounts(job){
+  const f = job.f, total = Math.abs(rcNum(f.total) || 0);
+  if(!f.split) return [total];
+  if(f.mode === "items") return rcSplitByItems(f.items.map(it => ({ t: rcNum(it.t) || 0, p: it.p || 0 })), f.parts.length, total);
+  return f.parts.map(p => rcR2(rcNum(p.amount) || 0));
+}
+function rcSplitHtml(job){
+  const f = job.f; if(!f.split) return "";
+  const am = rcPartAmounts(job), total = Math.abs(rcNum(f.total) || 0), sum = rcR2(am.reduce((a, b) => a + b, 0)), off = !rcNear(sum, total) || am.some(a => a < 0);
+  return f.parts.map((p, k) => `<div class="rc-part" data-p="${k}"><span class="n">${k + 1}</span>
+      <select data-pt="pid" data-p="${k}" aria-label="Project for part ${k + 1}">${rcProjOptions(p.pid)}</select>
+      <select data-pt="category" data-p="${k}" aria-label="Category for part ${k + 1}">${rcCatOptions(p.category, false)}</select>
+      <label class="amt"><input data-pt="amount" data-p="${k}" inputmode="decimal" value="${rcEsc(rcPlain(am[k]))}" aria-label="Amount for part ${k + 1}" autocomplete="off"></label>
+      ${f.parts.length > 2 ? `<button type="button" class="rm" data-rc="part-rm" data-p="${k}">Remove</button>` : "<span></span>"}</div>`).join("")
+    + (f.parts.length < 4 ? `<button type="button" class="rc-add" data-rc="part-add"><i class="ti ti-plus" aria-hidden="true"></i>Add a part</button>` : "")
+    + `<p class="rc-hint${off ? " warn" : ""}" id="rcSplitHint">${rcSplitHint(job, am, sum, total)}</p>`;
+}
+function rcSplitHint(job, am, sum, total){
+  const f = job.f;
+  if(am.some(a => a < 0)) return "That is more than the whole receipt (" + rcMoney(total) + ").";
+  if(!rcNear(sum, total)) return "The parts make " + rcMoney(sum) + "; the receipt is " + rcMoney(total) + ".";
+  if(f.mode === "items") return f.items.length ? "Tap 1, 2… beside each item above to choose its part. HST is shared in proportion." : "Type an amount for each part.";
+  return "Amounts typed by hand." + (f.items.length ? ` <button type="button" class="rc-link" data-rc="split-items">Use the items instead</button>` : "");
+}
+/* The split amounts and hint follow the numbers, in place. */
+function rcSplitSync(job){
+  const f = job.f, box = document.getElementById("rcSplit"); if(!box || !f.split) return;
+  const am = rcPartAmounts(job), total = Math.abs(rcNum(f.total) || 0), sum = rcR2(am.reduce((a, b) => a + b, 0)), off = !rcNear(sum, total) || am.some(a => a < 0);
+  box.querySelectorAll('input[data-pt="amount"]').forEach(inp => { if(document.activeElement !== inp) inp.value = rcPlain(am[+inp.dataset.p]); });
+  const hint = document.getElementById("rcSplitHint"); if(hint){ hint.className = "rc-hint" + (off ? " warn" : ""); hint.innerHTML = rcSplitHint(job, am, sum, total); }
+}
+function rcRenderForm(){
+  const el = document.getElementById("rcForm"), job = rcCur(); if(!el || !job) return;
+  const f = job.f, busy = job.state === "prep" || job.state === "reading" || job.state === "wait", keep = el.scrollTop, same = el.dataset.job === job.id;
+  const s = rcItemsSummary(job);
+  el.dataset.job = job.id;
+  el.innerHTML = `<div class="rc-in${busy ? " rc-sk" : ""}"><div id="rcBan">${rcBanner(job)}</div>
+    <div class="rc-grid">
+      ${rcF(job, "total", "Total paid", `<input id="rcTotal" data-f="total" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${rcEsc(rcPlain(rcNum(f.total)))}">`, "total wide")}
+      ${rcF(job, "date", "Date", `<input type="date" data-f="date" value="${rcEsc(f.date)}">`)}
+      ${rcF(job, "vendor", "Store", `<input data-f="vendor" autocomplete="off" placeholder="Store or supplier" value="${rcEsc(f.vendor)}">`)}
+      ${rcF(job, "category", "Category", `<select data-f="category">${rcCatOptions(f.category, true)}</select><input data-f="catNew" placeholder="Name this category" value="${rcEsc(f.catNew)}" style="margin-top:8px;${f.category === "__new" ? "" : "display:none"}" autocomplete="off">`)}
+      ${rcF(job, "pid", "Project", `<select data-f="pid">${rcProjOptions(f.pid)}</select>`)}
+      ${rcF(job, "desc", "Description", `<input data-f="desc" autocomplete="off" placeholder="What was this for?" value="${rcEsc(f.desc)}">`, "wide")}
+      <div class="rc-f wide"><small>Type</small><div class="rc-seg" role="group" aria-label="Planned or unplanned"><button type="button" data-rc="planned" data-v="1" class="${f.planned !== false ? "on" : ""}">Planned</button><button type="button" data-rc="planned" data-v="0" class="${f.planned === false ? "on" : ""}">Unplanned</button></div></div>
+    </div>
+    ${busy ? "" : `
+    <div class="rc-sec${job.sec.more ? " open" : ""}" id="rcSecMore"><button type="button" class="rc-sh" data-rc="sec" data-s="more"><b>Receipt details</b><span id="rcMoreSum">${rcEsc(rcMoreSummary(f))}</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
+      <div class="rc-sb"><div class="rc-grid">
+        ${rcF(job, "subtotal", "Subtotal", `<input data-f="subtotal" inputmode="decimal" autocomplete="off" value="${rcEsc(rcPlain(rcNum(f.subtotal)))}">`)}
+        ${rcF(job, "tax", "HST", `<input data-f="tax" inputmode="decimal" autocomplete="off" value="${rcEsc(rcPlain(rcNum(f.tax)))}">`)}
+        ${rcF(job, "no", "Receipt #", `<input data-f="no" autocomplete="off" value="${rcEsc(f.no)}">`)}
+        ${rcF(job, "pay", "Paid with", `<input data-f="pay" autocomplete="off" placeholder="Visa 1234, Debit, Cash" value="${rcEsc(f.pay)}">`)}
+        ${rcF(job, "tip", "Tip", `<input data-f="tip" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${rcEsc(rcNum(f.tip) ? rcPlain(rcNum(f.tip)) : "")}">`)}
+        <div class="rc-f"><small>Kind</small><div class="rc-seg" role="group" aria-label="Purchase or refund"><button type="button" data-rc="refund" data-v="0" class="${f.refund ? "" : "on"}">Purchase</button><button type="button" data-rc="refund" data-v="1" class="${f.refund ? "on" : ""}">Refund</button></div></div>
+      </div></div></div>
+    <div class="rc-sec${job.sec.items ? " open" : ""}${rcFlagged(job, "items") ? " flag" : ""}" id="rcSecItems"><button type="button" class="rc-sh" data-rc="sec" data-s="items"><b>Items</b><span id="rcItemsSum" class="${s.cls}">${rcEsc(s.head + (s.line ? " · " + s.line : ""))}</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
+      <div class="rc-sb" id="rcItems">${rcItemsHtml(job)}</div></div>
+    <div class="rc-sec open" id="rcSecSplit"><button type="button" class="rc-sh" data-rc="split" data-v="${f.split ? 0 : 1}" role="switch" aria-checked="${f.split ? "true" : "false"}"><b>Split this receipt</b><span>between jobs or categories</span><i class="rc-sw${f.split ? " on" : ""}" aria-hidden="true"></i></button>
+      <div class="rc-sb" id="rcSplit" style="display:${f.split ? "block" : "none"}">${rcSplitHtml(job)}</div></div>`}
+  </div>`;
+  el.scrollTop = same ? keep : 0;
+}
+function rcSaveLabel(job){
+  const f = job.f, total = rcNum(f.total), n = f.split ? rcPartAmounts(job).filter(a => a > 0).length : 1;
+  return (n > 1 ? "Save " + n + " expenses" : "Save expense") + (total ? " · " + rcMoney(f.refund ? -Math.abs(total) : total) : "");
+}
+function rcRenderFoot(){
+  const el = document.getElementById("rcFoot"), job = rcCur(); if(!el || !job) return;
+  const busy = job.state === "prep" || job.state === "reading" || job.state === "wait";
+  el.classList.toggle("asking", !!job.ask);
+  if(job.ask){
+    el.dataset.kind = "ask";
+    el.innerHTML = `<div class="rc-ask" id="rcAsk">${job.ask.map(a => rcEsc(a.text)).join(" ")}</div><button type="button" class="rc-btn ghost" data-rc="ask-no">Review</button><button type="button" class="rc-btn gold" data-rc="ask-yes" id="rcSaveBtn"><i class="ti ti-check" aria-hidden="true"></i><span>${job.ask.some(a => /^(sum|items|dup|photo)/.test(a.key)) ? "Save anyway" : "Looks right, save"}</span></button>`;
+    return;
+  }
+  let btn = el.dataset.kind === "save" ? document.getElementById("rcSaveBtn") : null;
+  if(!btn){
+    el.dataset.kind = "save";
+    el.innerHTML = `<button type="button" class="rc-btn ghost" data-rc="drop" aria-label="Remove this receipt" title="Remove this receipt"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      <button type="button" class="rc-btn gold" data-rc="save" id="rcSaveBtn"><i class="ti ti-check" aria-hidden="true"></i><span></span></button>`;
+    btn = document.getElementById("rcSaveBtn");
+  }
+  btn.disabled = !!(busy || job.saving || rcNum(job.f.total) == null || rcNum(job.f.total) === 0);
+  btn.querySelector("i").className = "ti " + (job.saving ? "ti-loader-2" : "ti-check");
+  btn.querySelector("span").textContent = job.saving ? "Saving…" : job.state === "wait" ? (job.hold ? "Not read yet" : "Waiting for signal") : busy ? "Reading…" : rcSaveLabel(job);
+}
+/* After an edit: update what depends on the numbers without redrawing the boxes being typed in. */
+function rcLive(job, opt){
+  opt = opt || {}; const root = document.getElementById("rcForm"); if(!root || rcCur() !== job) return;
+  job.ask = null;
+  const ban = document.getElementById("rcBan"); if(ban) ban.innerHTML = rcBanner(job);
+  root.querySelectorAll(".rc-f[data-k]").forEach(l => l.classList.toggle("flag", rcFlagged(job, l.dataset.k)));
+  const s = rcItemsSummary(job), is = document.getElementById("rcItemsSum"), sl = document.getElementById("rcSumline"), ms = document.getElementById("rcMoreSum"), si = document.getElementById("rcSecItems");
+  if(is){ is.className = s.cls; is.textContent = s.head + (s.line ? " · " + s.line : ""); }
+  if(sl){ sl.className = "rc-sumline " + s.cls; sl.innerHTML = `<b>${rcEsc(s.head)}</b><span>${rcEsc(s.line)}</span>`; }
+  if(si) si.classList.toggle("flag", rcFlagged(job, "items"));
+  if(ms) ms.textContent = rcMoreSummary(job.f);
+  if(job.f.split) rcSplitSync(job);
+  if(RC.jobs.length < 2) document.getElementById("rcSub").textContent = rcProjectName(job.f.pid);
+  rcRenderFoot(); rcRenderStrip();
+}
+
+/* ---------- taps and typing ---------- */
+/* Going into a highlighted box counts as having looked at it. */
+function rcOnFocus(e){
+  const job = rcCur(), lab = e.target.closest && e.target.closest(".rc-f[data-k]"); if(!job || !lab || RC.mode !== "scan" || job.state !== "ready") return;
+  const k = lab.dataset.k; if(job.flags.has(k) && !job.seen.has(k)){ job.seen.add(k); rcLive(job, { keepSplit: true }); rcKeepSoon(job); }
+}
+function rcOnInput(e){
+  const job = rcCur(), t = e.target; if(!job || RC.mode !== "scan" || job.state !== "ready") return;
+  rcKeepSoon(job);
+  const f = job.f;
+  if(t.dataset.f){
+    const k = t.dataset.f;
+    if(["total", "subtotal", "tax", "tip"].indexOf(k) >= 0) f[k] = t.value.trim() === "" ? null : (rcNum(t.value) == null ? f[k] : rcNum(t.value));
+    else f[k] = t.value;
+    if(job.flags.has(k)) job.seen.add(k);
+    if(k === "total" && f.split && f.mode === "manual"){ const b = rcSplitBalance(f.parts.map(p => rcNum(p.amount) || 0), Math.abs(rcNum(f.total) || 0), 0); f.parts.forEach((p, i) => p.amount = b.amounts[i]); }
+    rcLive(job);
+  } else if(t.dataset.it){
+    const it = f.items[+t.dataset.i]; if(!it) return; const k = t.dataset.it;
+    if(k === "d") it.d = t.value;
+    else {
+      it[k] = t.value.trim() === "" ? null : rcNum(t.value);
+      if(k !== "t" && rcNum(it.q) != null && rcNum(it.u) != null){ it.t = rcR2(rcNum(it.q) * rcNum(it.u)); const ti = document.querySelector(`#rcItems input[data-it="t"][data-i="${t.dataset.i}"]`); if(ti) ti.value = rcPlain(it.t); }
+      if(k === "t" && it.t != null && (rcNum(it.q) == null || rcNum(it.q) === 1)) { it.u = it.t; const ui = document.querySelector(`#rcItems input[data-it="u"][data-i="${t.dataset.i}"]`); if(ui) ui.value = rcPlain(it.u); }
+    }
+    job.seen.add("items");
+    const row = document.querySelector(`#rcItems .rc-it[data-i="${t.dataset.i}"] .rc-it-row`);        // the closed row above the boxes follows along
+    if(row){ const tt = rcNum(it.t), q = rcNum(it.q), u = rcNum(it.u); row.querySelector("b").textContent = it.d || "Item"; row.querySelector("small").textContent = (q != null && q !== 1) || (u != null && tt != null && !rcNear(u, tt)) ? rcQty(q == null ? 1 : q) + " × " + (u == null ? "?" : rcMoney(u)) : ""; const te = row.querySelector(".t"); te.textContent = tt == null ? "?" : rcMoney(tt); te.classList.toggle("neg", tt != null && tt < 0); }
+    rcLive(job);
+  } else if(t.dataset.pt === "amount"){
+    const k = +t.dataset.p, total = Math.abs(rcNum(f.total) || 0), cur = rcPartAmounts(job);
+    cur[k] = Math.abs(rcNum(t.value) || 0); f.mode = "manual";
+    const b = rcSplitBalance(cur, total, k); f.parts.forEach((p, i) => p.amount = b.amounts[i]);
+    rcLive(job);
+  }
+}
+function rcOnChange(e){
+  const job = rcCur(), t = e.target; if(!job || RC.mode !== "scan" || job.state !== "ready") return;
+  rcKeepSoon(job);
+  const f = job.f;
+  if(t.dataset.f === "category"){ f.category = t.value; const inp = document.querySelector('#rcForm input[data-f="catNew"]'); if(inp){ inp.style.display = t.value === "__new" ? "" : "none"; if(t.value === "__new") setTimeout(() => inp.focus(), 30); } rcLive(job); }
+  else if(t.dataset.f === "pid" || t.dataset.f === "date"){ f[t.dataset.f] = t.value; if(job.flags.has(t.dataset.f)) job.seen.add(t.dataset.f); rcLive(job); }
+  else if(t.dataset.pt === "pid" || t.dataset.pt === "category"){ const p = f.parts[+t.dataset.p]; if(p) p[t.dataset.pt] = t.value; rcLive(job, { keepSplit: true }); }
+  else if(t.dataset.pt === "amount"){ t.value = rcPlain(rcPartAmounts(job)[+t.dataset.p]); rcSplitSync(job); }                    // tidy the number; nothing is rebuilt
+  else if(t.dataset.f && ["total", "subtotal", "tax", "tip"].indexOf(t.dataset.f) >= 0){ const v = rcNum(f[t.dataset.f]); t.value = t.dataset.f === "tip" && !v ? "" : rcPlain(v); }      // tidy the number once typing is done
+}
+function rcZoom(ev){
+  const box = document.getElementById("rcPic"), img = box && box.querySelector("img"); if(!img) return;
+  const r = img.getBoundingClientRect(), fx = r.width ? (ev.clientX - r.left) / r.width : 0.5, fy = r.height ? (ev.clientY - r.top) / r.height : 0.5;
+  box.classList.toggle("zoom");
+  const z = img.getBoundingClientRect();
+  box.scrollLeft = Math.max(0, box.scrollLeft + z.left + fx * z.width - ev.clientX); box.scrollTop = Math.max(0, box.scrollTop + z.top + fy * z.height - ev.clientY);
+}
+function rcSplitOn(job, on){
+  const f = job.f; f.split = !!on;
+  if(on && f.parts.length < 2){
+    const total = Math.abs(rcNum(f.total) || 0), cat = rcCatOf(f), other = rcProjects().find(p => p.id !== f.pid);
+    f.parts = [{ pid: f.pid, category: cat, amount: total }, other ? { pid: other.id, category: cat, amount: 0 } : { pid: f.pid, category: cat === "Labour" ? "Materials" : "Labour", amount: 0 }];
+    f.mode = f.items.length ? "items" : "manual"; f.items.forEach(it => { it.p = 0; });
+    if(f.items.length) job.sec.items = true;
+  }
+  if(!on) f.items.forEach(it => { it.p = 0; });
+}
+function rcOnClick(e){
+  const b = e.target.closest && e.target.closest("[data-rc]"); if(!b) return;
+  const a = b.dataset.rc, job = rcCur();
+  if(a === "close"){ rcClose(); return; }
+  if(RC.mode === "view"){ rcViewClick(a, b, e); return; }
+  if(a === "more"){ rcPick("new"); return; }
+  if(!job) return;
+  rcKeepSoon(job);
+  const f = job.f, ready = job.state === "ready";
+  if(a === "go"){ const to = RC.jobs[+b.dataset.i]; if(!to || to.state === "saved") return; RC.at = +b.dataset.i; const el = document.getElementById("rcForm"); if(el) el.dataset.job = ""; rcRender(); }
+  else if(a === "zoom") rcZoom(e);
+  else if(a === "pg"){ job.page = +b.dataset.i; rcRenderPane(); }
+  else if(a === "min"){ document.getElementById("rcPane").classList.toggle("min"); rcRenderPane(); }
+  else if(a === "full"){ const pg = job.files[job.page || 0]; if(pg && typeof rtsViewerOpen === "function") rtsViewerOpen(pg.kind === "image" ? (pg.show || pg.keep) : pg.keep, (f.vendor || "Receipt") + (pg.kind === "pdf" ? ".pdf" : ".jpg")); }
+  else if(a === "page"){ if(ready) rcPick("page"); }
+  else if(a === "type"){ job.typing = true; job.manual = true; job.err = null; job.state = "ready"; job.sec = { items: false, more: false }; rcRender(); setTimeout(() => { const t = document.getElementById("rcTotal"); if(t) t.focus(); }, 60); }
+  else if(a === "use"){ if(job.pending){ const r = job.pending; job.typing = false; rcFill(job, r); } }
+  else if(a === "again"){ if(!job.busy){ job.busy = true; job.hold = false; job.manual = false; job.err = null; job.typing = false; rcReadFlow(job).catch(err => { console.error("receipt:", err); rcFail(job, {}); }).then(() => { job.busy = false; }); } }
+  else if(!ready) return;
+  else if(a === "planned"){ f.planned = b.dataset.v === "1"; b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }
+  else if(a === "refund"){ f.refund = b.dataset.v === "1"; b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); rcLive(job); }
+  else if(a === "sec"){ const s = b.dataset.s; job.sec[s] = !job.sec[s]; b.parentNode.classList.toggle("open", job.sec[s]); }
+  else if(a === "it"){ const i = +b.dataset.i; job.itOpen = job.itOpen === i ? -1 : i; document.getElementById("rcItems").innerHTML = rcItemsHtml(job); }
+  else if(a === "it-del"){ f.items.splice(+b.dataset.i, 1); job.itOpen = -1; job.seen.add("items"); document.getElementById("rcItems").innerHTML = rcItemsHtml(job); rcLive(job); }
+  else if(a === "it-add"){ f.items.push({ d: "", q: 1, u: null, t: null, p: 0 }); job.itOpen = f.items.length - 1; job.seen.add("items"); document.getElementById("rcItems").innerHTML = rcItemsHtml(job); rcLive(job); const inp = document.querySelector(`#rcItems input[data-it="d"][data-i="${job.itOpen}"]`); if(inp) inp.focus(); }
+  else if(a === "it-part"){ const it = f.items[+b.dataset.i]; if(it){ it.p = +b.dataset.p; f.mode = "items"; b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); rcLive(job); } }
+  else if(a === "split"){ rcSplitOn(job, b.dataset.v === "1"); rcRenderForm(); rcRenderFoot(); if(f.split){ const s = document.getElementById("rcSecSplit"); if(s && s.scrollIntoView) s.scrollIntoView({ block: "nearest" }); } }
+  else if(a === "split-items"){ f.mode = "items"; rcLive(job); }
+  else if(a === "part-add"){ if(f.parts.length < 4){ const am = rcPartAmounts(job); f.parts.forEach((p, i) => p.amount = am[i]); f.parts.push({ pid: f.pid, category: "Other", amount: 0 }); rcRenderForm(); rcRenderFoot(); } }
+  else if(a === "part-rm"){ const k = +b.dataset.p; if(f.parts.length > 2){ const am = rcPartAmounts(job); f.parts.forEach((p, i) => p.amount = am[i]); f.parts.splice(k, 1); f.items.forEach(it => { if((it.p || 0) === k) it.p = 0; else if((it.p || 0) > k) it.p--; }); if(f.mode === "manual"){ const bal = rcSplitBalance(f.parts.map(p => p.amount), Math.abs(rcNum(f.total) || 0), 0); f.parts.forEach((p, i) => p.amount = bal.amounts[i]); } rcRenderForm(); rcRenderFoot(); } }
+  else if(a === "drop") rcDrop(job);
+  else if(a === "save") rcSave();
+  else if(a === "ask-no"){ job.ask = null; rcRenderFoot(); const first = document.querySelector("#rcForm .rc-f.flag input, #rcForm .rc-f.flag select"); if(first && first.scrollIntoView) first.scrollIntoView({ block: "center" }); }
+  else if(a === "ask-yes"){ (job.ask || []).forEach(q => { job.okd[q.key] = true; }); job.ask = null; rcSave(); }
+}
+async function rcDrop(job){
+  if(!(await brandedConfirm("Remove this receipt? It won't be saved as an expense.", { title: "Remove receipt", confirmLabel: "Remove", cancelLabel: "Keep", destructive: true }))) return;
+  job.dead = true; rcKeepDrop(job.id); (job.files || []).forEach(pg => { if(pg.showUrl){ try { URL.revokeObjectURL(pg.showUrl); } catch(e){} } });
+  const i = RC.jobs.indexOf(job); if(i >= 0) RC.jobs.splice(i, 1);
+  if(!rcLeft()){ rcReset(); rcHide(); return; }
+  RC.at = Math.max(0, RC.jobs.findIndex(j => j.state !== "saved")); const el = document.getElementById("rcForm"); if(el) el.dataset.job = ""; rcRender();
+}
+
+/* ---------- saving ---------- */
+function rcPartsFor(job){
+  const f = job.f, total = Math.abs(rcNum(f.total) || 0);
+  if(!f.split) return [{ pid: f.pid, category: rcCatOf(f), amount: total, i: 0 }];
+  const am = rcPartAmounts(job), sum = rcR2(am.reduce((a, b) => a + b, 0));
+  if(!rcNear(sum, total) || am.some(a => a < 0)) return null;
+  return f.parts.map((p, i) => ({ pid: p.pid, category: p.category || "Other", amount: rcR2(am[i]), i })).filter(p => p.amount > 0);
+}
+function rcPartDesc(f, mine){
+  const base = (f.desc || "").trim();
+  if(mine && mine.length){ const names = mine.map(it => (it.d || "").trim()).filter(Boolean); if(names.length){ let s = names.slice(0, 3).join(", "); if(names.length > 3) s += " +" + (names.length - 3) + " more"; return s.slice(0, 90); } }
+  return base || f.items.map(it => (it.d || "").trim()).filter(Boolean).slice(0, 3).join(", ").slice(0, 90) || (f.vendor || "").trim();
+}
+function rcReadingNote(job){
+  const f = job.f, r0 = job.read0, edited = [];
+  if(r0){ ["vendor", "date", "no", "pay", "category"].forEach(k => { if(String(r0[k] || "") !== String((k === "category" ? rcCatOf(f) : f[k]) || "")) edited.push(k); });
+    ["total", "subtotal", "tax"].forEach(k => { const a = r0[k] == null ? null : Number(r0[k]), b = rcNum(f[k]); if((a == null) !== (b == null) || (a != null && !rcNear(a, b))) edited.push(k); });
+    if(r0.n !== f.items.length || job.seen.has("items")) edited.push("items"); }
+  return { typed: !!job.manual, flags: (job.res && job.res.flags) || [], checks: (job.res && job.res.checks) || null, ms: (job.res && job.res.ms) || 0, sent: job.sent || "", closer: !!job.looked, edited, build: window.RTS_BUILD || "" };
+}
+/* The photos: give the uploads that started earlier a fair chance, then try once more. */
+async function rcPhotos(job){
+  const files = [], wait = (p, ms, v) => Promise.race([p, new Promise(r => setTimeout(() => r(v), ms))]);
+  job.lostPhoto = false;
+  for(const pg of job.files){
+    let ok = await wait(pg.up || Promise.resolve(false), 20000, null);
+    if(ok !== true && pg.keep && pg.path){
+      ok = await wait(cpStoragePut(RC_BUCKET, pg.path, pg.keep, pg.mime).then(() => true, () => false), 20000, false);
+      if(ok === true){ pg.up = Promise.resolve(true); pg.upOk = true; }
+    }
+    if(ok === true) files.push({ path: pg.path, mime: pg.mime, w: pg.w || null, h: pg.h || null }); else job.lostPhoto = true;
+  }
+  return files;
+}
+async function rcCommit(job, parts, files){
+  const api = rcApi(), f = job.f, db = api.db(), sign = f.refund ? -1 : 1, total = Math.abs(rcNum(f.total)), tax = Math.abs(rcNum(f.tax) || 0), now = Date.now();
+  parts.forEach(pt => { if(!db.projects.some(x => x.id === pt.pid)) throw new Error("That project isn't there any more."); });
+  if(f.category === "__new" && (f.catNew || "").trim()) api.addCategory(f.catNew.trim());
+  const taxes = rcShare(tax, parts.map(p => p.amount)), n = parts.length, touched = {}, booked = [], added = [];
+  try {
+  parts.forEach((pt, k) => {
+    const p = db.projects.find(x => x.id === pt.pid);
+    const mine = f.split && f.mode === "items" && n > 1 ? f.items.filter(it => (it.p || 0) === pt.i) : null;
+    const e = { id: api.uid(), createdAt: now + k, amount: rcR2(sign * pt.amount), date: f.date, description: rcPartDesc(f, mine), category: pt.category, vendor: (f.vendor || "").trim(),
+      note: f.no ? "Receipt #" + f.no : "", planned: f.planned !== false, tax: rcR2(sign * taxes[k]),
+      receipt: { id: job.id, path: (files[0] && files[0].path) || "", mime: (files[0] && files[0].mime) || "", pages: files.length, no: f.no || "", pay: f.pay || "", total, sub: rcNum(f.subtotal), tax, tip: Math.abs(rcNum(f.tip) || 0),
+        refund: !!f.refund, n: f.items.length, part: n > 1 ? { i: k + 1, n } : null, at: now, v: 1 } };
+    (p.expenses = p.expenses || []).push(e); p.updatedAt = now; touched[p.id] = p; added.push([p, e]);
+    booked.push({ project: p.id, name: p.name || "", expense: e.id, category: e.category, amount: e.amount, tax: e.tax });
+  });
+  Object.keys(touched).forEach(id => api.save(touched[id]));
+  } catch(err){                                                                    // nothing half-saved: take back what was added, so trying again can't double it
+    added.forEach(([p, e]) => { const i = p.expenses.indexOf(e); if(i >= 0) p.expenses.splice(i, 1); });
+    throw new Error("That didn't save. Try again.");
+  }
+  if(!f.split) rcRememberCat(f.vendor, parts[0].category);
+  /* the full record: every item, the photo, where it was booked and what was corrected by hand */
+  rcRecordSave({ id: job.id, vendor: (f.vendor || "").trim() || null, purchased_on: f.date, receipt_no: f.no || null, payment: f.pay || null, subtotal: rcNum(f.subtotal), tax: rcNum(f.tax), tip: rcNum(f.tip) || 0, discount: rcNum(f.discount) || 0, total, refund: !!f.refund,
+    items: f.items.filter(it => (it.d || "").trim() || rcNum(it.t) != null).map(it => Object.assign({ d: (it.d || "").trim(), q: rcNum(it.q) == null ? 1 : rcNum(it.q), u: rcNum(it.u), t: rcNum(it.t) }, n > 1 && f.mode === "items" ? { p: (it.p || 0) + 1 } : {})),
+    files, parts: booked, reading: rcReadingNote(job), updated_at: new Date(now).toISOString() });
+}
+async function rcSave(){
+  const job = rcCur(), api = rcApi(); if(!job || !api || job.state !== "ready" || job.saving) return;
+  const f = job.f, total = rcNum(f.total), focus = sel => { const x = document.querySelector(sel); if(x){ if(x.scrollIntoView) x.scrollIntoView({ block: "center" }); x.focus(); } };
+  if(total == null || total === 0){ rcToast("Enter the total"); focus("#rcTotal"); return; }
+  if(!rcDateOk(f.date)){ rcToast("Pick the date"); focus('#rcForm input[data-f="date"]'); return; }
+  if(!f.pid || !api.db().projects.some(p => p.id === f.pid)){ rcToast("Choose a project"); focus('#rcForm select[data-f="pid"]'); return; }
+  if(f.category === "__new" && !(f.catNew || "").trim()){ rcToast("Name the new category"); focus('#rcForm input[data-f="catNew"]'); return; }
+  const parts = rcPartsFor(job);
+  if(!parts || !parts.length){ rcToast("The parts need to add up to the total"); return; }
+  const asks = rcAsks(job).filter(q => !job.okd[q.key]);
+  if(asks.length){ job.ask = asks; rcRenderFoot(); return; }
+  job.saving = true; rcRenderFoot();
+  try {
+    const files = await rcPhotos(job);
+    if(job.lostPhoto){                                                              // never dropped quietly: save without the photo, or wait for a connection
+      job.saving = false; rcRenderFoot();
+      const off = typeof navigator !== "undefined" && navigator.onLine === false;
+      const go = await brandedConfirm(off ? "You're offline, so the photo can't be stored yet.\nSave the expense without it, or wait until you're connected." : "The photo couldn't be stored.\nSave the expense without it, or try again in a moment.",
+        { title: "Photo not stored", confirmLabel: "Save without photo", cancelLabel: "Not yet", destructive: false });
+      if(!go || !RC.open || rcCur() !== job || job.state !== "ready"){ rcBanSync(job); return; }
+      job.saving = true; rcRenderFoot();
+    }
+    await rcCommit(job, parts, files);
+  }
+  catch(e){ console.error("receipt save:", e); job.saving = false; rcRenderFoot(); rcToast((e && e.message) || "That didn't save. Try again."); return; }
+  job.saving = false; job.state = "saved"; rcKeepDrop(job.id);
+  job.files.forEach(pg => { pg.file = pg.keep = pg.one = pg.over = null; pg.parts = []; }); job.closeups = null;      // the pictures are stored now; only the small preview stays
+  try { api.refresh(); } catch(e){ console.warn(e); }
+  const cur = api.curr(), away = parts.length === 1 && (!cur || cur.id !== parts[0].pid) ? " to " + rcProjectName(parts[0].pid) : "";      // say where it went when that isn't the project on screen
+  const lost = job.lostPhoto ? " The photo didn't upload." : "", next = RC.jobs.findIndex(j => j.state !== "saved");
+  if(next >= 0){ RC.at = next; const el = document.getElementById("rcForm"); if(el) el.dataset.job = ""; rcRender(); rcToast("Saved" + away + "." + lost); return; }
+  const n = RC.jobs.length; rcReset(); rcHide();
+  try { api.toast((n > 1 ? n + " receipts saved." : "Receipt saved" + away + ".") + lost); } catch(e){}
+}
+
+/* ---------- looking at a saved receipt ---------- */
+function rcViewDrop(){ const v = RC.view; if(v && v.urls) Object.keys(v.urls).forEach(k => { try { URL.revokeObjectURL(v.urls[k]); } catch(e){} }); RC.view = null; }
+async function rcView(eid){
+  const api = rcApi(); if(!api) return;
+  let exp = null, proj = null;
+  for(const p of (api.db().projects || [])){ const e = (p.expenses || []).find(x => x.id === eid); if(e){ exp = e; proj = p; break; } }
+  if(!exp || !exp.receipt) return;
+  if(RC.mode === "view") rcViewDrop();
+  rcToastOff();
+  const v = RC.view = { e: exp, p: proj, rec: null, state: "load", page: 0, urls: {}, blobs: {}, files: [{ path: exp.receipt.path, mime: exp.receipt.mime }].filter(x => x.path) };
+  RC.mode = "view"; rcShow(); rcRender();
+  const rec = await rcRecordGet(exp.receipt.id); if(RC.view !== v) return;
+  v.rec = rec; v.state = "ready"; if(rec && Array.isArray(rec.files) && rec.files.length) v.files = rec.files.filter(x => x && x.path);
+  rcRender(); rcViewPhoto(v, 0);
+}
+async function rcViewPhoto(v, i){
+  const fl = v.files[i]; if(!fl || v.blobs[i] !== undefined) return;
+  v.blobs[i] = null;
+  const blob = await cpStorageGet(RC_BUCKET, fl.path); if(RC.view !== v) return;
+  v.blobs[i] = blob || false;
+  if(blob && /^image\/(jpeg|png|webp)/.test(blob.type || fl.mime || "")) v.urls[i] = URL.createObjectURL(blob);
+  if(v.page === i) rcRenderViewPane();
+}
+function rcRenderViewPane(){
+  const pane = document.getElementById("rcPane"), v = RC.view; if(!pane || !v) return;
+  const i = v.page, fl = v.files[i], blob = v.blobs[i];
+  let inner;
+  if(!fl) inner = `<div class="rc-nopic">No photo was kept with this receipt.</div>`;
+  else if(v.urls[i]) inner = `<img id="rcImg" src="${v.urls[i]}" alt="The receipt" data-rc="zoom">`;
+  else if(blob === false) inner = `<div class="rc-nopic">The photo couldn't be loaded.<br>Check your connection and open it again.</div>`;
+  else if(blob) inner = `<div class="rc-nopic"><div><i class="ti ti-file-type-pdf" style="font-size:34px;color:#8a8579" aria-hidden="true"></i><br><button type="button" class="rc-link" data-rc="full">Open the file</button></div></div>`;
+  else inner = `<div class="rc-nopic">Loading the photo…</div>`;
+  pane.classList.remove("min");
+  pane.innerHTML = `<div class="rc-pic" id="rcPic">${inner}</div>${v.files.length > 1 ? `<div class="rc-pages">${v.files.map((_, k) => `<button type="button" data-rc="pg" data-i="${k}" class="${k === i ? "on" : ""}" aria-label="Picture ${k + 1}">${k + 1}</button>`).join("")}</div>` : ""}
+    ${blob ? `<div class="rc-pane-tools"><button type="button" class="rc-pt" data-rc="full" aria-label="Open the photo full screen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button></div>` : ""}`;
+}
+function rcRenderView(){
+  const v = RC.view; if(!v){ rcHide(); return; }
+  const e = v.e, r = e.receipt, rec = v.rec, money = n => n == null ? "—" : rcMoney(n);
+  document.getElementById("rcTtl").textContent = "Receipt";
+  document.getElementById("rcSub").textContent = v.p ? (v.p.name || "Untitled project") : "";
+  document.getElementById("rcMore").style.display = "none";
+  const strip = document.getElementById("rcStrip"); strip.classList.remove("on"); strip.innerHTML = "";
+  rcRenderViewPane();
+  const items = (rec && Array.isArray(rec.items) && rec.items) || [], parts = (rec && Array.isArray(rec.parts) && rec.parts) || [];
+  const total = rec && rec.total != null ? Number(rec.total) : r.total, sign = r.refund ? -1 : 1;
+  const kv = [["Subtotal", money(rec && rec.subtotal != null ? Number(rec.subtotal) : r.sub)], ["HST", money(rec && rec.tax != null ? Number(rec.tax) : r.tax)]];
+  if(Number(r.tip)) kv.push(["Tip", money(r.tip)]);
+  if(r.pay) kv.push(["Paid with", rcEsc(r.pay)]); if(r.no) kv.push(["Receipt #", rcEsc(r.no)]);
+  if(parts.length > 1) kv.push(["Split", parts.map(p => rcEsc(p.name || "Project") + " · " + rcEsc(p.category || "") + " · " + rcMoney(p.amount)).join("<br>")]);
+  else kv.push(["Category", rcEsc(e.category || "Other")]);
+  document.getElementById("rcForm").dataset.job = "";
+  document.getElementById("rcForm").innerHTML = `<div class="rc-in">
+    <div class="rc-big">${rcMoney(sign * Math.abs(Number(total) || 0))}<small>${rcEsc(e.vendor || "Receipt")}${e.date ? " · " + rcEsc(rcNiceDate(e.date)) : ""}${r.refund ? " · Refund" : ""}${r.part ? " · part " + r.part.i + " of " + r.part.n + " (" + rcMoney(e.amount) + " here)" : ""}</small></div>
+    <div class="rc-sec open" style="padding:12px 14px 14px"><dl class="rc-kv">${kv.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl></div>
+    <div class="rc-sec open"><div class="rc-sh" style="display:flex;align-items:center;gap:10px;padding:13px 14px"><b>Items</b><span>${v.state === "load" ? "Loading…" : items.length ? items.length + (items.length === 1 ? " item" : " items") : rec ? "None were read" : "Not available right now"}</span></div>
+      ${items.length ? `<div class="rc-sb" style="display:block">${items.map(it => { const t = it.t == null ? null : Number(it.t), q = it.q == null ? 1 : Number(it.q), u = it.u == null ? null : Number(it.u);
+        return `<div class="rc-it"><div class="rc-it-row" style="cursor:default"><span class="d"><b>${rcEsc(it.d) || "Item"}</b><small>${q !== 1 || (u != null && t != null && !rcNear(u, t)) ? rcEsc(rcQty(q) + " × " + (u == null ? "?" : rcMoney(u))) : ""}</small></span>${parts.length > 1 && it.p ? `<span class="rc-pp"><button type="button" class="on" disabled>${it.p}</button></span>` : ""}<span class="t${t != null && t < 0 ? " neg" : ""}">${t == null ? "?" : rcMoney(t)}</span></div></div>`; }).join("")}</div>` : ""}</div></div>`;
+  document.getElementById("rcForm").scrollTop = 0;
+  const foot = document.getElementById("rcFoot"); foot.classList.remove("asking"); foot.dataset.kind = "view";
+  foot.innerHTML = `<button type="button" class="rc-btn ghost" data-rc="edit"><i class="ti ti-pencil" aria-hidden="true"></i>Edit expense</button><button type="button" class="rc-btn gold" data-rc="close"><span>Done</span></button>`;
+}
+function rcViewClick(a, b, ev){
+  const v = RC.view, api = rcApi(); if(!v) return;
+  if(a === "zoom") rcZoom(ev);
+  else if(a === "pg"){ v.page = +b.dataset.i; rcRenderViewPane(); rcViewPhoto(v, v.page); }
+  else if(a === "full"){ const blob = v.blobs[v.page], fl = v.files[v.page]; if(blob && typeof rtsViewerOpen === "function") rtsViewerOpen(blob, (v.e.vendor || "Receipt") + (/pdf/.test((blob.type || fl.mime || "")) ? ".pdf" : ".jpg")); }
+  else if(a === "edit"){ const e = v.e, p = v.p; rcHide(); try { if(api && api.curr() && api.curr().id === p.id) ET.openExpense(e.id); else if(api){ ET.openProject(p.id); ET.openExpense(e.id); } } catch(err){ console.warn(err); } }
+}
+
+/* ---------- in the Expense tracker ---------- */
+/* The small chip under an expense that came from a receipt. */
+function rcRowChip(e){
+  const r = e && e.receipt; if(!r || !r.id) return "";
+  const n = Number(r.n) || 0;
+  return `<div><button type="button" class="rc-chip" onclick="rcView('${String(e.id).replace(/[^\w-]/g, "")}')" title="View the receipt"><i class="ti ti-receipt" aria-hidden="true"></i>${n ? n + (n === 1 ? " item" : " items") : "Receipt"}${r.part ? " · " + r.part.i + "/" + r.part.n : ""}</button></div>`;
+}
+/* The receipt line inside the Edit Expense box. */
+function rcExpenseModal(e){
+  const box = document.getElementById("ex-receipt"); if(!box) return;
+  const r = e && e.receipt; if(!r || !r.id){ box.classList.remove("on"); box.innerHTML = ""; return; }
+  const bits = []; if(r.n) bits.push(r.n + (r.n === 1 ? " item" : " items")); if(e.tax) bits.push("HST " + rcMoney(e.tax)); if(r.pay) bits.push(rcEsc(r.pay)); if(r.part) bits.push("part " + r.part.i + " of " + r.part.n);
+  box.innerHTML = `<i class="ti ti-receipt" aria-hidden="true"></i><div><b>Scanned receipt</b>${bits.join(" · ")}</div><button type="button" class="btn sm" onclick="ET.closeModal('m-expense');rcView('${String(e.id).replace(/[^\w-]/g, "")}')">View</button>`;
+  box.classList.add("on");
+}
+/* "2 receipts waiting" above the expense list when a scan was put aside. */
+function rcToolbarSync(){
+  try { rcRestore(); } catch(e){}                                                  // receipts kept on this device from last time come back (once)
+  const bars = document.querySelectorAll(".rc-wait"); if(!bars.length) return;
+  rcQueueFlush(true);                                                             // a record that couldn't be written earlier gets another try now and then
+  const n = RC.open ? 0 : rcLeft();
+  bars.forEach(bar => { bar.classList.toggle("on", n > 0); const b = bar.querySelector("b"); if(b) b.textContent = n === 1 ? "1 scanned receipt is waiting to be saved" : n + " scanned receipts are waiting to be saved"; });
+}
+
+/* ---------- receipts kept on this device from last time ---------- */
+/* One receipt, put back as it was. → the job, or null when nothing usable was kept. */
+async function rcKeepBuild(m, keys){
+  const has = (k, name) => keys.indexOf(rcKeepKey(m.id, k, name)) >= 0, get = (k, name) => has(k, name) ? rcKeepGetFile(m.id, k, name) : Promise.resolve(null);
+  const job = { id: m.id, uid: m.uid, n: m.n || 0, at: m.at || Date.now(), pid: m.pid || "", name: m.name || "receipt", src: [], files: [], page: 0, state: "prep", f: m.f || rcNewForm(m.pid || ""),
+    flags: new Set(m.flags || []), seen: new Set(m.seen || []), notes: m.notes || [], okd: m.okd || {}, sec: m.sec || {}, itOpen: -1, res: m.res || null, read0: m.read0 || null, err: m.err || null, pending: m.pending || null,
+    manual: !!m.manual, noDate: !!m.noDate, sent: m.sent || "", looked: !!m.looked, tries: m.tries || 0, kept: true, back: true };
+  for(let k = 0; k < (m.pages || []).length; k++){
+    const pm = m.pages[k], keep = await get(k, "keep"); if(!keep) continue;
+    const one = (pm.one ? await get(k, "one") : null) || keep;
+    const show = pm.kind === "image" ? ((pm.show ? await get(k, "show") : null) || one) : await get(k, "show");
+    const parts = []; for(let i = 0; i < (pm.parts || 0); i++){ const b = await get(k, "p" + i); if(b) parts.push(b); }
+    const whole = parts.length === (pm.parts || 0) && parts.length > 0, over = whole && pm.over ? await get(k, "over") : null;
+    const pg = { file: null, fileKept: has(k, "file"), kind: pm.kind || "image", mime: pm.mime || keep.type || "image/jpeg", keep, show: show || null, showUrl: show ? URL.createObjectURL(show) : "", one,
+      over: over || null, parts: over ? parts : [], w: pm.w || 0, h: pm.h || 0, big: !!pm.big, pages: pm.pages || 1, path: pm.path || "", upOk: pm.upOk === true ? true : undefined };
+    if(pg.upOk) pg.up = Promise.resolve(true);
+    job.files.push(pg);
+  }
+  if(!job.files.length){
+    const raw = has(0, "file") ? await rcKeepGetFile(m.id, 0, "file") : null;
+    if(raw){ job.src = [raw]; job.rawKept = true; return job; }                     // chosen but never made ready: start again from the picture itself
+    if(m.state === "ready" && job.manual){ job.state = "ready"; return job; }        // typed in by hand and the picture is gone: it can still be saved
+    return null;
+  }
+  job.page = Math.min(m.page || 0, job.files.length - 1);
+  if(m.state === "ready" && (job.res || job.manual)) job.state = "ready";
+  return job;
+}
+async function rcRestore(){
+  const uid = rcUid(), api = rcApi();
+  if(!uid || !api || RC_KEEP.off || RC_KEEP.restoredFor === uid) return 0;
+  if(RC_KEEP.restoring) return RC_KEEP.restoring;
+  RC_KEEP.restoring = (async () => {
+    const back = [];
+    try {
+      const all = await rcKeepList();
+      const mine = (all.metas || []).filter(m => m && m.id && m.uid === uid).sort((a, b) => (a.at || 0) - (b.at || 0) || (a.n || 0) - (b.n || 0));
+      const saved = new Set(); (api.db().projects || []).forEach(p => (p.expenses || []).forEach(e => { if(e && e.receipt && e.receipt.id) saved.add(e.receipt.id); }));
+      for(const m of mine){
+        if(RC.jobs.some(j => j.id === m.id)) continue;
+        if(saved.has(m.id)){ rcKeepDrop(m.id); continue; }                           // already saved as an expense: only the tidy-up was cut short
+        const job = await rcKeepBuild(m, all.keys || []);
+        if(rcUid() !== uid) return 0;
+        if(!job){ rcKeepDrop(m.id); continue; }
+        if(RC.jobs.some(j => j.id === m.id)) continue;
+        RC.jobs.push(job); RC_KEEP.jobs[job.id] = job; RC.n = Math.max(RC.n, job.n || 0); back.push(job);
+      }
+      const known = new Set((all.metas || []).map(m => m && m.id)), stray = new Set();                    // pictures left behind by a receipt that no longer exists
+      (all.keys || []).forEach(k => { const id = String(k).split("/")[0]; if(!known.has(id)) stray.add(id); });
+      stray.forEach(id => rcKeepDrop(id));
+      RC_KEEP.restoredFor = uid;
+    } catch(e){ console.warn("receipts kept on this device:", (e && e.message) || e); }
+    finally { RC_KEEP.restoring = null; }
+    if(!back.length) return 0;
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    back.forEach(job => {
+      job.files.forEach((pg, k) => { if(pg.upOk !== true && pg.keep) rcUpload(job, pg, k); });           // photos that hadn't gone up yet
+      if(job.state === "prep"){                                                     // not read yet: read it now, or wait for signal
+        job.note = "Reading the receipt…";
+        if((job.tries || 0) >= 3){ job.state = "wait"; job.hold = true; }             // the app closed in the middle of reading it, three times: don't start again by itself
+        else if(job.files.length && offline) job.state = "wait";
+      }
+    });
+    if(!rcCur() || rcCur().state === "saved") RC.at = Math.max(0, RC.jobs.findIndex(j => j.state !== "saved"));
+    rcPump(); rcWaitArm();
+    if(RC.open && RC.mode === "scan") rcRenderStrip();                               // someone is on the review screen: only the strip changes, never the boxes being typed in
+    else {
+      rcToolbarSync();
+      try { if(typeof flash === "function") flash(back.length === 1 ? "1 scanned receipt is waiting in the Expense tracker" : back.length + " scanned receipts are waiting in the Expense tracker"); } catch(e){}
+    }
+    return back.length;
+  })();
+  return RC_KEEP.restoring;
 }
 
 </script>
