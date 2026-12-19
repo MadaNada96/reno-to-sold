@@ -335,36 +335,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   /* Brand bar */
   .brandbar{background:#000;border:1px solid var(--line-strong);border-radius:14px;padding:22px 28px;margin-bottom:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
 
-  /* Brand tagline — sits between brand bar and the rest of the page */
-  .brand-tagline{
-    text-align:center;
-    margin:0 0 22px;
-    padding:6px 12px;
-    line-height:1.4;
-  }
-  .brand-tagline .bt-line{
-    font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    font-style:normal;
-    font-weight:400;       /* non-bold per request */
-    font-size:28px;
-    color:#ffffff;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    display:block;
-    margin:0;
-  }
-  .brand-tagline .bt-sub{font-size:24px;margin-top:2px;}
-  .brand-tagline .bt-accent{
-    color:var(--gold-bright);
-    text-shadow:
-      0 0 14px rgba(232,201,137,.55),
-      0 0 4px rgba(212,175,106,.6);
-  }
-  @media (max-width:680px){
-    .brand-tagline{margin-bottom:18px;}
-    .brand-tagline .bt-line{font-size:22px;}
-    .brand-tagline .bt-sub{font-size:18px;}
-  }
+  /* (v39: the slogan is one line inside the header; its rules are in the "home-css" block.) */
   .brandbar::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(212,175,106,.04) 60%,transparent 80%);pointer-events:none;}
   .brandbar-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:relative;}
   .logo{display:flex;align-items:center;gap:0;flex-wrap:nowrap;flex:1;min-width:0;}
@@ -4160,80 +4131,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     max-height:56px;
   }
 
-  @media (max-width:720px){
-    /* Mobile: stack the RTS partner block vertically so the "POWERED BY"
-       caption sits directly above the compact RTS logo. This keeps the
-       partnership language visible on narrow screens instead of hiding
-       it (Mo's feedback on the first mobile test). */
-    .brandbar.has-identity .rts-partner{
-      flex-direction:column;
-      align-items:flex-end;
-      gap:3px;
-    }
-    .brandbar.has-identity .powered-by-rule{
-      /* Kill the line + absolute-positioned chip effect. On mobile the
-         label just floats above the logo like a plain caption. */
-      padding:0;
-      position:static;
-    }
-    .brandbar.has-identity .powered-by-rule .pbr-line{display:none;}
-    .brandbar.has-identity .powered-by-rule .pbr-label{
-      position:static;transform:none;
-      background:transparent;padding:0;
-      font-size:8.5px;letter-spacing:.20em;
-      color:var(--gold);
-    }
-    .brandbar.has-identity .logo{max-width:110px;}
-    .brandbar.has-identity .logo-img{max-width:110px;max-height:38px;}
-    .user-identity{gap:10px;}
-    .uic-avatar{
-      height:44px;min-height:44px;max-height:44px;
-      min-width:44px;max-width:140px;width:auto;
-      flex:0 0 auto;
-      border-width:1.5px;
-    }
-    .uic-name{font-size:11px;}
-    .uic-brokerage{font-size:12px;}
-    .uic-contact{font-size:10px;}
-    /* On very narrow screens the contact line (phone + email) tends to
-       overflow horizontally. Let it wrap under the name/brokerage so
-       nothing gets truncated. */
-    .uic-contact{
-      flex-wrap:wrap;gap:4px 10px;
-    }
-  }
-  @media (max-width:480px){
-    /* Very narrow (iPhone SE, small Androids): agent identity takes the
-       full first line; hamburger and "Powered by" wrap to a second line
-       with hamburger on the LEFT (under the avatar) and Powered-by on
-       the RIGHT (Mo's placement request 2026-07-01). Order values give
-       hamburger a lower order than rts-partner so it sits first on the
-       wrap line; justify-content:space-between on .brandbar-row (from
-       its base style) pushes them to opposite ends. */
-    .brandbar.has-identity .brandbar-row{
-      flex-wrap:wrap;
-      row-gap:10px;   /* tighter vertical spacing between the two rows */
-    }
-    .brandbar.has-identity .user-identity{
-      flex:1 1 100%;
-      order:1;
-    }
-    .brandbar.has-identity .sidebar-mobile-toggle{
-      order:2;         /* second in flow — visually LEFT on the wrap line */
-    }
-    .brandbar.has-identity .rts-partner{
-      flex:0 0 auto;
-      order:3;         /* third in flow — visually RIGHT on the wrap line */
-      flex-direction:row;   /* back to row when wrapped to own line */
-      align-items:center;
-      gap:8px;
-    }
-    .brandbar.has-identity .powered-by-rule .pbr-label{
-      font-size:8px;
-    }
-    .brandbar.has-identity .logo{max-width:100px;}
-    .brandbar.has-identity .logo-img{max-width:100px;max-height:32px;}
-  }
+  /* (v39: one header layout for every width; its rules are in the "home-css" block.) */
 
   /* ====================================================================
      DASHBOARD VIEW — card grid
@@ -5243,7 +5141,6 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   /* iPhone Duo — unfolded, upright (≈626 wide): use the extra width. */
   html.dev-fold-open.dev-portrait .blk-grid,
   html.dev-fold-open.dev-portrait .tk-bgrid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px; }
-  html.dev-fold-open.dev-portrait .dash-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   html.dev-fold-open.dev-portrait .blk-panel{ width:100%; }
   html.dev-fold-open .modal{ max-width:min(720px, 96vw); }
 
@@ -5272,8 +5169,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     html.dev-touch .toolbar-row-2 > button{ flex:0 0 auto; white-space:nowrap; scroll-snap-align:start; }
   }
   /* Short screens (Duo cover, phones sideways): slimmer header. */
-  html.dev-fold-cover .brandbar, html.dev-phone.dev-landscape .brandbar{ padding:12px 16px; margin-bottom:10px; }
-  html.dev-fold-cover .app{ padding-top:10px; }
+  /* (v39: the short-screen header rule moved to the "home-css" block.) */
 
   /* Real dual-screen devices that report two viewport segments: snap panels to the second screen. */
   @media (horizontal-viewport-segments: 2){
@@ -6241,35 +6137,143 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
 </style>
 <style id="home-css">
 /* =====================================================================================================
-   v38 — HOME PAGE and the statement dialog
+   v39 — HOME PAGE: black blocks with a fine gold edge, the section blocks as symbols, the header
+   (this block replaces v38's "home-css"; v38's rules for the welcome card's figures and for the file viewer are kept in it)
    ===================================================================================================== */
-/* "Powered by" sits centred in the space between the person's own branding and the logo (wide layout only; on a
-   narrow screen it stays stacked above the logo as before). When that space is too small for the words (a long name or
-   email, or a window only just wide enough), they go above the logo instead of touching either side. A browser too
-   old to measure that space keeps the earlier layout. */
-@supports (container-type:inline-size){
-@media (min-width:721px){
-  .brandbar.has-identity .brandbar-row{ flex-wrap:nowrap; }                     /* a long name wraps inside its own block instead of pushing the menu button to a second row */
-  .brandbar.has-identity .user-identity{ flex:0 1 auto; }
-  .brandbar.has-identity .sidebar-mobile-toggle{ flex:0 0 auto; }
-  .brandbar.has-identity .rts-partner{ flex:1 1 0; min-width:120px; flex-wrap:wrap; justify-content:flex-end; row-gap:3px; container-type:inline-size; container-name:rtsp; }
-  .brandbar.has-identity .powered-by-rule{ flex:1 1 0; min-width:0; justify-content:center; gap:14px; padding:0 6px 0 2px; position:static; }   /* 2 + 6: with the row's own gaps the words land exactly mid-way */
-  .brandbar.has-identity .powered-by-rule .pbr-line{ display:none; }
-  .brandbar.has-identity .powered-by-rule .pbr-label{ position:static; transform:none; background:transparent; padding:0; flex:0 0 auto; }
-  .brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ content:""; flex:1 1 0; min-width:0; max-width:150px; height:1px; }
-  .brandbar.has-identity .powered-by-rule::before{ background:linear-gradient(90deg, rgba(212,175,106,0), rgba(212,175,106,.6)); }
-  .brandbar.has-identity .powered-by-rule::after{ background:linear-gradient(90deg, rgba(212,175,106,.6), rgba(212,175,106,0)); }
-  @container rtsp (max-width:285px){                                            /* tight: the smaller logo keeps the words between */
-    .brandbar.has-identity .logo{ max-width:110px; }
-    .brandbar.has-identity .logo-img{ max-width:110px; max-height:38px; }
+:root{
+  /* A black block: pure black inside, and round it a fine gold rim that is brightest where the light would catch it
+     (top left), with a soft gold halo. "-hi" = under the pointer, pressed or focused. */
+  --lux-fill:linear-gradient(#000,#000) padding-box;
+  --lux-rim:linear-gradient(150deg, rgba(240,214,160,.8) 0%, rgba(212,175,106,.3) 25%, rgba(212,175,106,.16) 60%, rgba(212,175,106,.45) 100%) border-box;
+  --lux-rim-hi:linear-gradient(150deg, rgba(255,236,190,1) 0%, rgba(232,201,137,.75) 28%, rgba(212,175,106,.55) 62%, rgba(240,214,160,.9) 100%) border-box;
+  --lux-glow:0 0 20px rgba(212,175,106,.12);
+  --lux-glow-hi:0 0 0 1px rgba(232,201,137,.14), 0 0 26px rgba(212,175,106,.3);
+  --lux-edge:rgba(212,175,106,.3);                  /* a plain gold line of the same weight, where a rim cannot be used */
+  --lux-edge-hi:rgba(232,201,137,.75);
+  --lux-rule:rgba(212,175,106,.2);                  /* a dividing line inside a black block */
+}
+
+/* ---------------------------------------------------------------------------------------------------
+   THE HEADER
+   One row at every size:  [menu]  name / company / phone / email  ·····  POWERED BY  ·····  [logo]
+   and, on the home page only, the slogan as one unbroken line along the bottom.
+   "Powered by" is centred in the space between the person's branding and the logo whenever that space can hold it;
+   otherwise it sits above the logo. If the branding is too long for one row (a long name or email on a phone, a wide
+   brokerage logo) the app notices (rtsHeaderFit) and gives the logo a row of its own: class "bb-stack".
+   --------------------------------------------------------------------------------------------------- */
+.brandbar{ border:1px solid transparent; background:var(--lux-fill), var(--lux-rim); border-radius:16px; padding:18px 26px; box-shadow:var(--lux-glow), var(--shadow); }
+.brandbar-row{ gap:16px; }
+.brandbar.has-identity .brandbar-row{ flex-wrap:nowrap; }                       /* (signed out, the big logo and the Sign in button may still wrap) */
+.brandbar.has-identity .user-identity{ flex:0 0 auto; min-width:0; gap:13px; }
+.user-identity-text{ gap:2px; }
+.uic-name, .uic-brokerage, .uic-contact span{ white-space:nowrap; }
+.uic-contact{ flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:2px; margin-top:4px; }     /* phone, then email on a line of its own */
+.uic-contact i{ flex:0 0 auto; }
+.uic-contact .uic-v{ display:block; min-width:0; }
+.brandbar.has-identity .rts-partner{ flex:1 1 0; min-width:112px; gap:4px 16px; flex-direction:row; flex-wrap:wrap; align-items:center; align-content:center; justify-content:flex-end; overflow:hidden; container-type:inline-size; container-name:rtsp; }
+.brandbar.has-identity .powered-by-rule{ flex:1 1 0; min-width:0; justify-content:center; gap:14px; padding:0; position:static; }
+.brandbar.has-identity .powered-by-rule .pbr-line{ display:none; }
+.brandbar.has-identity .powered-by-rule .pbr-label{ position:static; transform:none; background:transparent; padding:0; flex:0 0 auto; font-size:9px; letter-spacing:.24em; margin-right:-.24em; color:var(--gold); }
+.brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ content:""; flex:1 1 0; min-width:0; max-width:150px; height:1px; }
+.brandbar.has-identity .powered-by-rule::before{ background:linear-gradient(90deg, rgba(212,175,106,0), rgba(212,175,106,.6)); }
+.brandbar.has-identity .powered-by-rule::after{ background:linear-gradient(90deg, rgba(212,175,106,.6), rgba(212,175,106,0)); }
+.brandbar.has-identity .logo{ flex:0 0 auto; max-width:180px; }
+.brandbar.has-identity .logo-img{ max-width:180px; max-height:56px; object-position:right center; }
+@container rtsp (max-width:330px){                                              /* tight: the smaller logo keeps the words between */
+  .brandbar.has-identity .logo{ max-width:112px; }
+  .brandbar.has-identity .logo-img{ max-width:112px; max-height:38px; }
+}
+@container rtsp (max-width:372px){                                              /* too little room for the two short rules */
+  .brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ display:none; }
+}
+@container rtsp (max-width:226px){                                              /* no room between: the words go above the logo */
+  .brandbar.has-identity .powered-by-rule{ flex:0 0 100%; justify-content:flex-end; }
+}
+@supports not (container-type:inline-size){                                     /* a browser too old to measure that space: the words always sit above the small logo */
+  .brandbar.has-identity .powered-by-rule{ flex:0 0 100%; justify-content:flex-end; }
+  .brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ display:none; }
+  .brandbar.has-identity .logo{ max-width:112px; }
+  .brandbar.has-identity .logo-img{ max-width:112px; max-height:38px; }
+}
+
+/* a line with no height that only measures width (the fitting code watches it) */
+.rts-ruler{ position:absolute; left:0; right:0; top:0; height:0; visibility:hidden; pointer-events:none; }
+.dash-ruler{ height:0; overflow:hidden; }
+
+/* the menu button: first in the row, no box, three gold lines */
+.sidebar-mobile-toggle{ flex:0 0 auto; width:40px; height:40px; margin:0 -6px 0 -10px; border:0; border-radius:50%; background:transparent; color:var(--gold-bright); -webkit-tap-highlight-color:transparent; transition:background .15s ease, transform .1s ease; }
+.sidebar-mobile-toggle i{ font-size:25px; }
+.sidebar-mobile-toggle:hover{ background:transparent; border:0; color:var(--gold-bright); }
+@media (hover:hover){ .sidebar-mobile-toggle:hover{ background:rgba(212,175,106,.12); } }
+.sidebar-mobile-toggle:active{ background:rgba(212,175,106,.18); transform:scale(.93); }
+.sidebar-mobile-toggle:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:1px; }
+
+/* the slogan: one line, edge to edge, under a fine gold rule (home page only; sized by rtsTaglineFit, the sizes here
+   are what shows for the instant before that runs, or if it cannot) */
+.brand-tagline{ position:relative; margin:16px 0 -3px; padding:11px 0 0; text-align:center; line-height:1; white-space:nowrap; container-type:inline-size; }
+.brand-tagline::before{ content:""; position:absolute; left:0; right:0; top:0; height:1px; background:linear-gradient(90deg, rgba(212,175,106,0), rgba(212,175,106,.55) 12%, rgba(212,175,106,.55) 88%, rgba(212,175,106,0)); }
+.brand-tagline .bt-fit{ display:inline-block; white-space:nowrap; font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight:600; font-size:clamp(6px, 2vw, 16px); font-size:clamp(6px, 2.3cqw, 16px); letter-spacing:.05em; line-height:1.15; text-transform:uppercase; color:#fff; }
+.brand-tagline .bt-line{ display:inline; }
+.brand-tagline .bt-gap{ display:inline-block; width:1.25em; }
+.brand-tagline .bt-accent{ color:var(--gold-bright); text-shadow:0 0 12px rgba(232,201,137,.5), 0 0 3px rgba(212,175,106,.55); }
+.brand-tagline.bt-small .bt-accent{ text-shadow:0 0 7px rgba(232,201,137,.42); }
+
+/* smaller screens: a slimmer bar, the small logo */
+@media (max-width:720px){
+  .brandbar{ padding:13px 16px; margin-bottom:14px; }
+  .brandbar-row{ gap:12px; }
+  .brandbar.has-identity .user-identity{ gap:10px; }
+  .brandbar.has-identity .rts-partner{ gap:4px 12px; min-width:100px; }
+  .uic-avatar{ height:44px; min-height:44px; max-height:44px; min-width:44px; max-width:120px; width:auto; flex:0 0 auto; border-width:1.5px; }
+  .uic-name{ font-size:11px; }
+  .uic-brokerage{ font-size:12px; }
+  .uic-contact{ font-size:10px; }
+  .brandbar.has-identity .logo{ max-width:100px; }
+  .brandbar.has-identity .logo-img{ max-width:100px; max-height:33px; }
+  .brandbar.has-identity .powered-by-rule{ gap:10px; }
+  .brandbar.has-identity .powered-by-rule .pbr-label{ font-size:8px; letter-spacing:.2em; margin-right:-.2em; }
+  .brand-tagline{ margin-top:12px; padding-top:9px; }
+  @container rtsp (max-width:330px){
+    .brandbar.has-identity .logo{ max-width:100px; }
+    .brandbar.has-identity .logo-img{ max-width:100px; max-height:33px; }
   }
-  @container rtsp (max-width:214px){                                            /* no room between: the words go above the logo */
-    .brandbar.has-identity .powered-by-rule{ flex:0 0 100%; justify-content:flex-end; padding:0; }
-    .brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ display:none; }
-    .brandbar.has-identity .powered-by-rule .pbr-label{ font-size:8.5px; letter-spacing:.2em; color:var(--gold); }
+  @container rtsp (max-width:226px){ .brandbar.has-identity .powered-by-rule{ flex:1 1 0; justify-content:center; } }
+  @container rtsp (max-width:186px){ .brandbar.has-identity .powered-by-rule{ flex:0 0 100%; justify-content:flex-end; } }
+}
+@media (max-width:380px){
+  .brandbar{ padding:12px 13px; }
+  .brandbar-row{ gap:10px; }
+  .sidebar-mobile-toggle{ margin-right:-8px; }
+  .uic-name{ font-size:10.5px; letter-spacing:.15em; }
+  .uic-brokerage{ font-size:11.5px; }
+  .uic-contact{ font-size:9.5px; }
+  .brandbar.has-identity .rts-partner{ min-width:86px; }
+  .brandbar.has-identity .logo{ max-width:86px; }
+  .brandbar.has-identity .logo-img{ max-width:86px; max-height:29px; }
+  @container rtsp (max-width:330px){
+    .brandbar.has-identity .logo{ max-width:86px; }
+    .brandbar.has-identity .logo-img{ max-width:86px; max-height:29px; }
   }
 }
-}
+/* short screens (the cover screen, a phone on its side) keep the slim bar whatever their width */
+html.dev-fold-cover .brandbar, html.dev-phone.dev-landscape .brandbar{ padding:13px 16px; margin-bottom:10px; }
+html.dev-fold-cover .app{ padding-top:10px; }
+
+/* the branding does not fit on one row: it takes the first row (beside the menu button), the logo the second */
+.brandbar.bb-stack .brandbar-row{ flex-wrap:wrap; row-gap:10px; }
+.brandbar.bb-stack.has-identity .user-identity{ flex:1 1 0; }
+.brandbar.bb-stack .user-identity-text{ flex:1 1 auto; }
+.brandbar.bb-stack .uic-name, .brandbar.bb-stack .uic-brokerage, .brandbar.bb-stack .uic-contact span{ white-space:normal; overflow-wrap:anywhere; }
+.brandbar.bb-stack .uic-contact > span{ align-items:flex-start; }
+.brandbar.bb-stack .uic-contact i{ margin-top:1px; }
+.brandbar.bb-stack.has-identity .rts-partner{ flex:1 1 100%; flex-wrap:nowrap; gap:10px; container-type:normal; }
+.brandbar.bb-stack.has-identity .powered-by-rule{ flex:0 0 auto; }
+.brandbar.bb-stack.has-identity .powered-by-rule::before, .brandbar.bb-stack.has-identity .powered-by-rule::after{ display:none; }
+
+/* the side menu wears the same black as the header (a computer: beside the page; a phone: the drawer) */
+.app-sidebar{ background:var(--lux-fill), var(--lux-rim); border-color:transparent; }
+.app-sidebar .sb-head, .app-sidebar .sb-footer, .app-sidebar.collapsed .sb-footer{ border-color:var(--lux-rule); }
+.app-sidebar .sb-divider{ background:var(--lux-rule); }
 
 /* The welcome card: what is waiting on this person, beside the greeting. Each figure opens its section.
    The figures share the greeting's row whenever they fit; when they do not (a phone, or large numbers) the app notices
@@ -6306,6 +6310,80 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
   .dw-g{ padding:0 8px; }
   .dw-g span{ white-space:normal; line-height:1.25; }
 }
+
+/* ---------------------------------------------------------------------------------------------------
+   THE HOME PAGE'S BLOCKS
+   Everything on the home page is black with a fine gold edge and a soft glow, so each block stands on its own
+   without a grey fill: the welcome card, the Tasks bar (closed and open) and the section blocks.
+   --------------------------------------------------------------------------------------------------- */
+#view-dashboard .dash-welcome, #view-dashboard .tk-dash-min, #view-dashboard .tk-dash, #view-dashboard .dash-card{
+  background:var(--lux-fill), var(--lux-rim); border:1px solid transparent; box-shadow:var(--lux-glow); }
+#view-dashboard .dash-welcome{ border-radius:16px; }
+#view-dashboard .tk-dash-min{ border-radius:14px; padding:10px 14px; transition:box-shadow .18s ease; }
+#view-dashboard .tk-dash-min:hover{ background:var(--lux-fill), var(--lux-rim); color:var(--ink); border-color:transparent; }
+@media (hover:hover){ #view-dashboard .tk-dash-min:hover{ background:var(--lux-fill), var(--lux-rim-hi); box-shadow:var(--lux-glow-hi); } }
+#view-dashboard .tk-dash-min:active{ background:var(--lux-fill), var(--lux-rim-hi); }
+#view-dashboard .tk-dash-min:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+#view-dashboard .tk-dash{ border-radius:16px; }
+#view-dashboard .dw-g{ border-left-color:var(--lux-rule); }
+#view-dashboard .dw-g:hover{ border-color:var(--lux-rule); }
+#view-dashboard .dash-welcome.dw-wrapped .dw-glance{ border-top-color:var(--lux-rule); }
+#view-dashboard .dash-welcome.dw-wrapped .dw-g:first-child{ border-left:0; }
+/* The figures: each number sits at the top of its column with its label under it, and a figure never gets narrower
+   than its own number (before this, "$13,500" could run into the figure beside it on a narrow phone). On a row of
+   their own they stay on one line when they fit; when they do not, the app (dashGlanceFit) first lets the labels take
+   two lines ("dw-tight") and, if that is still too wide, sets the figures two by two ("dw-two"). */
+.dw-g{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; min-width:min-content; }
+.dw-g span{ white-space:nowrap; line-height:1.25; }
+.dash-welcome.dw-wrapped .dw-glance{ flex-wrap:wrap; row-gap:12px; }
+.dash-welcome.dw-tight .dw-g{ flex:1 1 0; }
+.dash-welcome.dw-tight .dw-g span{ white-space:normal; }
+.dash-welcome.dw-two .dw-glance{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 0; }
+.dash-welcome.dw-two .dw-g{ padding:0 12px; min-width:0; }
+.dash-welcome.dw-two .dw-g:nth-child(odd){ border-left:0; padding-left:0; }
+.dash-welcome.dw-two .dw-g:last-child:nth-child(odd){ grid-column:1 / -1; }
+
+/* The section blocks: a symbol with a short name under it. How many sit in a row follows the width of the page and
+   how many blocks this person has (dashGridFit sets --dg-cols and --dg-h); the values here are the stand-ins. */
+.dash-grid{ grid-template-columns:repeat(var(--dg-cols, 7), minmax(0,1fr)); gap:var(--dg-gap, 12px); margin-top:4px; }
+@media (max-width:687px){ .dash-grid{ grid-template-columns:repeat(var(--dg-cols, 5), minmax(0,1fr)); } }
+@media (max-width:547px){ .dash-grid{ grid-template-columns:repeat(var(--dg-cols, 4), minmax(0,1fr)); gap:var(--dg-gap, 10px); } }
+@media (max-width:383px){ .dash-grid{ grid-template-columns:repeat(var(--dg-cols, 3), minmax(0,1fr)); } }
+.dash-card{ position:relative; min-width:0; min-height:0; padding:0 3px; gap:8px; align-items:center; justify-content:center; text-align:center; border-radius:18px;
+  aspect-ratio:1 / 1.06; color:var(--gold-bright); letter-spacing:0; -webkit-tap-highlight-color:transparent;
+  transition:box-shadow .18s ease, transform .12s ease; }
+.dash-grid.dg-fit .dash-card{ aspect-ratio:auto; height:var(--dg-h, 104px); }
+#view-dashboard .dash-card:hover{ background:var(--lux-fill), var(--lux-rim); border-color:transparent; color:var(--gold-bright); transform:none; box-shadow:var(--lux-glow); }
+@media (hover:hover){ #view-dashboard .dash-card:hover{ background:var(--lux-fill), var(--lux-rim-hi); box-shadow:var(--lux-glow-hi); transform:translateY(-1px); } }
+#view-dashboard .dash-card:active{ background:var(--lux-fill), var(--lux-rim-hi); box-shadow:var(--lux-glow-hi); transform:scale(.97); }
+#view-dashboard .dash-card:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+.dash-card .dc-sym{ display:block; flex:0 0 auto; width:38%; min-width:28px; max-width:44px; }
+.dash-card .dc-sym svg{ display:block; width:100%; height:auto; }             /* square by its own drawing area */
+.dash-card .dc-name{ display:block; max-width:100%; font-size:var(--dg-name, 11px); font-weight:600; line-height:1.25; letter-spacing:.01em; color:#bdb8a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dash-card .dc-title, .dash-card .dc-stat{ display:none; }                     /* the full name and the live line stay in the page for screen readers' labels and the pointer's tip */
+.dash-card .dc-badge{ position:absolute; top:6px; right:6px; min-width:19px; height:19px; padding:0 5.5px; border-radius:10px; background:var(--gold); color:#17130a;
+  font-size:10.5px; font-weight:700; line-height:19px; text-align:center; letter-spacing:0; font-variant-numeric:tabular-nums; }
+.dash-card .dc-badge.red{ background:#ff6b61; color:#210a08; }
+.dash-card .dc-badge.long{ font-size:9.5px; padding:0 4.5px; }                 /* "99+" */
+.dash-card .dc-badge[hidden]{ display:none; }
+.dash-grid.dg-small .dc-badge{ top:4px; right:4px; min-width:16px; height:16px; line-height:16px; font-size:9.5px; padding:0 4.5px; border-radius:8px; }   /* small blocks (a phone): a smaller count, clear of the symbol */
+.dash-grid.dg-small .dc-badge.long{ font-size:8px; padding:0 3px; letter-spacing:-.02em; }
+@media (max-width:547px){
+  .dash-card{ border-radius:16px; gap:7px; }
+  .dash-card .dc-name{ font-size:var(--dg-name, 10.5px); letter-spacing:0; }
+}
+
+/* Internal mode's round lock: on the home page it sits under the blocks instead of floating over them */
+html[data-route="dashboard"] #lockBtn{ display:none !important; }
+.dash-foot{ display:flex; justify-content:center; padding:18px 0 2px; }
+.dash-foot:empty{ display:none; }
+.dash-lock{ width:38px; height:38px; padding:0; border-radius:50%; background:#000; border:1px solid var(--lux-edge); color:rgba(212,175,106,.6); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.dash-lock:hover{ background:#000; border-color:var(--lux-edge); color:rgba(212,175,106,.6); }
+@media (hover:hover){ .dash-lock:hover{ color:var(--gold-bright); border-color:var(--lux-edge-hi); box-shadow:var(--lux-glow-hi); } }
+.dash-lock:active{ color:var(--gold-bright); border-color:var(--lux-edge-hi); transform:scale(.94); }
+.dash-lock:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+body.show-contractor .dash-foot, body.show-internal .dash-foot{ display:none; }
+
 /* the file viewer's Print button (a computer only) */
 .rts-vw-ib[hidden]{ display:none !important; }
 </style>
@@ -6335,6 +6413,11 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
 <div class="app">
   <div class="brandbar">
     <div class="brandbar-row">
+      <!-- The menu button (phones and tablets; hidden on a computer, where the menu is always open): first in the row,
+           on the side the menu slides in from. v39. -->
+      <button class="sidebar-mobile-toggle no-print" onclick="toggleMobileSidebar()" aria-label="Open menu">
+        <i class="ti ti-menu-2" aria-hidden="true"></i>
+      </button>
       <!-- Agent identity moved to the LEFT so the agent becomes the primary
            face of the app. Avatar sits inline (left of the name/brokerage
            text), text is left-aligned. Hidden by default; renderUserIdentity()
@@ -6370,12 +6453,6 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
         </a>
       </div>
 
-      <!-- Mobile hamburger — opens the sidebar drawer on small screens.
-           Hidden on desktop via CSS. -->
-      <button class="sidebar-mobile-toggle no-print" onclick="toggleMobileSidebar()" aria-label="Open menu">
-        <i class="ti ti-menu-2" aria-hidden="true"></i>
-      </button>
-
       <!-- Auth button kept here as a fallback for the legacy "Sign in" state.
            When signed in, this is hidden (identity card shows instead); the
            sidebar footer is the canonical sign-out location. -->
@@ -6383,13 +6460,68 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
         <button id="authBtn" onclick="onAuthClick()">Sign in</button>
       </div>
     </div>
+    <!-- The slogan: ONE unbroken line along the bottom of the header, shown ONLY on the dashboard route (CSS hides it
+         elsewhere). rtsTaglineFit() sizes it to the header's width. The two empty "rts-ruler" spans have no height: the
+         fitting code watches their width, so its own changes can never set it off again. v39. -->
+    <div class="brand-tagline"><span class="rts-ruler" aria-hidden="true"></span><span class="bt-fit"><span class="bt-line">Renovate for <span class="bt-accent">less.</span> Sell for <span class="bt-accent">more.</span></span><span class="bt-gap" aria-hidden="true"></span><span class="bt-line bt-sub">Fully managed <span class="bt-accent">from start to sold.</span></span></span></div>
+    <span class="rts-ruler" aria-hidden="true"></span>
   </div>
+<script>
+/* v39 — the header fits itself.
+   rtsTaglineFit(): the slogan is always ONE line from edge to edge. Its size follows the width of the header: the
+     largest size at which the whole line fits, never above 19px; on a wide screen the spare room goes between the
+     letters. Measured in whatever font is showing, so it also holds before the web font arrives or without it.
+   rtsHeaderFit(): the person's branding and the logo share one row whenever they fit; when they do not (a long name
+     or email on a phone, a wide brokerage logo) the header gets the class "bb-stack" and the logo takes a second row.
+   Both run again when the header's width changes, when fonts finish loading and when the home page is shown. */
+(function(){
+  var FMAX = 19, FMIN = 5.5, TMAX = 0.5, WORD = 1.4;
+  function taglineFit(){
+    var box = document.querySelector(".brand-tagline"), el = box && box.querySelector(".bt-fit");
+    if(!el) return;
+    var C = box.clientWidth; if(!C) return;                                   // not showing (only the home page has it)
+    var tmin = C <= 330 ? 0.02 : C >= 480 ? 0.05 : 0.02 + 0.03 * (C - 330) / 150;
+    box.classList.toggle("bt-small", C < 520);
+    el.style.fontSize = "100px"; el.style.letterSpacing = "0px"; el.style.wordSpacing = "0px"; el.style.marginRight = "0px";
+    var text = el.textContent || "", n = text.length, sp = (text.match(/ /g) || []).length;
+    var k = el.getBoundingClientRect().width / 100;                           // the line's width per pixel of letter size
+    if(!(k > 0) || n < 2){ el.style.fontSize = el.style.letterSpacing = el.style.wordSpacing = el.style.marginRight = ""; return; }
+    var slots = (n - 1) + WORD * sp;                                           // places the spare room is shared between
+    var f = C / (k + slots * tmin), t = tmin;
+    if(f > FMAX){ f = FMAX; t = Math.min(TMAX, (C / f - k) / slots); }
+    if(f < FMIN) f = FMIN;
+    function put(){ var ls = t * f; el.style.fontSize = f.toFixed(3) + "px"; el.style.letterSpacing = ls.toFixed(3) + "px"; el.style.wordSpacing = (WORD * ls).toFixed(3) + "px"; el.style.marginRight = (-ls).toFixed(3) + "px"; }
+    put();
+    for(var i = 0; i < 12 && el.getBoundingClientRect().width - t * f > C + 0.2; i++){ if(t > tmin + 0.001) t = Math.max(tmin, t - 0.003); else f *= 0.994; put(); }
+  }
+  function headerFit(){
+    var bar = document.querySelector(".brandbar"), row = bar && bar.querySelector(".brandbar-row");
+    if(!row) return;
+    bar.classList.remove("bb-stack");
+    if(!bar.classList.contains("has-identity") || !row.clientWidth) return;
+    if(row.scrollWidth > row.clientWidth + 1) bar.classList.add("bb-stack");
+  }
+  function both(){ try { headerFit(); } catch(e){} try { taglineFit(); } catch(e){} }
+  window.rtsTaglineFit = taglineFit; window.rtsHeaderFit = headerFit;
+  both();
+  try {
+    if(typeof ResizeObserver === "function"){
+      /* watch the two zero-height rulers, not the header itself: fitting changes the header's height, never a ruler's size */
+      var bar = document.querySelector(".brandbar > .rts-ruler"), tag = document.querySelector(".brand-tagline > .rts-ruler"), lastW = -1, lastT = -1;
+      if(bar) new ResizeObserver(function(){ var w = bar.offsetWidth; if(w !== lastW){ lastW = w; both(); } }).observe(bar);
+      if(tag) new ResizeObserver(function(){ var w = tag.offsetWidth; if(w !== lastT){ lastT = w; try { taglineFit(); } catch(e){} } }).observe(tag);   // also fires when the home page is shown again
+    } else { window.addEventListener("resize", both); window.addEventListener("orientationchange", both); }
+    if(document.fonts){
+      if(document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(both);
+      if(document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", both);
+    }
+    window.addEventListener("load", both);
+    var img = document.getElementById("uicAvatarImg"); if(img) img.addEventListener("load", both);
+    var logo = document.querySelector(".brandbar .logo-img"); if(logo) logo.addEventListener("load", both);
+  } catch(e){}
+})();
+</script>
 
-  <!-- Brand tagline — shown ONLY on the dashboard route (CSS hides it elsewhere). -->
-  <div class="brand-tagline">
-    <span class="bt-line">Renovate for <span class="bt-accent">less.</span> Sell for <span class="bt-accent">more.</span></span>
-    <span class="bt-line bt-sub">Fully managed <span class="bt-accent">from start to sold.</span></span>
-  </div>
 
   <!-- ====================================================================
        Dashboard shell — sidebar (left) + routed view container (right).
@@ -6484,9 +6616,9 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
         <span class="sb-item-label">Trim calculator</span>
       </button>
 
-      <button class="sb-item" data-feature="estimator" data-label="Import estimate from PDF" onclick="startPdfImportTool()">
+      <button class="sb-item" data-feature="estimator" data-label="iGUIDE Instant Quote" onclick="startPdfImportTool()">
         <i class="ti ti-file-import" aria-hidden="true"></i>
-        <span class="sb-item-label">Import from PDF</span>
+        <span class="sb-item-label">iGUIDE Instant Quote</span>
       </button>
 
       <button class="sb-item" data-feature="submit_for_review" data-label="My submissions" onclick="navigateTo('my-submissions')">
@@ -6544,6 +6676,7 @@ html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px
       <!-- Dashboard view — landing page. Cards rendered by renderDashboard()
            based on the user's role + features. -->
       <div id="view-dashboard" class="view">
+        <div id="dashRuler" class="dash-ruler" aria-hidden="true"></div>
         <div id="dashWelcome" class="dash-welcome" style="display:none;">
           <div>
             <div class="dw-greet" id="dwGreet">Welcome.</div>
@@ -13760,6 +13893,7 @@ async function rtsSystemCheck(){
 }
 function rtsRecentErrorsHtml(){
   let arr = []; try { arr = JSON.parse(localStorage.getItem("rts_error_log") || "[]"); } catch(e){}
+  arr = (Array.isArray(arr) ? arr : []).filter(x => !/^ResizeObserver loop/.test(String(x && x.msg || "")));   // v39: browser notices that earlier builds logged
   if(!arr.length) return "";
   return `<details class="sc-log"><summary>Recent errors on this device (${arr.length})</summary>${arr.slice(0, 8).map(x => `<div><span>${escapeHtml((x.at || "").replace("T", " ").slice(0, 16))}</span> <b>${escapeHtml(x.where || "")}</b> ${escapeHtml(x.msg || "")}</div>`).join("")}
     <button class="ghost" style="margin-top:8px;" onclick="try{localStorage.removeItem('rts_error_log')}catch(e){};this.closest('details').remove()">Clear log</button></details>`;
@@ -19381,7 +19515,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-19-v38-symbols-statement-home";
+window.RTS_BUILD = "2026-12-19-v39-home-symbols-black";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -19530,7 +19664,8 @@ document.addEventListener("input", (ev) => {
       .observe(document.documentElement, { childList: true, subtree: true });
   } catch(e){}
 })();
-window.addEventListener("error", (ev) => { try { if(typeof rtsLogError === "function") rtsLogError("window", ev.error || ev.message); } catch(e){} });
+window.addEventListener("error", (ev) => { try { if(/^ResizeObserver loop/.test(String(ev && ev.message || ""))) return;   /* v39: a browser notice, not a fault */
+  if(typeof rtsLogError === "function") rtsLogError("window", ev.error || ev.message); } catch(e){} });
 window.addEventListener("unhandledrejection", (ev) => { try { if(typeof rtsLogError === "function") rtsLogError("promise", ev.reason); } catch(e){} });
 console.log("[build] " + window.RTS_BUILD);
 const SUPABASE_URL = "https://icrnvnmvcdpmhnjorefs.supabase.co";
@@ -25100,7 +25235,8 @@ function renderUserIdentity(){
       .catch(e => console.warn("brokerage load failed", e))
       .finally(() => { window._myBrokerageLoading = false; if(window._myBrokerage) { try { renderUserIdentity(); } catch(e){}
         // The brokerage loads after the dashboard first draws — add the billing notice now
-        try { if(getCurrentRoute() === "dashboard") renderBillingNotice(document.getElementById("dashGrid")); } catch(e){} } });
+        try { if(getCurrentRoute() === "dashboard") renderBillingNotice(document.getElementById("dashGrid")); } catch(e){}
+        try { if(getCurrentRoute() === "dashboard") updateDashboardStats(); } catch(e){} } });
   }
 
   // Name — always the user's full name (fallback to email prefix)
@@ -25125,8 +25261,8 @@ function renderUserIdentity(){
     : OFFICE_EMAIL;
   if(contactEl){
     const parts = [];
-    if(phone) parts.push('<span><i class="ti ti-phone" aria-hidden="true"></i>' + escapeHtml(phone) + '</span>');
-    if(email) parts.push('<span><i class="ti ti-mail" aria-hidden="true"></i>' + escapeHtml(email) + '</span>');
+    if(phone) parts.push('<span><i class="ti ti-phone" aria-hidden="true"></i><span class="uic-v">' + escapeHtml(phone) + '</span></span>');
+    if(email) parts.push('<span><i class="ti ti-mail" aria-hidden="true"></i><span class="uic-v">' + escapeHtml(email).replace(/([@.])/g, "<wbr>$1") + '</span></span>');
     contactEl.innerHTML = parts.join("");
     contactEl.style.display = parts.length ? "" : "none";
   }
@@ -25796,6 +25932,9 @@ async function brkUploadLogo(ev){
   } catch(e){ if(msg) msg.textContent = (e && e.message) || "Upload failed."; }
 }
 
+/* v39: once the person's name, company, phone and email are in the header, see whether they fit beside the logo. */
+(function(){ const _rui = renderUserIdentity; renderUserIdentity = function(){ const r = _rui.apply(this, arguments); try { if(window.rtsHeaderFit) window.rtsHeaderFit(); } catch(e){} return r; }; })();
+
 function dashboardCards(){
   /* Returns the ordered list of card definitions for the current user.
      Each card: { key, title, icon, desc, action, requireFeature?, adminOnly? }
@@ -25877,7 +26016,7 @@ function dashboardCards(){
       desc: "Measure door & window casing linear feet. Push results into any estimate's trim fields.",
       action: () => navigateTo("trim") },
 
-    { key: "import_pdf", requireFeature: "estimator", title: "Import from PDF", icon: "ti-file-import",
+    { key: "import_pdf", requireFeature: "estimator", title: "iGUIDE Instant Quote", icon: "ti-file-import",
       desc: "Upload an iGUIDE floor plan PDF and get a new estimate filled in automatically.",
       action: () => startPdfImportTool() },
 
@@ -25965,17 +26104,10 @@ function renderDashboard(){
 
   // Cards
   const cards = dashboardCards();
-  grid.innerHTML = cards.map(c =>
-    '<button class="dash-card" type="button" data-card="' + escapeHtml(c.key) + '">' +
-      '<div class="dc-icon"><i class="ti ' + escapeHtml(c.icon) + '" aria-hidden="true"></i></div>' +
-      '<div>' +
-        '<div class="dc-title">' + escapeHtml(c.title) + '</div>' +
-        '<div class="dc-desc">' + escapeHtml(c.desc) + '</div>' +
-      '</div>' +
-      // Stat slot reserved for Push 4 (live counts)
-      '<div class="dc-stat" data-stat="' + escapeHtml(c.key) + '"></div>' +
-    '</button>'
-  ).join("");
+  grid.innerHTML = cards.map(dashCardHtml).join("");                          // v39: a symbol with a short name
+  try { dashGridFit(); } catch(e){ console.warn("dashGridFit:", e); }
+  try { dashFoot(); } catch(e){ console.warn("dashFoot:", e); }
+  try { dashWatch(); } catch(e){}
 
   // Wire click handlers
   cards.forEach(c => {
@@ -26030,6 +26162,14 @@ function renderDashboard(){
 function dashGlanceItems(){
   const items = [], admin = isAdmin(), team = admin || isStaff();
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+  if(canUse("brokerage_admin")){                                                // v39: a brokerage owner's agents and seats ("–" until the numbers arrive)
+    const mb = window._myBrokerage || null, d = (mb && window._brkDash && window._brkDash.id === mb.id) ? window._brkDash : {};
+    const hasA = typeof d.active === "number", hasS = typeof d.used === "number" && mb && mb.seat_limit != null;
+    items.push({ key: "brk-agents", icon: "ti-users-group", val: hasA ? String(d.active) : "–", zero: !hasA || !d.active, label: "Active agents",
+      tip: hasA ? (d.active + " active" + (d.invited ? " · " + d.invited + " invited" : "")) : "Your agents", go: () => navigateTo("brk-agents") });
+    items.push({ key: "brk-seats", icon: "ti-armchair", val: hasS ? (d.used + " / " + mb.seat_limit) : "–", zero: !hasS, hot: hasS && d.used >= mb.seat_limit, label: "Seats in use",
+      tip: hasS ? (d.used + " of " + mb.seat_limit + " seats in use") : "Seats and billing", go: () => navigateTo("brk-seats") });
+  }
   if(admin){
     const subs = (Array.isArray(submissionsList) ? submissionsList : []).filter(r => { const s = r.state && r.state.status; return s === "submitted" || s === "client_approved"; }).length;
     items.push({ key: "submissions", icon: "ti-inbox", val: String(subs), zero: !subs, hot: subs > 0, label: "To review", tip: plural(subs, "submission is", "submissions are") + " waiting for your review", go: () => openSubmissionsModal() });
@@ -26069,18 +26209,140 @@ function renderDashGlance(){
       '<b><i class="ti ' + it.icon + '" aria-hidden="true"></i>' + escapeHtml(it.val) + '</b><span>' + escapeHtml(it.label) + '</span></button>').join("");
   items.forEach(it => { const b = el.querySelector('[data-g="' + it.key + '"]'); if(b) b.addEventListener("click", it.go); });
   dashGlanceFit();
-  if(!renderDashGlance.watching && typeof ResizeObserver === "function"){           // re-check when the card's width changes (turning the phone, opening the menu)
-    const card = document.getElementById("dashWelcome");
-    if(card){ renderDashGlance.watching = true; let lastW = -1; new ResizeObserver(() => { const w = card.clientWidth; if(w !== lastW){ lastW = w; dashGlanceFit(); } }).observe(card); }
-  }
+  try { dashWatch(); } catch(e){}                                              // v39: re-check when the page gets wider or narrower (turning the phone, opening the menu)
 }
 /* Do the figures fit beside the greeting? If the browser had to move them to a second line, give them the whole row. */
 function dashGlanceFit(){
   const card = document.getElementById("dashWelcome"), g = document.getElementById("dwGlance"); if(!card || !g) return;
-  card.classList.remove("dw-wrapped");
+  card.classList.remove("dw-wrapped", "dw-tight", "dw-two");
   const first = card.firstElementChild;
   if(!g.children.length || !first || first === g || !card.clientWidth) return;
   if(g.offsetTop >= first.offsetTop + first.offsetHeight - 2) card.classList.add("dw-wrapped");
+  /* v39: on a row of their own and still too wide for one line (a narrow phone, large numbers): first let the labels
+     take two lines ("dw-tight"); if that is not enough either, set the figures two by two ("dw-two") */
+  const twoLines = () => g.children.length > 1 && g.lastElementChild.offsetTop > g.firstElementChild.offsetTop + 4;
+  if(card.classList.contains("dw-wrapped") && twoLines()){
+    card.classList.add("dw-tight");
+    if(twoLines()){ card.classList.remove("dw-tight"); if(g.children.length > 2) card.classList.add("dw-two"); }
+  }
+}
+
+/* ====================================================================================================
+   v39 — the home page's section blocks are a symbol with a short name under it (one set per kind of account:
+   dashboardCards() still decides who sees which). The full name and the live line that used to be printed on each
+   card stay on the block as its label (screen readers, the pointer's tip); what needs attention shows as a small
+   count in the block's corner: gold = waiting on you, red = overdue. Nothing here fetches or saves anything.
+   ==================================================================================================== */
+const DASH_SYM = {
+  estimator: ["M4 3m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z","M8 7m0 1a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1z","M8 14l0 .01","M12 14l0 .01","M16 14l0 .01","M8 17l0 .01","M12 17l0 .01","M16 17l0 .01"],
+  packages: ["M19.258 10.258l-7.258 -7.258l-9 9h2v7a2 2 0 0 0 2 2h4","M9 21v-6a2 2 0 0 1 2 -2h1.5","M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z"],
+  studio: ["M15 8h.01","M12 21h-6a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6","M3 16l5 -5c.928 -.893 2.072 -.893 3 0l3.993 3.993","M14 14l1 -1c.47 -.452 .995 -.675 1.52 -.67","M19 22.5a4.75 4.75 0 0 1 3.5 -3.5a4.75 4.75 0 0 1 -3.5 -3.5a4.75 4.75 0 0 1 -3.5 3.5a4.75 4.75 0 0 1 3.5 3.5"],
+  invoicing: ["M14 3v4a1 1 0 0 0 1 1h4","M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z","M14 11h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5","M12 17v1m0 -8v1"],
+  tasks: ["M3.5 5.5l1.5 1.5l2.5 -2.5","M3.5 11.5l1.5 1.5l2.5 -2.5","M3.5 17.5l1.5 1.5l2.5 -2.5","M11 6l9 0","M11 12l9 0","M11 18l9 0"],
+  expense_tracker: ["M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12","M20 12v4h-4a2 2 0 0 1 0 -4h4"],
+  suppliers: ["M3 21l18 0","M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4","M5 21l0 -10.15","M19 21l0 -10.15","M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"],
+  materials: ["M19 3h-4a2 2 0 0 0 -2 2v12a4 4 0 0 0 8 0v-12a2 2 0 0 0 -2 -2","M13 7.35l-2 -2a2 2 0 0 0 -2.828 0l-2.828 2.828a2 2 0 0 0 0 2.828l9 9","M7.3 13h-2.3a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h12","M17 17l0 .01"],
+  my_submissions: ["M10 14l11 -11","M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"],
+  submissions: ["M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z","M4 13h3l3 3h4l3 -3h3"],
+  bids: ["M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385","M6 9l4 4","M13 10l-4 -4","M3 21h7","M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0z"],
+  trim: ["M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75z","M9 12v2","M6 12v3","M12 12v3","M18 12v3","M15 12v2","M3 3v4","M3 5h18","M21 3v4"],
+  import_pdf: ["M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5.5","M4 9h8","M12 4v11","M12 15h2.5","M19 14l-2 4h4l-2 4"],
+  pricing: ["M7.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3z"],
+  users: ["M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0","M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2","M16 3.13a4 4 0 0 1 0 7.75","M21 21v-2a4 4 0 0 0 -3 -3.85"],
+  brk_agents: ["M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0","M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1","M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0","M17 10h2a2 2 0 0 1 2 2v1","M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0","M3 13v-1a2 2 0 0 1 2 -2h2"],
+  brk_seats: ["M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z","M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5","M6 19v2","M18 19v2"],
+  brk_branding: ["M3 21v-4a4 4 0 1 1 4 4h-4","M21 3a16 16 0 0 0 -12.8 10.2","M21 3a16 16 0 0 1 -10.2 12.8","M10.6 9a9 9 0 0 1 4.4 4.4"],
+  billing: ["M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z","M3 10l18 0","M7 15l.01 0","M11 15l2 0"]
+};
+const DASH_SHORT = { estimator: "Estimator", packages: "Packages", studio: "Studio", invoicing: "Invoicing", tasks: "Tasks", expense_tracker: "Expenses",
+  suppliers: "Suppliers", materials: "Materials", my_submissions: "Submissions", submissions: "Submissions", bids: "Bids", trim: "Trim",
+  import_pdf: "iGUIDE quote", pricing: "Pricing", users: "Users", brk_agents: "Agents", brk_seats: "Seats", brk_branding: "Branding", billing: "Billing" };
+function dashSymSvg(key){
+  const p = DASH_SYM[key] || DASH_SYM.estimator;
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p.map(d => '<path d="' + d + '"/>').join("") + '</svg>';
+}
+function dashCardHtml(c){
+  const key = escapeHtml(c.key), title = escapeHtml(c.title);
+  return '<button class="dash-card" type="button" data-card="' + key + '" title="' + title + '" aria-label="' + title + '">' +
+      '<span class="dc-sym">' + dashSymSvg(c.key) + '</span>' +
+      '<span class="dc-name" aria-hidden="true">' + escapeHtml(DASH_SHORT[c.key] || c.title) + '</span>' +
+      '<span class="dc-badge" data-badge="' + key + '" aria-hidden="true" hidden></span>' +
+      '<span class="dc-title">' + title + '</span>' +
+      '<span class="dc-stat" data-stat="' + key + '"></span>' +
+    '</button>';
+}
+/* the block's label = its full name, then its live line ("Invoicing · 2 overdue · $13,500") */
+function _dashTileLabel(key){
+  const el = document.querySelector('.dc-stat[data-stat="' + key + '"]'), card = el && el.closest(".dash-card"); if(!card) return;
+  const t = (card.querySelector(".dc-title") || {}).textContent || "", s = el.textContent || "";
+  const label = s ? t + " · " + s : t;
+  card.title = label; card.setAttribute("aria-label", label);
+}
+function _setDashBadge(key, n, tone){
+  const el = document.querySelector('.dc-badge[data-badge="' + key + '"]'); if(!el) return;
+  n = Math.max(0, Math.round(+n || 0));
+  el.className = "dc-badge" + (n && tone === "red" ? " red" : "") + (n > 99 ? " long" : "");
+  el.textContent = !n ? "" : n > 99 ? "99+" : String(n);
+  el.hidden = !n;
+}
+/* The counts in the blocks' corners, from what the page already holds. */
+function dashBadges(){
+  if(!document.querySelector("#dashGrid .dash-card")) return;
+  try {                                                                        // invoices sent and past their due date
+    let n = 0; const now = new Date();
+    ((typeof loadSavedList === "function" ? loadSavedList() : []) || []).forEach(e => ((e.state && Array.isArray(e.state.invoices)) ? e.state.invoices : []).forEach(inv => {
+      if(inv.status !== "sent" || !inv.dueDate) return; const due = new Date(inv.dueDate); if(!isNaN(due.getTime()) && due < now) n++; }));
+    _setDashBadge("invoicing", n, "red");
+  } catch(e){}
+  try {                                                                        // tasks: overdue first; otherwise what is due this week
+    if(typeof tkCanUse === "function" && tkCanUse()){
+      const b = tkBuckets(), late = b.overdue.length, week = b.today.length + b.week.length;
+      _setDashBadge("tasks", late || week, late ? "red" : "gold");
+      _setDashStat("tasks", (late ? late + " overdue · " : "") + week + " due this week", late > 0);
+    }
+  } catch(e){}
+  try { _setDashBadge("submissions", (Array.isArray(submissionsList) ? submissionsList : []).filter(r => { const s = r.state && r.state.status; return s === "submitted" || s === "client_approved"; }).length, "gold"); } catch(e){}
+  try { _setDashBadge("bids", (Array.isArray(_receivedBidsCache) ? _receivedBidsCache : []).filter(b => b.status === "submitted").length, "gold"); } catch(e){}
+  try { _setDashBadge("my_submissions", (Array.isArray(_mySubmissionsCache) ? _mySubmissionsCache : []).filter(r => r.state && r.state.status === "request_changes").length, "gold"); } catch(e){}   // an agent's own: the ones sent back for changes
+  try {                                                                        // admin: walkthrough requests on pre-listing packages
+    if(isAdmin()){
+      const qs = (typeof plLoadLocal === "function" ? plLoadLocal() : []).concat((typeof PL !== "undefined" && PL.list) || []);
+      const seen = new Set(); _setDashBadge("packages", qs.filter(q => q && !seen.has(q.id) && seen.add(q.id) && q.status === "walkthrough_requested").length, "gold");
+    }
+  } catch(e){}
+}
+/* How many blocks sit in a row. The page's width sets the most that fit (3 on a small phone, 4 on a phone, 5 on a
+   wider one, 7 from a tablet up); the rows are then evened out for the number of blocks this person has (9 blocks = 5 + 4, not 7 + 2),
+   and a single short row fills the width. Every block keeps the height it has in a full row. */
+function dashGridFit(){
+  const g = document.getElementById("dashGrid"); if(!g) return;
+  const n = g.querySelectorAll(".dash-card").length, W = g.clientWidth; if(!n || !W) return;
+  const gap = W < 500 ? 10 : 12, most = W < 336 ? 3 : W < 500 ? 4 : W < 640 ? 5 : 7;
+  const rows = Math.ceil(n / most), cols = Math.min(most, Math.ceil(n / rows));
+  const full = (W - gap * (most - 1)) / most;                                  // a block's width when the row is full
+  g.style.setProperty("--dg-cols", String(cols)); g.style.setProperty("--dg-gap", gap + "px");
+  g.style.setProperty("--dg-h", Math.round(Math.max(84, Math.min(150, full * 1.06))) + "px");
+  g.classList.add("dg-fit"); g.classList.toggle("dg-small", full < 100); g.dataset.cols = String(cols);
+  /* the names share one size: the largest (up to 11px) at which the longest of them fits its block */
+  const names = Array.from(g.querySelectorAll(".dc-name")); let fs = full < 90 ? 10.5 : 11;
+  const put = () => g.style.setProperty("--dg-name", fs + "px"); put();
+  for(let i = 0; i < 8 && fs > 9 && names.some(x => x.scrollWidth > x.clientWidth); i++){ fs -= 0.25; put(); }
+}
+/* When the home page gets wider or narrower (turning the phone, unfolding it, opening or closing the menu on a computer),
+   fit the welcome card's figures and the blocks again. It watches a line with no height, so the fitting it starts
+   cannot set it off again. */
+function dashWatch(){
+  if(dashWatch.on || typeof ResizeObserver !== "function") return;
+  const r = document.getElementById("dashRuler"); if(!r) return;
+  dashWatch.on = true; let lastW = r.offsetWidth;
+  new ResizeObserver(() => { const w = r.offsetWidth; if(!w || w === lastW) return; lastW = w; try { dashGlanceFit(); } catch(e){} try { dashGridFit(); } catch(e){} }).observe(r);
+}
+/* Internal mode's lock, for the admin: under the blocks on the home page (the floating one would sit on top of a block). */
+function dashFoot(){
+  let f = document.getElementById("dashFoot"); const grid = document.getElementById("dashGrid"); if(!grid) return;
+  if(!f){ f = document.createElement("div"); f.id = "dashFoot"; f.className = "dash-foot no-print"; grid.parentNode.insertBefore(f, grid.nextSibling); }
+  f.innerHTML = isAdmin() ? '<button type="button" class="dash-lock" onclick="onLockClick()" aria-label="Internal mode" title="Internal Mode">' +
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></button>' : "";
 }
 
 function _setDashStat(key, text, urgent){
@@ -26088,6 +26350,7 @@ function _setDashStat(key, text, urgent){
   if(!el) return;
   el.textContent = text || "";
   el.classList.toggle("urgent", !!urgent);
+  _dashTileLabel(key);                                                          // v39: the line is part of the block's label now
 }
 
 function updateDashboardStats(){
@@ -26095,11 +26358,13 @@ function updateDashboardStats(){
     if(canUse("brokerage_admin") && window._myBrokerage){
       const mb = window._myBrokerage;
       restFetch("rpc/brokerage_seats_used", { method: "POST", body: { b: mb.id } })
-        .then(n => _setDashStat("brk_seats", (Number(n)||0) + " of " + mb.seat_limit + " seats in use"))
+        .then(n => { window._brkDash = Object.assign(window._brkDash && window._brkDash.id === mb.id ? window._brkDash : { id: mb.id }, { used: Number(n)||0 });
+                     _setDashStat("brk_seats", (Number(n)||0) + " of " + mb.seat_limit + " seats in use"); try { renderDashGlance(); } catch(e){} })
         .catch(() => {});
       restFetch("rpc/brokerage_agent_activity", { method: "POST", body: { b: mb.id } })
         .then(r => { const a = (r||[]).filter(x => x.last_sign_in_at).length, inv = (r||[]).length - a;
-                     _setDashStat("brk_agents", (r||[]).length ? (a + " active" + (inv ? " · " + inv + " invited" : "")) : "Invite your first agents"); })
+                     window._brkDash = Object.assign(window._brkDash && window._brkDash.id === mb.id ? window._brkDash : { id: mb.id }, { active: a, invited: inv });
+                     _setDashStat("brk_agents", (r||[]).length ? (a + " active" + (inv ? " · " + inv + " invited" : "")) : "Invite your first agents"); try { renderDashGlance(); } catch(e){} })
         .catch(() => {});
       _setDashStat("brk_branding", (mb.logo_url ? "Logo added" : "No logo yet") + " · " + (mb.agent_logo_mode === "own" ? "agents may use their own" : "agents use your logo"));
     }
@@ -26169,7 +26434,9 @@ function updateDashboardStats(){
   try {
     const cache = Array.isArray(_mySubmissionsCache) ? _mySubmissionsCache : [];
     const pending = cache.filter(r => r.state && (r.state.status === "submitted" || r.state.status === "client_approved")).length;
-    _setDashStat("my_submissions", pending === 0 ? "No open submissions" : (pending + " awaiting decision"));
+    const fix = cache.filter(r => r.state && r.state.status === "request_changes").length;
+    _setDashStat("my_submissions", (pending === 0 && fix === 0) ? "No open submissions"
+      : [pending ? pending + " awaiting decision" : "", fix ? fix + (fix === 1 ? " needs changes" : " need changes") : ""].filter(Boolean).join(" · "));
   } catch(e){}
 
   // Submissions (admin) — from submissionsList queue cache
@@ -26203,6 +26470,7 @@ function updateDashboardStats(){
 
   // Pricing — no meaningful count, leave blank so the card looks clean
   _setDashStat("pricing", "");
+  try { dashBadges(); } catch(e){}
   try { renderDashGlance(); } catch(e){}
 }
 
@@ -32666,6 +32934,8 @@ function tkDashToggle(min){ try { localStorage.setItem("rts_dash_tasks_min", min
 (function(){
   const _rd = renderDashboard;
   renderDashboard = function(){ const r = _rd.apply(this, arguments); try { renderDashTasks(); } catch(e){ console.warn("renderDashTasks:", e); } return r; };
+  const _rdt = renderDashTasks;                                                 // v39
+  renderDashTasks = function(){ const r = _rdt.apply(this, arguments); try { dashBadges(); } catch(e){} return r; };
 })();
 
 </script>
