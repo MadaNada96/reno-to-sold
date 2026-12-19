@@ -6040,6 +6040,275 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
 :where(textarea:focus, input[type="url"]:focus){ outline:none; border-color:var(--gold); }
 
 </style>
+<style id="sym-css">
+/* =====================================================================================================
+   v38 — THE REST OF THE SYMBOLS: emoji and typed characters on buttons are line drawings in the same family
+   as the v37 pencil and X. Drawings: Tabler Icons 3.31.0 outline (MIT), the set the app's icon font comes from.
+     <i class="ti rts-g rts-gn rts-g-NAME [rts-gs] [rts-gl|rts-gr]">
+       rts-gn  marks a general symbol (so nothing here touches the pencil or the delete X)
+       rts-gs  gold accent; without it the symbol takes the colour of the words beside it
+       rts-gl / rts-gr  a word follows / a word comes first (spacing)
+   Names: print receipt chart link filedown file door window lock clip hourglass down up plus back next undo refresh redo check no warn out send chevl chevr photo
+   Rule for new work: never an emoji or a typed arrow, plus or tick as a button's picture; use these.
+   Not for anything inside a PDF or print area (html2canvas cannot draw CSS masks) and not for emails.
+   ===================================================================================================== */
+:root{
+  --act-sym:#e8c989;
+  --rts-g-print:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2'/%3E%3Cpath d='M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4'/%3E%3Cpath d='M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z'/%3E%3C/svg%3E");
+  --rts-g-print-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2'/%3E%3Cpath d='M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4'/%3E%3Cpath d='M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z'/%3E%3C/svg%3E");
+  --rts-g-receipt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2'/%3E%3C/svg%3E");
+  --rts-g-receipt-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2'/%3E%3C/svg%3E");
+  --rts-g-chart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6 -6l4 4l8 -8'/%3E%3Cpath d='M14 7l7 0l0 7'/%3E%3C/svg%3E");
+  --rts-g-chart-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6 -6l4 4l8 -8'/%3E%3Cpath d='M14 7l7 0l0 7'/%3E%3C/svg%3E");
+  --rts-g-link:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 15l6 -6'/%3E%3Cpath d='M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464'/%3E%3Cpath d='M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463'/%3E%3C/svg%3E");
+  --rts-g-link-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 15l6 -6'/%3E%3Cpath d='M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464'/%3E%3Cpath d='M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463'/%3E%3C/svg%3E");
+  --rts-g-filedown:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/%3E%3Cpath d='M12 17v-6'/%3E%3Cpath d='M9.5 14.5l2.5 2.5l2.5 -2.5'/%3E%3C/svg%3E");
+  --rts-g-filedown-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/%3E%3Cpath d='M12 17v-6'/%3E%3Cpath d='M9.5 14.5l2.5 2.5l2.5 -2.5'/%3E%3C/svg%3E");
+  --rts-g-file:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/%3E%3Cpath d='M9 9l1 0'/%3E%3Cpath d='M9 13l6 0'/%3E%3Cpath d='M9 17l6 0'/%3E%3C/svg%3E");
+  --rts-g-file-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/%3E%3Cpath d='M9 9l1 0'/%3E%3Cpath d='M9 13l6 0'/%3E%3Cpath d='M9 17l6 0'/%3E%3C/svg%3E");
+  --rts-g-door:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 12v.01'/%3E%3Cpath d='M3 21h18'/%3E%3Cpath d='M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16'/%3E%3C/svg%3E");
+  --rts-g-door-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 12v.01'/%3E%3Cpath d='M3 21h18'/%3E%3Cpath d='M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16'/%3E%3C/svg%3E");
+  --rts-g-window:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c-3.866 0 -7 3.272 -7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-10c0 -3.728 -3.134 -7 -7 -7z'/%3E%3Cpath d='M5 13l14 0'/%3E%3Cpath d='M12 3l0 18'/%3E%3C/svg%3E");
+  --rts-g-window-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c-3.866 0 -7 3.272 -7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-10c0 -3.728 -3.134 -7 -7 -7z'/%3E%3Cpath d='M5 13l14 0'/%3E%3Cpath d='M12 3l0 18'/%3E%3C/svg%3E");
+  --rts-g-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z'/%3E%3Cpath d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0'/%3E%3Cpath d='M8 11v-4a4 4 0 1 1 8 0v4'/%3E%3C/svg%3E");
+  --rts-g-lock-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z'/%3E%3Cpath d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0'/%3E%3Cpath d='M8 11v-4a4 4 0 1 1 8 0v4'/%3E%3C/svg%3E");
+  --rts-g-clip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12h6'/%3E%3Cpath d='M9 16h6'/%3E%3C/svg%3E");
+  --rts-g-clip-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12h6'/%3E%3Cpath d='M9 16h6'/%3E%3C/svg%3E");
+  --rts-g-hourglass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z'/%3E%3C/svg%3E");
+  --rts-g-hourglass-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z'/%3E%3C/svg%3E");
+  --rts-g-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2'/%3E%3Cpath d='M7 11l5 5l5 -5'/%3E%3Cpath d='M12 4l0 12'/%3E%3C/svg%3E");
+  --rts-g-down-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2'/%3E%3Cpath d='M7 11l5 5l5 -5'/%3E%3Cpath d='M12 4l0 12'/%3E%3C/svg%3E");
+  --rts-g-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2'/%3E%3Cpath d='M7 9l5 -5l5 5'/%3E%3Cpath d='M12 4l0 12'/%3E%3C/svg%3E");
+  --rts-g-up-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2'/%3E%3Cpath d='M7 9l5 -5l5 5'/%3E%3Cpath d='M12 4l0 12'/%3E%3C/svg%3E");
+  --rts-g-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5l0 14'/%3E%3Cpath d='M5 12l14 0'/%3E%3C/svg%3E");
+  --rts-g-plus-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5l0 14'/%3E%3Cpath d='M5 12l14 0'/%3E%3C/svg%3E");
+  --rts-g-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l14 0'/%3E%3Cpath d='M5 12l6 6'/%3E%3Cpath d='M5 12l6 -6'/%3E%3C/svg%3E");
+  --rts-g-back-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l14 0'/%3E%3Cpath d='M5 12l6 6'/%3E%3Cpath d='M5 12l6 -6'/%3E%3C/svg%3E");
+  --rts-g-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l14 0'/%3E%3Cpath d='M13 18l6 -6'/%3E%3Cpath d='M13 6l6 6'/%3E%3C/svg%3E");
+  --rts-g-next-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l14 0'/%3E%3Cpath d='M13 18l6 -6'/%3E%3Cpath d='M13 6l6 6'/%3E%3C/svg%3E");
+  --rts-g-undo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14l-4 -4l4 -4'/%3E%3Cpath d='M5 10h11a4 4 0 1 1 0 8h-1'/%3E%3C/svg%3E");
+  --rts-g-undo-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14l-4 -4l4 -4'/%3E%3Cpath d='M5 10h11a4 4 0 1 1 0 8h-1'/%3E%3C/svg%3E");
+  --rts-g-refresh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4'/%3E%3Cpath d='M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4'/%3E%3C/svg%3E");
+  --rts-g-refresh-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4'/%3E%3Cpath d='M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4'/%3E%3C/svg%3E");
+  --rts-g-redo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5'/%3E%3C/svg%3E");
+  --rts-g-redo-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5'/%3E%3C/svg%3E");
+  --rts-g-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E");
+  --rts-g-check-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E");
+  --rts-g-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6l-12 12'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E");
+  --rts-g-no-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6l-12 12'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E");
+  --rts-g-warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+  --rts-g-warn-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+  --rts-g-out:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6'/%3E%3Cpath d='M11 13l9 -9'/%3E%3Cpath d='M15 4h5v5'/%3E%3C/svg%3E");
+  --rts-g-out-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6'/%3E%3Cpath d='M11 13l9 -9'/%3E%3Cpath d='M15 4h5v5'/%3E%3C/svg%3E");
+  --rts-g-send:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14l11 -11'/%3E%3Cpath d='M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5'/%3E%3C/svg%3E");
+  --rts-g-send-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14l11 -11'/%3E%3Cpath d='M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5'/%3E%3C/svg%3E");
+  --rts-g-chevl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E");
+  --rts-g-chevl-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E");
+  --rts-g-chevr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E");
+  --rts-g-chevr-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E");
+  --rts-g-photo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 8h.01'/%3E%3Cpath d='M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z'/%3E%3Cpath d='M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5'/%3E%3Cpath d='M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3'/%3E%3C/svg%3E");
+  --rts-g-photo-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 8h.01'/%3E%3Cpath d='M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z'/%3E%3Cpath d='M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5'/%3E%3Cpath d='M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3'/%3E%3C/svg%3E");
+}
+i.rts-g-print{ --g:var(--rts-g-print-b); }
+.rts-act > i.rts-g-print, i.rts-g-print.rts-gbig{ --g:var(--rts-g-print); }
+i.rts-g-receipt{ --g:var(--rts-g-receipt-b); }
+.rts-act > i.rts-g-receipt, i.rts-g-receipt.rts-gbig{ --g:var(--rts-g-receipt); }
+i.rts-g-chart{ --g:var(--rts-g-chart-b); }
+.rts-act > i.rts-g-chart, i.rts-g-chart.rts-gbig{ --g:var(--rts-g-chart); }
+i.rts-g-link{ --g:var(--rts-g-link-b); }
+.rts-act > i.rts-g-link, i.rts-g-link.rts-gbig{ --g:var(--rts-g-link); }
+i.rts-g-filedown{ --g:var(--rts-g-filedown-b); }
+.rts-act > i.rts-g-filedown, i.rts-g-filedown.rts-gbig{ --g:var(--rts-g-filedown); }
+i.rts-g-file{ --g:var(--rts-g-file-b); }
+.rts-act > i.rts-g-file, i.rts-g-file.rts-gbig{ --g:var(--rts-g-file); }
+i.rts-g-door{ --g:var(--rts-g-door-b); }
+.rts-act > i.rts-g-door, i.rts-g-door.rts-gbig{ --g:var(--rts-g-door); }
+i.rts-g-window{ --g:var(--rts-g-window-b); }
+.rts-act > i.rts-g-window, i.rts-g-window.rts-gbig{ --g:var(--rts-g-window); }
+i.rts-g-lock{ --g:var(--rts-g-lock-b); }
+.rts-act > i.rts-g-lock, i.rts-g-lock.rts-gbig{ --g:var(--rts-g-lock); }
+i.rts-g-clip{ --g:var(--rts-g-clip-b); }
+.rts-act > i.rts-g-clip, i.rts-g-clip.rts-gbig{ --g:var(--rts-g-clip); }
+i.rts-g-hourglass{ --g:var(--rts-g-hourglass-b); }
+.rts-act > i.rts-g-hourglass, i.rts-g-hourglass.rts-gbig{ --g:var(--rts-g-hourglass); }
+i.rts-g-down{ --g:var(--rts-g-down-b); }
+.rts-act > i.rts-g-down, i.rts-g-down.rts-gbig{ --g:var(--rts-g-down); }
+i.rts-g-up{ --g:var(--rts-g-up-b); }
+.rts-act > i.rts-g-up, i.rts-g-up.rts-gbig{ --g:var(--rts-g-up); }
+i.rts-g-plus{ --g:var(--rts-g-plus-b); }
+.rts-act > i.rts-g-plus, i.rts-g-plus.rts-gbig{ --g:var(--rts-g-plus); }
+i.rts-g-back{ --g:var(--rts-g-back-b); }
+.rts-act > i.rts-g-back, i.rts-g-back.rts-gbig{ --g:var(--rts-g-back); }
+i.rts-g-next{ --g:var(--rts-g-next-b); }
+.rts-act > i.rts-g-next, i.rts-g-next.rts-gbig{ --g:var(--rts-g-next); }
+i.rts-g-undo{ --g:var(--rts-g-undo-b); }
+.rts-act > i.rts-g-undo, i.rts-g-undo.rts-gbig{ --g:var(--rts-g-undo); }
+i.rts-g-refresh{ --g:var(--rts-g-refresh-b); }
+.rts-act > i.rts-g-refresh, i.rts-g-refresh.rts-gbig{ --g:var(--rts-g-refresh); }
+i.rts-g-redo{ --g:var(--rts-g-redo-b); }
+.rts-act > i.rts-g-redo, i.rts-g-redo.rts-gbig{ --g:var(--rts-g-redo); }
+i.rts-g-check{ --g:var(--rts-g-check-b); }
+.rts-act > i.rts-g-check, i.rts-g-check.rts-gbig{ --g:var(--rts-g-check); }
+i.rts-g-no{ --g:var(--rts-g-no-b); }
+.rts-act > i.rts-g-no, i.rts-g-no.rts-gbig{ --g:var(--rts-g-no); }
+i.rts-g-warn{ --g:var(--rts-g-warn-b); }
+.rts-act > i.rts-g-warn, i.rts-g-warn.rts-gbig{ --g:var(--rts-g-warn); }
+i.rts-g-out{ --g:var(--rts-g-out-b); }
+.rts-act > i.rts-g-out, i.rts-g-out.rts-gbig{ --g:var(--rts-g-out); }
+i.rts-g-send{ --g:var(--rts-g-send-b); }
+.rts-act > i.rts-g-send, i.rts-g-send.rts-gbig{ --g:var(--rts-g-send); }
+i.rts-g-chevl{ --g:var(--rts-g-chevl-b); }
+.rts-act > i.rts-g-chevl, i.rts-g-chevl.rts-gbig{ --g:var(--rts-g-chevl); }
+i.rts-g-chevr{ --g:var(--rts-g-chevr-b); }
+.rts-act > i.rts-g-chevr, i.rts-g-chevr.rts-gbig{ --g:var(--rts-g-chevr); }
+i.rts-g-photo{ --g:var(--rts-g-photo-b); }
+.rts-act > i.rts-g-photo, i.rts-g-photo.rts-gbig{ --g:var(--rts-g-photo); }
+/* ---------- a general symbol: everything that is not the pencil or the delete X carries rts-gn ---------- */
+i.rts-g.rts-gn{ font-size:1.2em; margin:0; color:inherit; }
+i.rts-g.rts-gn:where(.rts-gs){ color:var(--act-sym); }               /* neutral symbol on a plain button: the gold accent */
+i.rts-g.rts-gn:where(.rts-gl){ margin-right:.38em; }                 /* a word follows */
+i.rts-g.rts-gn:where(.rts-gr){ margin-left:.38em; }                  /* a word comes first (the three rules above weigh the same as the base rule, so any rule for a place, below, wins) */
+/* WIDTH RULE: a drawing may not make its button wider than the typed symbol it replaced did, or a row of buttons that
+   only just fitted would drop one to a second line on some phone. So the plus takes the room of a typed "+ ", and the
+   places below pull their drawing a little into the button's own padding (a drawing has air around it; a letter has not). */
+i.rts-g.rts-gn:where(.rts-g-plus.rts-gl){ font-size:1em; margin:0 .2em 0 -.29em; }
+button:disabled i.rts-g.rts-gn, button[disabled] i.rts-g.rts-gn{ color:inherit; }
+@media print{ i.rts-g.rts-gn{ display:none !important; } }
+
+/* ---- Expense tracker ---- */
+#etApp .btn i.rts-gn{ font-size:16px; margin:0 -2px 0 -3px; transform:translateY(-.5px); }
+#etApp .btn.gold i.rts-gn{ color:inherit; }
+#etApp .btn i.rts-g-print, #etApp .btn i.rts-g-plus{ margin:0 -3px 0 -4px; }
+#etApp .btn i.rts-g-down, #etApp .btn i.rts-g-up{ margin:0 -4px 0 -7px; }                   /* Export and Import sit side by side: together exactly as wide as before */
+/* On a phone the tracker's top bar is sized so the brand and its buttons share one row: there the drawings take
+   exactly the room the typed arrow and plus took, so nothing drops to a second row. */
+@media (max-width:640px){
+  #etApp .topbar-inner .btn{ gap:4px; }
+  #etApp .topbar-inner .btn i.rts-gn, #etApp .topbar-inner .btn i.rts-g-plus{ font-size:14px; margin:0 0 0 -3px; }
+}
+#etApp .tab i.rts-gn{ font-size:16px; margin:0 -1px; color:inherit; }
+#etApp .tab.active i.rts-gn{ color:var(--act-sym); }
+#etApp .pr-badge i.rts-gn{ font-size:11px; margin:0 .34em 0 0; vertical-align:-.16em; }
+#etApp .crumb i.rts-gn{ font-size:14px; margin:0 -3px 0 -2px; }
+#etApp .seg-toggle button i.rts-gn{ font-size:15px; margin:0 .38em 0 0; }
+#etApp #overrun-note i.rts-gn{ font-size:14px; margin:0 .3em 0 0; }
+#etApp #overrun-note i.rts-g-warn{ color:var(--red); }
+#etApp #overrun-note i.rts-g-check{ color:var(--green-soft, #3ddc84); }
+
+/* ---- trim calculator ---- */
+.tc-seg button i.rts-gn{ font-size:16px; margin:0 .5em 0 0; vertical-align:-.2em; }
+.tc-item .tc-ticon i.rts-gn{ font-size:20px; }
+.tc-btn-gold i.rts-gn{ font-size:15px; margin:0 .35em 0 0; }
+.tc-add-wrap .tc-btn-gold{ min-height:40px; }                                             /* as tall as the boxes beside it (the typed plus used to prop it up) */
+html.dev-touch .tc-add-wrap .tc-btn-gold{ min-height:41px; }
+
+/* ---- estimate, tasks, invoicing, submissions, materials ---- */
+.toolbar-row-2 > button > i.rts-gn{ font-size:15px; margin:0 .2em 0 -3px; }
+.toolbar-row-2 > button > i.rts-gn.rts-g-plus{ font-size:13px; margin:0 3.5px 0 -5px; }
+.tk-back i.rts-gn{ font-size:14px; margin:0 .15em 0 -2px; }
+.tk-btn i.rts-gn{ font-size:14px; margin:0 -4px 0 -6px; }
+.tk-btn i.rts-gn.rts-gr{ margin:0 -3px 0 -2px; }
+.inv-back i.rts-gn{ font-size:14px; margin:0 .15em 0 -2px; }
+.blk-lock i.rts-gn{ font-size:14px; margin:0 .45em 0 0; }
+#submissionDetailBody button i.rts-gn, #subReviewBanner button i.rts-gn{ font-size:14px; margin:0 .3em 0 -3.5px; vertical-align:-.2em; }
+/* the typed arrow these two had was very narrow: a little less padding on both sides keeps the button its old width */
+#submissionDetailBody button:has(> i.rts-g-send), #submissionDetailBody button:has(> i.rts-g-chevr){ padding-left:13px !important; padding-right:13px !important; }
+#submissionDetailBody div > i.rts-gn, #agentDrStatusBlock i.rts-gn, #discountRequestBody i.rts-gn{ font-size:1.3em; margin:0 .4em 0 0; vertical-align:-.2em; }
+#subReviewBanner div > i.rts-gn{ font-size:15px; margin:0 .4em 0 0; }
+button.ghost i.rts-gn{ font-size:14px; margin:0 .25em 0 -2px; }
+button.ghost i.rts-gn.rts-g-plus{ font-size:13px; margin:0 3px 0 -6px; }
+a.mat-import-card-link i.rts-gn{ font-size:1.05em; margin:0 0 0 .25em; }
+
+/* ---------- symbol-only buttons that still sat in a box: the same clean treatment as edit / delete ---------- */
+.blk-x.rts-x, .cp-x{ border:0 !important; background:transparent !important; border-radius:50% !important; width:36px; height:36px; font-size:21px; color:var(--ink); }
+.blk-x.rts-x{ margin-top:-1px; margin-bottom:-1px; }                                   /* 36 in the room of the old 34: the panel's heading keeps its height */
+html.dev-touch .blk-x.rts-x{ width:40px; height:40px; margin:-3px; }
+html.dev-touch .cp-x{ width:40px; height:40px; margin:-2px; }
+.cp-x i.ti{ font-size:20px; }
+@media (hover:hover){ .blk-x.rts-x:hover, .cp-x:hover, .tk-dash-x:hover, .tk-mv button:not(.rts-act):hover{ background:rgba(255,255,255,.07) !important; } }
+.blk-x.rts-x:active, .cp-x:active, .tk-dash-x:active, .tk-mv button:not(.rts-act):active{ transform:scale(.9); }
+.tk-mv button:not(.rts-act){ border:0; background:transparent; width:26px; height:26px; margin:-1px 0; border-radius:50%; font-size:17px; display:inline-flex; align-items:center; justify-content:center; color:var(--act-sym); }   /* -1px: the card keeps the height it had with the 24px boxes */
+html.dev-touch .tk-mv button:not(.rts-act){ width:30px; height:30px; margin:-3px; }          /* a 30px target in the room of the old 24px box */
+.tk-mv button:not(.rts-act) i.rts-gn{ font-size:17px; margin:0; vertical-align:0; }
+.tk-dash-x{ border:0; background:transparent; border-radius:50%; width:36px; height:36px; margin:-2px 0; color:var(--act-sym); font-size:19px; }
+.tk-dash-x:hover{ border:0; }
+.inv-ph-tools button:not(.rts-act){ border:0; background:rgba(10,10,12,.82); border-radius:50%; width:30px; height:30px; font-size:16px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+
+/* Invoicing: the small "Add credit / Record payment / Change order / New invoice" buttons keep the width they had with a
+   typed plus (the row is tight on a phone held upright). */
+.inv-act{ padding-left:9px; padding-right:9px; }
+.inv-act i.rts-gn{ font-size:12px; margin:0 2.5px 0 -2.5px; vertical-align:-.15em; }
+</style>
+<style id="home-css">
+/* =====================================================================================================
+   v38 — HOME PAGE and the statement dialog
+   ===================================================================================================== */
+/* "Powered by" sits centred in the space between the person's own branding and the logo (wide layout only; on a
+   narrow screen it stays stacked above the logo as before). When that space is too small for the words (a long name or
+   email, or a window only just wide enough), they go above the logo instead of touching either side. A browser too
+   old to measure that space keeps the earlier layout. */
+@supports (container-type:inline-size){
+@media (min-width:721px){
+  .brandbar.has-identity .brandbar-row{ flex-wrap:nowrap; }                     /* a long name wraps inside its own block instead of pushing the menu button to a second row */
+  .brandbar.has-identity .user-identity{ flex:0 1 auto; }
+  .brandbar.has-identity .sidebar-mobile-toggle{ flex:0 0 auto; }
+  .brandbar.has-identity .rts-partner{ flex:1 1 0; min-width:120px; flex-wrap:wrap; justify-content:flex-end; row-gap:3px; container-type:inline-size; container-name:rtsp; }
+  .brandbar.has-identity .powered-by-rule{ flex:1 1 0; min-width:0; justify-content:center; gap:14px; padding:0 6px 0 2px; position:static; }   /* 2 + 6: with the row's own gaps the words land exactly mid-way */
+  .brandbar.has-identity .powered-by-rule .pbr-line{ display:none; }
+  .brandbar.has-identity .powered-by-rule .pbr-label{ position:static; transform:none; background:transparent; padding:0; flex:0 0 auto; }
+  .brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ content:""; flex:1 1 0; min-width:0; max-width:150px; height:1px; }
+  .brandbar.has-identity .powered-by-rule::before{ background:linear-gradient(90deg, rgba(212,175,106,0), rgba(212,175,106,.6)); }
+  .brandbar.has-identity .powered-by-rule::after{ background:linear-gradient(90deg, rgba(212,175,106,.6), rgba(212,175,106,0)); }
+  @container rtsp (max-width:285px){                                            /* tight: the smaller logo keeps the words between */
+    .brandbar.has-identity .logo{ max-width:110px; }
+    .brandbar.has-identity .logo-img{ max-width:110px; max-height:38px; }
+  }
+  @container rtsp (max-width:214px){                                            /* no room between: the words go above the logo */
+    .brandbar.has-identity .powered-by-rule{ flex:0 0 100%; justify-content:flex-end; padding:0; }
+    .brandbar.has-identity .powered-by-rule::before, .brandbar.has-identity .powered-by-rule::after{ display:none; }
+    .brandbar.has-identity .powered-by-rule .pbr-label{ font-size:8.5px; letter-spacing:.2em; color:var(--gold); }
+  }
+}
+}
+
+/* The welcome card: what is waiting on this person, beside the greeting. Each figure opens its section.
+   The figures share the greeting's row whenever they fit; when they do not (a phone, or large numbers) the app notices
+   and gives them a row of their own across the card ("dw-wrapped", set by dashGlanceFit). */
+.dash-welcome{ container-type:inline-size; container-name:dw; }
+.dash-welcome > div:first-child{ flex:1 1 auto; min-width:0; }
+.dw-glance{ display:flex; align-items:stretch; flex:0 1 auto; margin-left:auto; }
+.dw-glance:empty{ display:none; }
+.dw-g{ -webkit-appearance:none; appearance:none; background:transparent; border:0; border-left:1px solid var(--line); border-radius:0; margin:0; padding:1px 15px; text-align:left; cursor:pointer; color:inherit; font:inherit; min-width:0; }
+.dw-g:last-child{ padding-right:2px; }
+.dw-g b{ display:flex; align-items:center; gap:7px; font-size:20px; line-height:1.15; font-weight:700; color:var(--ink-strong); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.dw-g b i{ display:none; font-size:16px; color:var(--gold); font-weight:400; }
+.dw-g.zero b{ color:#6f6b62; font-weight:600; }
+.dw-g.hot b{ color:var(--gold-bright); }
+.dw-g.urgent b{ color:#f08c8c; }
+.dw-g span{ display:block; margin-top:4px; font-size:9.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+.dw-g:hover{ background:transparent; border-color:var(--line); color:inherit; }      /* the app's general button hover (gold edge) is not wanted here */
+@media (hover:hover){ .dw-g:hover span{ color:var(--ink); } }
+.dw-g:active b{ opacity:.7; }
+.dw-g:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; border-radius:6px; }
+@container dw (min-width:800px){
+  .dw-g{ padding:1px 22px; }
+  .dw-g b i{ display:inline-block; }
+}
+@container dw (max-width:760px){
+  .dw-g{ padding:1px 11px; }
+  .dw-g b{ font-size:18px; }
+  .dw-g span{ font-size:9px; letter-spacing:.08em; }
+}
+.dash-welcome.dw-wrapped .dw-glance{ flex:1 1 100%; margin:0; padding-top:13px; border-top:1px solid var(--line); justify-content:flex-start; }
+.dash-welcome.dw-wrapped .dw-g{ flex:1 1 auto; padding-top:0; padding-bottom:0; }
+.dash-welcome.dw-wrapped .dw-g:first-child{ border-left:0; padding-left:0; }
+@container dw (max-width:420px){
+  .dw-g{ padding:0 8px; }
+  .dw-g span{ white-space:normal; line-height:1.25; }
+}
+/* the file viewer's Print button (a computer only) */
+.rts-vw-ib[hidden]{ display:none !important; }
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -6160,14 +6429,14 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <span class="sb-item-label">Branding</span>
       </button>
 
-      <button class="sb-item" data-route="packages" data-feature="prelisting_packages" data-label="Pre-listing packages" onclick="navigateTo('packages')">
-        <i class="ti ti-home-check" aria-hidden="true"></i>
-        <span class="sb-item-label">Pre-listing packages</span>
-      </button>
-
       <button class="sb-item" data-route="estimator" data-feature="estimator" data-label="Detailed renovation estimator" onclick="openEstimatorHome()">
         <i class="ti ti-calculator" aria-hidden="true"></i>
         <span class="sb-item-label">Detailed renovation estimator</span>
+      </button>
+
+      <button class="sb-item" data-route="packages" data-feature="prelisting_packages" data-label="Pre-listing packages" onclick="navigateTo('packages')">
+        <i class="ti ti-home-check" aria-hidden="true"></i>
+        <span class="sb-item-label">Pre-listing packages</span>
       </button>
 
       <button class="sb-item" data-route="studio" data-feature="studio" data-label="Studio" onclick="navigateTo('studio')">
@@ -6175,29 +6444,9 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <span class="sb-item-label">Studio</span>
       </button>
 
-      <button class="sb-item" data-feature="estimator" data-label="Import estimate from PDF" onclick="startPdfImportTool()">
-        <i class="ti ti-file-import" aria-hidden="true"></i>
-        <span class="sb-item-label">Import from PDF</span>
-      </button>
-
-      <button class="sb-item" data-route="trim" data-feature="trim_calculator" data-label="Trim calculator" onclick="navigateTo('trim')">
-        <i class="ti ti-ruler-measure" aria-hidden="true"></i>
-        <span class="sb-item-label">Trim calculator</span>
-      </button>
-
-      <button class="sb-item" data-route="materials" data-feature="materials_catalog" data-label="Materials" onclick="navigateTo('materials')">
-        <i class="ti ti-package" aria-hidden="true"></i>
-        <span class="sb-item-label">Materials</span>
-      </button>
-
-      <button class="sb-item" data-route="bids" data-admin-only="true" data-label="Bids" onclick="navigateTo('bids')">
-        <i class="ti ti-briefcase" aria-hidden="true"></i>
-        <span class="sb-item-label">Bids</span>
-      </button>
-
-      <button class="sb-item" data-route="suppliers" data-admin-only="true" data-label="Suppliers" onclick="navigateTo('suppliers')">
-        <i class="ti ti-building-store" aria-hidden="true"></i>
-        <span class="sb-item-label">Suppliers</span>
+      <button class="sb-item" data-route="invoicing" data-feature="invoicing" data-label="Invoicing" onclick="navigateTo('invoicing')">
+        <i class="ti ti-receipt" aria-hidden="true"></i>
+        <span class="sb-item-label">Invoicing</span>
       </button>
 
       <button class="sb-item" data-route="tasks" data-team-only="true" data-label="Tasks" onclick="TK.view='all';navigateTo('tasks')">
@@ -6210,14 +6459,34 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <span class="sb-item-label">Client portal</span>
       </button>
 
-      <button class="sb-item" data-route="invoicing" data-feature="invoicing" data-label="Invoicing" onclick="navigateTo('invoicing')">
-        <i class="ti ti-receipt" aria-hidden="true"></i>
-        <span class="sb-item-label">Invoicing</span>
-      </button>
-
       <button class="sb-item" data-route="tracker" data-feature="expense_tracker" data-label="Expense tracker" onclick="navigateTo('tracker')">
         <i class="ti ti-chart-bar" aria-hidden="true"></i>
         <span class="sb-item-label">Expense tracker</span>
+      </button>
+
+      <button class="sb-item" data-route="suppliers" data-admin-only="true" data-label="Suppliers" onclick="navigateTo('suppliers')">
+        <i class="ti ti-building-store" aria-hidden="true"></i>
+        <span class="sb-item-label">Suppliers</span>
+      </button>
+
+      <button class="sb-item" data-route="materials" data-feature="materials_catalog" data-label="Materials" onclick="navigateTo('materials')">
+        <i class="ti ti-package" aria-hidden="true"></i>
+        <span class="sb-item-label">Materials</span>
+      </button>
+
+      <button class="sb-item" data-route="bids" data-admin-only="true" data-label="Bids" onclick="navigateTo('bids')">
+        <i class="ti ti-briefcase" aria-hidden="true"></i>
+        <span class="sb-item-label">Bids</span>
+      </button>
+
+      <button class="sb-item" data-route="trim" data-feature="trim_calculator" data-label="Trim calculator" onclick="navigateTo('trim')">
+        <i class="ti ti-ruler-measure" aria-hidden="true"></i>
+        <span class="sb-item-label">Trim calculator</span>
+      </button>
+
+      <button class="sb-item" data-feature="estimator" data-label="Import estimate from PDF" onclick="startPdfImportTool()">
+        <i class="ti ti-file-import" aria-hidden="true"></i>
+        <span class="sb-item-label">Import from PDF</span>
       </button>
 
       <button class="sb-item" data-feature="submit_for_review" data-label="My submissions" onclick="navigateTo('my-submissions')">
@@ -6232,9 +6501,9 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <span class="sb-item-label">Submissions<span id="sbSubmissionsBadge" style="display:none;margin-left:6px;background:#c98e2a;color:#0a0a0a;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;letter-spacing:0;"></span></span>
       </button>
 
-      <button class="sb-item" data-team-only="true" data-label="System check" onclick="rtsSystemCheck(); closeMobileSidebar();">
-        <i class="ti ti-heartbeat" aria-hidden="true"></i>
-        <span class="sb-item-label">System check</span>
+      <button class="sb-item" data-feature="pricing_editor" data-label="Pricing" onclick="openSettings(); closeMobileSidebar();">
+        <i class="ti ti-tag" aria-hidden="true"></i>
+        <span class="sb-item-label">Pricing</span>
       </button>
 
       <button class="sb-item" data-admin-only="true" data-label="Manage users" onclick="openUsersModal(); closeMobileSidebar();">
@@ -6242,9 +6511,9 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <span class="sb-item-label">Manage users</span>
       </button>
 
-      <button class="sb-item" data-feature="pricing_editor" data-label="Pricing" onclick="openSettings(); closeMobileSidebar();">
-        <i class="ti ti-tag" aria-hidden="true"></i>
-        <span class="sb-item-label">Pricing</span>
+      <button class="sb-item" data-team-only="true" data-label="System check" onclick="rtsSystemCheck(); closeMobileSidebar();">
+        <i class="ti ti-heartbeat" aria-hidden="true"></i>
+        <span class="sb-item-label">System check</span>
       </button>
 
       <button class="sb-item" data-feature="billing" data-label="Manage billing" onclick="openBillingPortal(); closeMobileSidebar();" style="display:none;">
@@ -6280,6 +6549,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
             <div class="dw-greet" id="dwGreet">Welcome.</div>
             <div class="dw-sub" id="dwSub"></div>
           </div>
+          <div class="dw-glance" id="dwGlance"></div>
         </div>
         <div id="dashTour" style="display:none;"></div>
         <div id="dashTasks" data-team-only="true" style="display:none;"></div>
@@ -6321,7 +6591,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
           </div>
           <div style="display:flex;gap:8px;">
             <button onclick="tcStartNew()" style="background:transparent;border:1px solid var(--line-strong);color:var(--ink);border-radius:6px;padding:8px 14px;font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer;font-family:inherit;">Start New</button>
-            <button onclick="tcBackToEstimate()" style="background:transparent;border:1px solid var(--line-strong);color:var(--ink);border-radius:6px;padding:8px 14px;font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer;font-family:inherit;">← Back to Detailed renovation estimator</button>
+            <button onclick="tcBackToEstimate()" style="background:transparent;border:1px solid var(--line-strong);color:var(--ink);border-radius:6px;padding:8px 14px;font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer;font-family:inherit;"><i class="ti rts-g rts-gn rts-g-back rts-gs rts-gl" aria-hidden="true"></i>Back to Detailed renovation estimator</button>
           </div>
         </div>
 
@@ -6336,8 +6606,8 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
           <div class="panel-body">
             <div style="margin-bottom:16px;">
               <div class="tc-seg">
-                <button id="typeDoor" class="on" onclick="TC.setType('door')">🚪 Door · 6 pieces</button>
-                <button id="typeWindow" onclick="TC.setType('window')">🪟 Window · 4 pieces</button>
+                <button id="typeDoor" class="on" onclick="TC.setType('door')"><i class="ti rts-g rts-gn rts-g-door rts-gl" aria-hidden="true"></i>Door · 6 pieces</button>
+                <button id="typeWindow" onclick="TC.setType('window')"><i class="ti rts-g rts-gn rts-g-window rts-gl" aria-hidden="true"></i>Window · 4 pieces</button>
               </div>
             </div>
             <div class="tc-input-row">
@@ -6354,7 +6624,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
                 <input type="number" id="inQty" min="1" step="1" value="1" inputmode="numeric">
               </div>
               <div class="tc-add-wrap">
-                <button class="tc-btn-gold" onclick="TC.addItem()">＋ Add</button>
+                <button class="tc-btn-gold" onclick="TC.addItem()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add</button>
               </div>
             </div>
             <div class="tc-hint">
@@ -6513,8 +6783,8 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
 
         <!-- Workflow toolbar (was Row 2 of the old brand bar). -->
         <div class="toolbar-row-2 no-print">
-          <button onclick="openEstimatorHome()" title="Back to your saved estimates">&larr; All estimates</button>
-          <button onclick="newEstimate()">+ New</button>
+          <button onclick="openEstimatorHome()" title="Back to your saved estimates"><i class="ti rts-g rts-gn rts-g-back rts-gs rts-gl" aria-hidden="true"></i>All estimates</button>
+          <button onclick="newEstimate()"><i class="ti rts-g rts-gn rts-g-plus rts-gs rts-gl" aria-hidden="true"></i>New</button>
           <button onclick="saveEstimate()">Save</button>
           <button onclick="openSavedModal()">Saved</button>
           <button class="import-pdf-link" data-feature="invoicing" onclick="openInvoicingForEstimate()" title="Invoices, payments and change orders for this project">
@@ -6602,7 +6872,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
       <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
           <div style="font-size:11px;color:var(--gold-bright);text-transform:uppercase;letter-spacing:.15em;font-weight:600;">Seller Contact</div>
-          <button type="button" class="add-btn no-print" onclick="addSeller()" style="margin:0;">+ Add another seller</button>
+          <button type="button" class="add-btn no-print" onclick="addSeller()" style="margin:0;"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add another seller</button>
         </div>
         <div id="sellersContainer"></div>
       </div>
@@ -6715,7 +6985,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
     <button class="blk-x" onclick="blkClosePanel()" aria-label="Close">&times;</button>
   </div>
   <div class="blk-pbd" id="blkPBd"></div>
-  <div class="blk-lock" id="blkLockNote" style="display:none;">🔒 This estimate is under review — view only.</div>
+  <div class="blk-lock" id="blkLockNote" style="display:none;"><i class="ti rts-g rts-gn rts-g-lock rts-gl" aria-hidden="true"></i>This estimate is under review — view only.</div>
   <div class="blk-p-body" id="blkPanelBody"><div id="blkPanelHost"></div></div>
   <div class="blk-p-foot" id="blkPanelFoot"></div>
 </aside>
@@ -6733,10 +7003,10 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
       </div>
     </div>
     <div class="spacer"></div>
-    <a href="javascript:void(0)" onclick="ET.backToEstimator()" class="btn" style="text-decoration:none" title="Back to the Detailed renovation estimator">← Detailed renovation estimator</a>
+    <a href="javascript:void(0)" onclick="ET.backToEstimator()" class="btn" style="text-decoration:none" title="Back to the Detailed renovation estimator"><i class="ti rts-g rts-gn rts-g-back rts-gs" aria-hidden="true"></i>Detailed renovation estimator</a>
     <!-- "Saved" button removed 2026-06-29 — redundant with the Projects tab on the home view. -->
 
-    <button class="btn gold" onclick="ET.openNewProject()">＋ New Project</button>
+    <button class="btn gold" onclick="ET.openNewProject()"><i class="ti rts-g rts-gn rts-g-plus" aria-hidden="true"></i>New Project</button>
   </div>
 </header>
 
@@ -6757,7 +7027,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
   <div id="home-empty" class="empty hidden">
     <h3>No projects yet</h3>
     <p>Start tracking a renovation — create your first project to log expenses and watch the profit.</p>
-    <div style="margin-top:16px"><button class="btn gold" onclick="ET.openNewProject()">＋ New Project</button></div>
+    <div style="margin-top:16px"><button class="btn gold" onclick="ET.openNewProject()"><i class="ti rts-g rts-gn rts-g-plus" aria-hidden="true"></i>New Project</button></div>
   </div>
   <div class="foot">Data saves locally to this browser · Reno to Sold · Internal use only</div>
 </div>
@@ -6766,7 +7036,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
 <div class="wrap hidden" id="view-project">
   <div class="pv-head">
     <div class="titles">
-      <span class="crumb" onclick="ET.goHome()">← All projects</span>
+      <span class="crumb" onclick="ET.goHome()"><i class="ti rts-g rts-gn rts-g-back" aria-hidden="true"></i>All projects</span>
       <input class="pv-title" id="pv-name" placeholder="Project name" oninput="ET.onMetaEdit()" />
       <div class="pv-sub ac-wrap">
         <input class="pv-addr" id="pv-addr" placeholder="Property address"
@@ -6774,18 +7044,18 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <div class="ac-list" id="ac-pv"></div>
       </div>
       <div id="pv-linked" class="hidden" style="margin-top:9px;display:flex;gap:8px;align-items:center">
-        <span class="pr-badge" style="border-color:#3a3010;color:var(--gold-soft);background:#19170f">🔗 Linked to estimate</span>
-        <a id="pv-back-est" href="javascript:void(0)" class="pr-badge" style="border-color:#2a2a30;color:var(--muted);background:transparent;text-decoration:none">← Back to estimate</a>
+        <span class="pr-badge" style="border-color:#3a3010;color:var(--gold-soft);background:#19170f"><i class="ti rts-g rts-gn rts-g-link rts-gl" aria-hidden="true"></i>Linked to estimate</span>
+        <a id="pv-back-est" href="javascript:void(0)" class="pr-badge" style="border-color:#2a2a30;color:var(--muted);background:transparent;text-decoration:none"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>Back to estimate</a>
       </div>
     </div>
     <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <button class="btn" onclick="ET.printStatement()">🖨 Print / PDF</button>
+      <button class="btn" onclick="ET.printStatement()"><i class="ti rts-g rts-gn rts-g-print rts-gs" aria-hidden="true"></i>Print / PDF</button>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab active" id="tab-exp" onclick="ET.switchTab('exp')">🧾 Expenses <span class="pill" id="exp-count">0</span></button>
-    <button class="tab" id="tab-profit" onclick="ET.switchTab('profit')">📈 Profit &amp; Revenue</button>
+    <button class="tab active" id="tab-exp" onclick="ET.switchTab('exp')"><i class="ti rts-g rts-gn rts-g-receipt" aria-hidden="true"></i>Expenses <span class="pill" id="exp-count">0</span></button>
+    <button class="tab" id="tab-profit" onclick="ET.switchTab('profit')"><i class="ti rts-g rts-gn rts-g-chart" aria-hidden="true"></i>Profit &amp; Revenue</button>
   </div>
 
   <!-- EXPENSES -->
@@ -6826,11 +7096,11 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
         <option value="planned">Planned only</option>
         <option value="unplanned">Unplanned only</option>
       </select>
-      <button class="btn" onclick="ET.exportCSV()">⤓ Export CSV</button>
-      <button class="btn" onclick="document.getElementById('csv-file').click()">⤒ Import CSV</button>
+      <button class="btn" onclick="ET.exportCSV()"><i class="ti rts-g rts-gn rts-g-down rts-gs" aria-hidden="true"></i>Export CSV</button>
+      <button class="btn" onclick="document.getElementById('csv-file').click()"><i class="ti rts-g rts-gn rts-g-up rts-gs" aria-hidden="true"></i>Import CSV</button>
       <input type="file" id="csv-file" accept=".csv,text/csv" class="hidden" onchange="ET.importCSV(event)" />
       <button class="btn rc-scan" onclick="rcScan()" title="Photograph a receipt and have it filled in"><i class="ti ti-scan" aria-hidden="true"></i> Scan receipt</button>
-      <button class="btn gold" onclick="ET.openExpense()">＋ Add Expense</button>
+      <button class="btn gold" onclick="ET.openExpense()"><i class="ti rts-g rts-gn rts-g-plus" aria-hidden="true"></i>Add Expense</button>
     </div>
     <div id="bulk-bar" class="hidden" style="display:flex;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:14px">
       <b id="bulk-count" style="font-size:13.5px">0 selected</b>
@@ -6857,7 +7127,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
       <div id="exp-empty" class="empty hidden" style="margin:0;border:none">
         <h3>No expenses logged</h3>
         <p>Scan a receipt or add your first expense to start tracking this project's cost.</p>
-        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn rc-scan" onclick="rcScan()" title="Photograph a receipt and have it filled in"><i class="ti ti-scan" aria-hidden="true"></i> Scan receipt</button><button class="btn gold" onclick="ET.openExpense()">＋ Add Expense</button></div>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn rc-scan" onclick="rcScan()" title="Photograph a receipt and have it filled in"><i class="ti ti-scan" aria-hidden="true"></i> Scan receipt</button><button class="btn gold" onclick="ET.openExpense()"><i class="ti rts-g rts-gn rts-g-plus" aria-hidden="true"></i>Add Expense</button></div>
       </div>
     </div>
   </div>
@@ -6957,8 +7227,8 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
       <div class="frow one">
         <label class="fld"><small>Type</small></label>
         <div class="seg-toggle">
-          <button type="button" id="ex-planned-btn" onclick="ET.setPlanned(true)">✓ Planned</button>
-          <button type="button" id="ex-unplanned-btn" onclick="ET.setPlanned(false)">⚠ Unplanned</button>
+          <button type="button" id="ex-planned-btn" onclick="ET.setPlanned(true)"><i class="ti rts-g rts-gn rts-g-check rts-gl" aria-hidden="true"></i>Planned</button>
+          <button type="button" id="ex-unplanned-btn" onclick="ET.setPlanned(false)"><i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>Unplanned</button>
         </div>
       </div>
       <div class="frow one">
@@ -6988,7 +7258,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
   <div class="contractor-toolbar no-print">
     <div class="ct-title">Contractor Bid Sheet</div>
     <div class="ct-actions">
-      <button onclick="closeContractorBid()">&larr; Back to Detailed renovation estimator</button>
+      <button onclick="closeContractorBid()"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>Back to Detailed renovation estimator</button>
       <button onclick="openContractorsBookModal()">Contractors</button>
       <button onclick="openReceivedBidsModal()">Bids</button>
       <button onclick="openEmailContractorBidModal()">Email to Contractor</button>
@@ -7009,7 +7279,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
   <div class="estimate-toolbar no-print">
     <div class="et-title">Client Estimate</div>
     <div class="et-actions">
-      <button onclick="closeClientEstimate()">&larr; Back</button>
+      <button onclick="closeClientEstimate()"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>Back</button>
       <button onclick="openEmailEstimateModal()">Email to Client</button>
       <button class="cp-only" onclick="cpEmailEstimate()"><i class="ti ti-mail" aria-hidden="true"></i> Email to me</button>
       <button onclick="cePrint()"><i class="ti ti-printer" aria-hidden="true"></i> Print</button>
@@ -7029,7 +7299,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
     </div>
     <div class="iv-actions">
       <button onclick="openContractorPricing()">Contractor Rates</button>
-      <button onclick="closeInternal()">&larr; Back to Detailed renovation estimator</button>
+      <button onclick="closeInternal()"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>Back to Detailed renovation estimator</button>
       <button class="primary" onclick="window.print()">Print Internal</button>
     </div>
   </div>
@@ -7179,7 +7449,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
     <h3>
       <span>Manage Users</span>
       <span class="small-stack">
-        <button class="primary" onclick="openInviteUserForm()">+ Invite New User</button>
+        <button class="primary" onclick="openInviteUserForm()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Invite New User</button>
         <button class="ghost" onclick="closeUsersModal()">Close</button>
       </span>
     </h3>
@@ -7227,7 +7497,7 @@ html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important;
     <h3>
       <span>Submissions</span>
       <span class="small-stack">
-        <button class="ghost" onclick="loadSubmissions()" title="Reload the list">↻ Refresh</button>
+        <button class="ghost" onclick="loadSubmissions()" title="Reload the list"><i class="ti rts-g rts-gn rts-g-refresh rts-gs rts-gl" aria-hidden="true"></i>Refresh</button>
         <button class="ghost" onclick="closeSubmissionsModal()">Close</button>
       </span>
     </h3>
@@ -9840,7 +10110,7 @@ function extraChargesBoxHtml(cat){
     <div class="xc-box no-print" id="xc-box-${cat}" onclick="event.stopPropagation()">
       <div class="ps-head">
         <div class="ps-lbl">Extra charges<small>Added on top · no discount · HST applies</small></div>
-        <button type="button" class="ghost ps-clear" onclick="addExtraCharge('${cat}')">+ Add charge</button>
+        <button type="button" class="ghost ps-clear" onclick="addExtraCharge('${cat}')"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add charge</button>
       </div>
       <div class="xc-list" id="xc-list-${cat}"></div>
       <div class="xc-foot" id="xc-foot-${cat}"></div>
@@ -10067,7 +10337,7 @@ function applyAgentDiscountUI(){
     statusBlock.innerHTML = `
       <div style="background:rgba(245,200,120,.08);border:1px solid #c98e2a;border-radius:6px;padding:10px 12px;margin-top:8px;font-size:12.5px;color:#cfcfcf;">
         <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#f5c878;font-weight:700;margin-bottom:6px;">
-          ⏳ Pending Approval — Not Applied to Total
+          <i class="ti rts-g rts-gn rts-g-hourglass rts-gl" aria-hidden="true"></i>Pending Approval — Not Applied to Total
         </div>
         <div>Requested <b style="color:#f5c878;">$${Math.round(dr.amount||0).toLocaleString("en-US")}</b> off</div>
         ${dr.justification ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px;font-style:italic;">"${escapeHtml(dr.justification)}"</div>` : ""}
@@ -10076,14 +10346,14 @@ function applyAgentDiscountUI(){
   } else if(isApproved){
     statusBlock.innerHTML = `
       <div style="background:rgba(95,206,134,.08);border:1px solid #2e7e4e;border-radius:6px;padding:10px 12px;margin-top:8px;font-size:12.5px;color:#cfcfcf;">
-        <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5fce86;font-weight:700;margin-bottom:6px;">✓ Approved by Reno to Sold</div>
+        <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5fce86;font-weight:700;margin-bottom:6px;"><i class="ti rts-g rts-gn rts-g-check rts-gl" aria-hidden="true"></i>Approved by Reno to Sold</div>
         <div>Discount applied: <b style="color:#5fce86;">$${Math.round(dr.decided_amount !== undefined ? dr.decided_amount : dr.amount).toLocaleString("en-US")}</b></div>
         ${(dr.decided_amount !== undefined && dr.decided_amount !== dr.amount) ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">(Requested $${Math.round(dr.amount).toLocaleString("en-US")})</div>` : ""}
       </div>`;
   } else if(isRejected){
     statusBlock.innerHTML = `
       <div style="background:rgba(255,144,144,.08);border:1px solid #8a2828;border-radius:6px;padding:10px 12px;margin-top:8px;font-size:12.5px;color:#cfcfcf;">
-        <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ff9090;font-weight:700;margin-bottom:6px;">✗ Not Approved</div>
+        <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ff9090;font-weight:700;margin-bottom:6px;"><i class="ti rts-g rts-gn rts-g-no rts-gl" aria-hidden="true"></i>Not Approved</div>
         <div>Requested $${Math.round(dr.amount||0).toLocaleString("en-US")}</div>
         ${dr.decided_note ? `<div style="color:var(--muted);font-size:11.5px;margin-top:4px;font-style:italic;">"${escapeHtml(dr.decided_note)}"</div>` : ""}
       </div>`;
@@ -10989,7 +11259,7 @@ function renderCatBody(cat){
            bathroom row by renderBathrooms() (they adapt to the room's pieces
            and new-tub setting), so no shared/static box is needed here. -->
       <div id="bath-rooms">${renderBathrooms()}</div>
-      <button class="add-btn no-print" onclick="addBath()">+ Add another bathroom</button>
+      <button class="add-btn no-print" onclick="addBath()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add another bathroom</button>
       <div style="margin-top:14px">${breakdownRows(cat)}</div>
     `;
   }
@@ -11137,7 +11407,7 @@ function renderCatBody(cat){
 
       <!-- Per-wall cards -->
       <div id="wr-walls">${wr.walls.map((w,i) => renderWallRemovalCard(w, i, wr.walls.length)).join("")}</div>
-      <button class="add-btn no-print" onclick="addWallRemovalWall()">+ Add another wall</button>
+      <button class="add-btn no-print" onclick="addWallRemovalWall()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add another wall</button>
 
       <!-- Project-level: Engineer + Permit (only relevant when ANY wall is load-bearing) -->
       <div class="addon" id="wr-permit-engineer" style="${der.anyLoadBearing ? "" : "display:none;"}margin-top:14px;">
@@ -11205,7 +11475,7 @@ function renderMiscellaneous(){
       <span>Bypass discounts <span style="color:var(--muted);font-weight:400;font-size:12px;">(exclude these items from any listing or custom discount applied to the estimate &mdash; e.g. permits &amp; pass-through fees)</span></span>
     </label>
     <div id="misc-items">${items.map((it,i) => renderMiscItem(it,i,internal)).join("")}</div>
-    <button class="add-btn no-print" onclick="addMiscItem()">+ Add item</button>
+    <button class="add-btn no-print" onclick="addMiscItem()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add item</button>
     <!--
       Custom Misc breakdown — one line per item + the discount + subtotal rows.
       Replaces the generic breakdownRows() output (which would just show one
@@ -12761,7 +13031,7 @@ function renderContractorCatBar(){
     <div class="ccb-pick-row">
       <label class="ccb-pick-label" for="ccbContractorPick">Contractor for this bid</label>
       <select id="ccbContractorPick" class="ccb-pick" onchange="setBidContractor(this.value)">${pickerOpts}</select>
-      <button class="ccb-manage-btn" onclick="openContractorsBookModal()" title="Manage saved contractors">+ Manage</button>
+      <button class="ccb-manage-btn" onclick="openContractorsBookModal()" title="Manage saved contractors"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Manage</button>
     </div>
     <div class="ccb-head">Sections to include on this bid
       <span class="ccb-sub">&middot; not every contractor needs every category</span>
@@ -15630,7 +15900,10 @@ async function pdfFromElement({
   avoidBreakSelectors,
   beforePageSelectors,
   fitOnePage,           // true → shrink to a single page when it only slightly overflows (invoices)
-  afterPages            // async (pdf) => {} — add extra pages (e.g. invoice photos) before saving
+  repeatHeadSelector,   // v38: e.g. "thead" → that block is drawn again at the top of every later page (tracker statement)
+  scale,                // v38: picture detail (default 2). A very long page asks for less so its picture stays within what a phone can draw.
+  tailMax,              // v38: how much overflow (as a share of a page) may be squeezed onto the page before, instead of starting a nearly empty one
+  afterPages            // async (pdf, info) => {} — add extra pages (e.g. invoice photos) before saving; info = where the last page ends
 }){
   if(!sourceEl) throw new Error("pdfFromElement: sourceEl is required");
 
@@ -15826,12 +16099,13 @@ async function pdfFromElement({
       });
       (beforePageSelectors || []).forEach(sel => { Array.from(w.querySelectorAll(sel)).forEach(el => { out.before.push(el.getBoundingClientRect().top - wR.top); }); });
       (avoidBreakSelectors || []).forEach(sel => { Array.from(w.querySelectorAll(sel)).forEach(el => { const r = el.getBoundingClientRect(); out.avoid.push([r.top - wR.top, r.bottom - wR.top]); }); });
+      if(repeatHeadSelector){ const h = w.querySelector(repeatHeadSelector); if(h){ const r = h.getBoundingClientRect(); out.head = [r.top - wR.top, r.bottom - wR.top]; } }
       return out;
     };
     let _pdfPos = null;
     try { _pdfPos = _pdfMeasure(wrapper); } catch(_){}          // fallback if the copy can't be measured
     const fullCanvas = await html2canvasFn(wrapper, {
-      scale: 2,
+      scale: (typeof scale === "number" && scale > 0) ? scale : 2,
       useCORS: true,
       backgroundColor: "#ffffff",
       width: RENDER_W,
@@ -15899,7 +16173,8 @@ async function pdfFromElement({
       if(b > t) avoidRanges.push([t, b]);
     });
 
-    const adjustCut = (rawCut) => {
+    const adjustCut = (rawCut, room) => {
+      room = room || pageHeightCanvasPx;                    // v38: a page that repeats the heading has a little less room
       // If a forced before-page break falls just below the current page top,
       // use it directly (so the block at that selector begins a new page).
       // Otherwise, walk avoidRanges and if the cut lands inside one, pull
@@ -15907,7 +16182,7 @@ async function pdfFromElement({
       // the page top that it would yield an empty page).
       let cut = rawCut;
       for(const y of beforeYs){
-        if(y > rawCut - pageHeightCanvasPx && y <= rawCut){
+        if(y > rawCut - room && y <= rawCut){
           // Use the smaller cut so this section starts on a new page.
           cut = Math.min(cut, y);
         }
@@ -15916,7 +16191,7 @@ async function pdfFromElement({
         if(rawCut > t && rawCut < b){
           // The rawCut lies inside an avoid block. Pull cut up to t.
           // Don't allow cut <= rawCut - pageHeightCanvasPx + 1 (would empty page).
-          if(t > rawCut - pageHeightCanvasPx + 40){
+          if(t > rawCut - room + 40){
             cut = Math.min(cut, t);
           }
         }
@@ -15927,12 +16202,20 @@ async function pdfFromElement({
     // Squeeze a short overflow onto the current page (shrinks that page a
     // little) instead of starting a nearly-empty extra page. Never crosses a
     // forced page break.
-    const TAIL_MAX = fitOnePage ? 0.6 : 0.18;      // fraction of a page
+    const TAIL_MAX = (typeof tailMax === "number" && tailMax >= 0) ? tailMax : (fitOnePage ? 0.6 : 0.18);      // fraction of a page
     let y = 0;
     let pageIndex = 0;
+    // v38: the heading block to repeat (canvas px), if a caller asked for one and it is a sensible size
+    let headTop = 0, headPx = 0, lastBottomIn = 0;
+    if(_pdfPos && _pdfPos.head){
+      const ht = Math.max(0, Math.round(_pdfPos.head[0] * liveScale)), hb = Math.round(_pdfPos.head[1] * liveScale) + Math.round(2 * liveScale);
+      if(hb > ht && (hb - ht) < pageHeightCanvasPx * 0.2 && hb < cH){ headTop = ht; headPx = hb - ht; }
+    }
     while(y < cH){
-      const rawCut = Math.min(y + pageHeightCanvasPx, cH);
-      let cut = (rawCut >= cH) ? cH : adjustCut(rawCut);
+      const headH = (headPx && pageIndex > 0 && y >= headTop + headPx) ? headPx : 0;
+      const room = pageHeightCanvasPx - headH;
+      const rawCut = Math.min(y + room, cH);
+      let cut = (rawCut >= cH) ? cH : adjustCut(rawCut, room);
       const tail = cH - rawCut;
       if(rawCut < cH && tail <= pageHeightCanvasPx * TAIL_MAX && !beforeYs.some(b => b > y + 4 && b < cH)){
         cut = cH;
@@ -15942,14 +16225,19 @@ async function pdfFromElement({
       // Build a slice canvas for this page.
       const slice = document.createElement("canvas");
       slice.width  = cW;
-      slice.height = sliceH;
+      slice.height = sliceH + headH;
       const ctx = slice.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(fullCanvas, 0, -y);
+      if(headH){
+        ctx.drawImage(fullCanvas, 0, headTop, cW, headH, 0, 0, cW, headH);
+        ctx.drawImage(fullCanvas, 0, y, cW, sliceH, 0, headH, cW, sliceH);
+      } else {
+        ctx.drawImage(fullCanvas, 0, -y);
+      }
 
       if(pageIndex > 0) pdf.addPage();
-      let sliceHIn = (sliceH / pxPerIn);
+      let sliceHIn = ((sliceH + headH) / pxPerIn);
       let sliceWIn = INNER_W_IN, xIn = M;
       if(sliceHIn > INNER_H_IN){           // squeezed page → scale to fit, centred
         const k = INNER_H_IN / sliceHIn;
@@ -15965,9 +16253,10 @@ async function pdfFromElement({
       _pdfLinks.forEach(L => {
         const midY = (L.t + L.b) / 2;
         if(midY < y || midY >= cut) return;
-        const kx = sliceWIn / cW, ky = sliceHIn / sliceH;
-        try { pdf.link(xIn + L.l * kx, M + (L.t - y) * ky, (L.r - L.l) * kx, (L.b - L.t) * ky, { url: L.href }); } catch(_){}
+        const kx = sliceWIn / cW, ky = sliceHIn / (sliceH + headH);
+        try { pdf.link(xIn + L.l * kx, M + (L.t - y + headH) * ky, (L.r - L.l) * kx, (L.b - L.t) * ky, { url: L.href }); } catch(_){}
       });
+      lastBottomIn = (sliceWIn < INNER_W_IN) ? 0 : M + sliceHIn;         // 0 = a squeezed page: nothing more fits on it
 
       y = cut;
       pageIndex++;
@@ -15975,7 +16264,7 @@ async function pdfFromElement({
       if(pageIndex > 40) break;
     }
 
-    if(typeof afterPages === "function") await afterPages(pdf);
+    if(typeof afterPages === "function") await afterPages(pdf, { pages: pageIndex, lastBottomIn: lastBottomIn, marginIn: M, innerWIn: INNER_W_IN, innerHIn: INNER_H_IN });
     pdfBlob = pdf.output("blob");
   } finally {
     try { holder.remove(); } catch(_){}
@@ -17621,7 +17910,9 @@ function toggleContractorEmailPreview(){
 /* ---------- Toast ---------- */
 function flash(msg){
   const t = document.createElement("div");
-  t.textContent = msg;
+  const warn = /^\u26A0\uFE0F?\s*/.exec(String(msg == null ? "" : msg));      /* v38: a leading warning sign is drawn, not typed */
+  if(warn){ t.innerHTML = '<i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>'; t.appendChild(document.createTextNode(String(msg).slice(warn[0].length))); }
+  else t.textContent = msg;
   t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#000;color:#e8c989;padding:11px 22px;border:1px solid #d4af6a;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:200;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;";
   document.body.appendChild(t);
   setTimeout(()=>t.remove(), 1800);
@@ -19090,7 +19381,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-18-v37-clean-symbols";
+window.RTS_BUILD = "2026-12-19-v38-symbols-statement-home";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -19156,6 +19447,21 @@ function rtsPrepCloseButtons(root){
    icon font's own bin / pencil sitting directly in a button. A pencil that is only a status mark (not on a button
    that says or is labelled edit / rename / name) is left alone. */
 const RTS_G_EDIT = '<i class="ti rts-g rts-g-edit" aria-hidden="true"></i>', RTS_G_DEL = '<i class="ti rts-g rts-g-del" aria-hidden="true"></i>';
+/* v38: the rest of the symbols (see the "sym-css" style block). Every button in this file is written with the drawings
+   already; this catches a button added later that still starts with one of the old typed symbols or emoji. */
+const RTS_G_MAP = { "\uD83D\uDDA8": "print", "\uD83E\uDDFE": "receipt", "\uD83D\uDCC8": "chart", "\uD83D\uDD17": "link", "\uD83D\uDCC4": "file", "\uD83D\uDEAA": "door",
+  "\uD83E\uDE9F": "window", "\uD83D\uDD12": "lock", "\uD83D\uDCCB": "clip", "\u23F3": "hourglass", "\u2913": "down", "\u2912": "up", "\uFF0B": "plus", "+": "plus",
+  "\u2190": "back", "\u21A9": "undo", "\u21BB": "refresh", "\u27F2": "refresh", "\u27F3": "redo", "\u25B8": "chevr", "\u26A0": "warn" };
+function rtsG(name, cls){ return '<i class="ti rts-g rts-gn rts-g-' + name + (cls ? " " + cls : "") + '" aria-hidden="true"></i>'; }
+function rtsPrepOtherSymbol(b, t){
+  const first = Array.from(t)[0], name = RTS_G_MAP[first]; if(!name) return;
+  const rest = t.slice(first.length).replace(/^\uFE0F/, "");
+  if(first === "+" && !/^\s+[A-Za-z]/.test(rest)) return;                 /* "+ Add …" only, never "+5" or a lone plus */
+  if(!rest.trim()) return;                                                  /* a symbol on its own is left for a person to decide */
+  b.textContent = "";
+  b.insertAdjacentHTML("afterbegin", rtsG(name, "rts-gl"));
+  b.appendChild(document.createTextNode(rest.replace(/^\s+/, "")));
+}
 function rtsPrepSymbols(root){
   (root || document).querySelectorAll("button:not(.rts-act):not(.rts-x)").forEach(b => {
     if(b.children.length){
@@ -19167,7 +19473,8 @@ function rtsPrepSymbols(root){
       return;
     }
     const t = (b.textContent || "").trim(); if(!t) return;
-    const m = /^(\u270E|\u270F\uFE0F?|\uD83D\uDDD1\uFE0F?)\s*([\s\S]*)$/.exec(t); if(!m) return;
+    const m = /^(\u270E|\u270F\uFE0F?|\uD83D\uDDD1\uFE0F?)\s*([\s\S]*)$/.exec(t);
+    if(!m){ rtsPrepOtherSymbol(b, t); return; }
     const del = m[1].charCodeAt(0) === 0xD83D, rest = m[2];
     b.textContent = "";
     b.insertAdjacentHTML("afterbegin", del ? RTS_G_DEL : RTS_G_EDIT);
@@ -20058,7 +20365,7 @@ function openDiscountRequestModal(){
   document.getElementById("discountRequestBody").innerHTML = `
     <div style="background:rgba(245,200,120,.10);border:1px solid #c98e2a;border-radius:8px;padding:12px 14px;margin-bottom:16px;">
       <div style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#f5c878;font-weight:700;margin-bottom:6px;">
-        ⏳ Pending Approval — Not Guaranteed
+        <i class="ti rts-g rts-gn rts-g-hourglass rts-gl" aria-hidden="true"></i>Pending Approval — Not Guaranteed
       </div>
       <div style="font-size:12.5px;color:#cfcfcf;line-height:1.55;">
         Submitting this is a <b>request</b>, not a discount applied. Reno to Sold reviews every request along with the submitted estimate and may approve, modify the amount, or decline. The discount will <b style="color:#f5c878;">NOT</b> appear on your client's estimate total until approved.
@@ -23037,19 +23344,19 @@ async function loadSubmissions(){
             style="background:linear-gradient(180deg,#2a2010,#1a1408);color:#e8c989;border:1px solid #d4af6a;
                    border-radius:6px;padding:9px 18px;font-size:11.5px;font-weight:700;
                    letter-spacing:.10em;text-transform:uppercase;cursor:pointer;margin-right:8px;">
-            ↻ Retry
+            <i class="ti rts-g rts-gn rts-g-refresh rts-gl" aria-hidden="true"></i>Retry
           </button>
           <button type="button" onclick="onAuthClick()"
             style="background:linear-gradient(180deg,#2a1010,#1a0808);color:#ff9090;border:1px solid #8a2828;
                    border-radius:6px;padding:9px 18px;font-size:11.5px;font-weight:700;
                    letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-            ⟲ Sign out & back in
+            <i class="ti rts-g rts-gn rts-g-refresh rts-gl" aria-hidden="true"></i>Sign out & back in
           </button>`
       : `<button type="button" onclick="loadSubmissions()"
             style="background:linear-gradient(180deg,#2a2010,#1a1408);color:#e8c989;border:1px solid #d4af6a;
                    border-radius:6px;padding:9px 18px;font-size:11.5px;font-weight:700;
                    letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-            ↻ Retry
+            <i class="ti rts-g rts-gn rts-g-refresh rts-gl" aria-hidden="true"></i>Retry
           </button>`;
     const helperText = authFailed
       ? "The auth session check timed out — usually a stale token after a refresh. Signing out and back in resets the auth state."
@@ -23091,7 +23398,7 @@ function renderSubmissionsList(){
     const dateStr = submittedAt.toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"})
                     + " · " + submittedAt.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"});
     const drFlag = (s.discount_request && s.discount_request.status === "pending") ?
-      `<span style="color:#f5c878;font-size:10px;margin-left:6px;font-weight:700;">⏳ DISC REQ</span>` : "";
+      `<span style="color:#f5c878;font-size:10px;margin-left:6px;font-weight:700;"><i class="ti rts-g rts-gn rts-g-hourglass rts-gl" aria-hidden="true"></i>DISC REQ</span>` : "";
 
     return `
       <tr class="sub-row" data-estimate-id="${escapeHtml(r.id)}" style="border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s;"
@@ -23350,7 +23657,7 @@ async function downloadSubmissionPdf(estimateId){
     // Re-render the main estimator UI so the admin's session is exactly
     // as they left it (no flash of submission data on screen).
     try { if(typeof renderAll === "function") renderAll(); } catch(e){}
-    if(btn){ btn.disabled = false; btn.textContent = "📄 Download Full PDF"; }
+    if(btn){ btn.disabled = false; btn.innerHTML = '<i class="ti rts-g rts-gn rts-g-filedown rts-gl" aria-hidden="true"></i>Download Full PDF'; }
   }
 }
 
@@ -23701,14 +24008,14 @@ function showSubmissionReviewBanner(row){
     "color:#e8c989;font-size:12.5px;box-shadow:0 -4px 16px rgba(0,0,0,.6);";
   banner.innerHTML = `
     <div style="flex:1;min-width:0;">
-      📋 <b style="color:var(--gold-bright);">Reviewing submission:</b>
+      <i class="ti rts-g rts-gn rts-g-clip rts-gs rts-gl" aria-hidden="true"></i><b style="color:var(--gold-bright);">Reviewing submission:</b>
       <span style="margin-left:6px;">${escapeHtml(agentName)} · ${rtsAddr(propAddr)}</span>
     </div>
     <button type="button" onclick="exitSubmissionReview()"
       style="flex-shrink:0;background:rgba(212,175,106,.12);border:1px solid #d4af6a;color:#e8c989;
              border-radius:6px;padding:7px 16px;font-size:11px;font-weight:700;
              letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-      ← Done · Return to Submission
+      <i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>Done · Return to Submission
     </button>
   `;
 }
@@ -23830,9 +24137,9 @@ function renderSubmissionDetail(){
   let drHtml = "";
   if(dr){
     const drMap = {
-      pending:  { color: "#f5c878", label: "⏳ PENDING DECISION", bg: "rgba(245,200,120,.06)", border: "#c98e2a" },
-      approved: { color: "#5fce86", label: "✓ APPROVED",          bg: "rgba(95,206,134,.06)",  border: "#2e7e4e" },
-      rejected: { color: "#ff9090", label: "✗ NOT APPROVED",      bg: "rgba(255,144,144,.06)", border: "#8a2828" }
+      pending:  { color: "#f5c878", label: '<i class="ti rts-g rts-gn rts-g-hourglass rts-gl" aria-hidden="true"></i>PENDING DECISION', bg: "rgba(245,200,120,.06)", border: "#c98e2a" },
+      approved: { color: "#5fce86", label: '<i class="ti rts-g rts-gn rts-g-check rts-gl" aria-hidden="true"></i>APPROVED',          bg: "rgba(95,206,134,.06)",  border: "#2e7e4e" },
+      rejected: { color: "#ff9090", label: '<i class="ti rts-g rts-gn rts-g-no rts-gl" aria-hidden="true"></i>NOT APPROVED',      bg: "rgba(255,144,144,.06)", border: "#8a2828" }
     };
     const m = drMap[dr.status] || drMap.pending;
     const decided = (dr.decided_amount !== undefined && dr.decided_amount !== null && dr.decided_amount !== dr.amount);
@@ -23854,7 +24161,7 @@ function renderSubmissionDetail(){
                 style="background:linear-gradient(180deg,#2a2010,#1a1408);color:#e8c989;border:1px solid #d4af6a;
                        border-radius:6px;padding:8px 16px;font-size:11px;font-weight:700;
                        letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-                ▸ Decide on Discount Request
+                <i class="ti rts-g rts-gn rts-g-chevr rts-gl" aria-hidden="true"></i>Decide on Discount Request
               </button>
             </div>` : ""}
         </div>
@@ -23932,14 +24239,14 @@ function renderSubmissionDetail(){
           style="background:linear-gradient(180deg,#2a2010,#1a1408);color:#e8c989;border:1px solid #d4af6a;
                  border-radius:6px;padding:9px 18px;font-size:11.5px;font-weight:700;
                  letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-          📄 Download Full PDF
+          <i class="ti rts-g rts-gn rts-g-filedown rts-gl" aria-hidden="true"></i>Download Full PDF
         </button>
         <button type="button"
           onclick="reopenSubmission('${escapeHtml(row.id)}')"
           style="background:linear-gradient(180deg,#1a2230,#0e1620);color:#9ab8e0;border:1px solid #4a6a90;
                  border-radius:6px;padding:9px 18px;font-size:11.5px;font-weight:700;
                  letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-          ↩ Reopen for Edit
+          <i class="ti rts-g rts-gn rts-g-undo rts-gl" aria-hidden="true"></i>Reopen for Edit
         </button>
         <button type="button"
           onclick="deleteSubmission('${escapeHtml(row.id)}')"
@@ -24046,14 +24353,14 @@ function renderSubmissionDetail(){
             style="background:linear-gradient(180deg,#2a2010,#1a1408);color:#e8c989;border:1px solid #d4af6a;
                    border-radius:6px;padding:9px 16px;font-size:11px;font-weight:700;
                    letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-            ▸ Send to Contractors
+            <i class="ti rts-g rts-gn rts-g-send rts-gl" aria-hidden="true"></i>Send to Contractors
           </button>
           <button type="button"
             onclick="refreshSubmissionBidsList()"
             style="background:transparent;color:var(--muted);border:1px solid var(--line-strong);
                    border-radius:6px;padding:9px 14px;font-size:11px;font-weight:600;
                    letter-spacing:.08em;text-transform:uppercase;cursor:pointer;">
-            ↻ Refresh
+            <i class="ti rts-g rts-gn rts-g-refresh rts-gl" aria-hidden="true"></i>Refresh
           </button>
         </div>
       `;
@@ -24085,19 +24392,19 @@ function renderSubmissionDetail(){
               style="flex:1;min-width:130px;background:linear-gradient(180deg,#1a3320,#0e1c12);color:#5fce86;border:1px solid #2e7e4e;
                      border-radius:6px;padding:11px 18px;font-size:11.5px;font-weight:700;
                      letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-              ✓ Approve
+              <i class="ti rts-g rts-gn rts-g-check rts-gl" aria-hidden="true"></i>Approve
             </button>
             <button type="button" onclick="openSubmissionDecisionModal('request_changes','${escapeHtml(row.id)}')"
               style="flex:1;min-width:130px;background:linear-gradient(180deg,#2a2010,#1a1408);color:#e8a46c;border:1px solid #a06030;
                      border-radius:6px;padding:11px 18px;font-size:11.5px;font-weight:700;
                      letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-              ⟳ Request Changes
+              <i class="ti rts-g rts-gn rts-g-redo rts-gl" aria-hidden="true"></i>Request Changes
             </button>
             <button type="button" onclick="openSubmissionDecisionModal('reject','${escapeHtml(row.id)}')"
               style="flex:1;min-width:130px;background:linear-gradient(180deg,#2a1010,#1a0808);color:#ff9090;border:1px solid #8a2828;
                      border-radius:6px;padding:11px 18px;font-size:11.5px;font-weight:700;
                      letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-              ✗ Reject
+              <i class="ti rts-g rts-gn rts-g-no rts-gl" aria-hidden="true"></i>Reject
             </button>
           </div>
         </div>`;
@@ -24184,9 +24491,9 @@ function renderSubmissionDecisionBody(){
       const color = evalResult.status === "no_bids" ? "#ff9090" : "#e8a46c";
       const border = evalResult.status === "no_bids" ? "#8a2828" : "#a06030";
       const bg = evalResult.status === "no_bids" ? "rgba(255,144,144,.06)" : "rgba(232,164,108,.06)";
-      const headline = evalResult.status === "no_bids" ? "⚠ No contractor validation."
-                     : evalResult.status === "pending_only" ? "⚠ Bids still pending."
-                     : "⚠ Below margin target.";
+      const headline = evalResult.status === "no_bids" ? '<i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>No contractor validation.'
+                     : evalResult.status === "pending_only" ? '<i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>Bids still pending.'
+                     : '<i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>Below margin target.';
       bidWarningHtml = `
         <div style="background:${bg};border:1px solid ${border};border-radius:6px;padding:11px 13px;margin:10px 0;font-size:12.5px;color:#cfcfcf;line-height:1.5;">
           <div style="color:${color};font-weight:700;letter-spacing:.06em;margin-bottom:4px;">${headline}</div>
@@ -25228,7 +25535,7 @@ function brkSeatsHtml(){
       </div>
       ${trial ? `<div class="brk-note">Free trial: up to <b>${b.seat_limit}</b> agents can be invited now. All <b>${purchased}</b> seats unlock and billing starts on <b>${brkDate(b.trial_ends_at)}</b>. Seat changes during the trial are free.</div>` : ""}
       <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="brk-btn" onclick="brkChangeSeats(${purchased + 5})">+ Add seats</button>
+        <button class="brk-btn" onclick="brkChangeSeats(${purchased + 5})"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add seats</button>
         <button class="brk-btn ghost" onclick="brkChangeSeats(${Math.max(5, BRK.seatsUsed, purchased - 5)})">− Reduce seats</button>
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.55;">
@@ -25317,8 +25624,8 @@ function brkReview(){
   const prev = document.getElementById("brkPrev");
   const btn = document.getElementById("brkSendBtn");
   if(!list.length){ prev.innerHTML = '<span class="bad">No email addresses found.</span>'; btn.style.display = "none"; return; }
-  let h = `<div class="ok">✓ ${ready.length} ready to invite</div>`;
-  if(invalid.length) h += `<div class="bad">⚠ ${invalid.length} invalid: ${invalid.map(x => escapeHtml(x.email)).join(", ")}</div>`;
+  let h = `<div class="ok"><i class="ti rts-g rts-gn rts-g-check rts-gl" aria-hidden="true"></i>${ready.length} ready to invite</div>`;
+  if(invalid.length) h += `<div class="bad"><i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>${invalid.length} invalid: ${invalid.map(x => escapeHtml(x.email)).join(", ")}</div>`;
   if(skipped.length) h += `<div class="skip">• ${skipped.length} skipped: ${skipped.map(x => escapeHtml(x.email) + " (" + x.why + ")").join(", ")}</div>`;
   if(dups) h += `<div class="skip">• ${dups} duplicate${dups === 1 ? "" : "s"} removed</div>`;
   const after = BRK.seatsUsed + Math.min(ready.length, free);
@@ -25354,9 +25661,9 @@ async function brkSend(){
     const pendingAcc = res.filter(x => x.status === "invited_existing").length;
     await renderBrokeragePage("agents");
     const prev = document.getElementById("brkPrev");
-    if(prev) prev.innerHTML = `<div class="ok">✓ ${sent} invite${sent === 1 ? "" : "s"} sent.</div>` +
+    if(prev) prev.innerHTML = `<div class="ok"><i class="ti rts-g rts-gn rts-g-check rts-gl" aria-hidden="true"></i>${sent} invite${sent === 1 ? "" : "s"} sent.</div>` +
       (pendingAcc ? `<div class="skip">• ${pendingAcc} already ha${pendingAcc === 1 ? "s" : "ve"} their own plan — they'll appear once they accept.</div>` : "") +
-      (problems.length ? `<div class="bad">⚠ Not invited: ${problems.map(x => escapeHtml(x.email) + " (" + (label[x.status] || x.status) + ")").join(", ")}</div>` : "");
+      (problems.length ? `<div class="bad"><i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>Not invited: ${problems.map(x => escapeHtml(x.email) + " (" + (label[x.status] || x.status) + ")").join(", ")}</div>` : "");
   } catch(e){
     btn.disabled = false; btn.textContent = "Send invites";
     brandedAlert((e && e.message) || "Couldn't send invites.", { error: true });
@@ -25512,57 +25819,43 @@ function dashboardCards(){
       desc: "Your brokerage logo, and whether agents use it or upload their own.",
       action: () => navigateTo("brk-branding") },
 
+    { key: "estimator", requireFeature: "estimator", title: "Detailed renovation estimator", icon: "ti-calculator",
+      desc: "Build a detailed, line-by-line renovation estimate. Save, print, email, or submit for review.",
+      action: () => openEstimatorHome() },
+
     { key: "packages", requireFeature: "prelisting_packages",
       title: "Pre-listing packages", icon: "ti-home-check",
       desc: "Pick a renovation package for a listing and get an instant, guaranteed price range. Send it to your seller or book a walkthrough.",
       action: () => navigateTo("packages") },
 
-    { key: "estimator", requireFeature: "estimator", title: "Detailed renovation estimator", icon: "ti-calculator",
-      desc: "Build a detailed, line-by-line renovation estimate. Save, print, email, or submit for review.",
-      action: () => openEstimatorHome() },
-
     { key: "studio", requireFeature: "studio", title: "Studio", icon: "ti-sparkles",
       desc: "Turn a photo of any room or exterior into a design. Pick a look, choose real paint, flooring and stone, or just describe what you want, then add it to an estimate.",
       action: () => navigateTo("studio") },
-
-    { key: "import_pdf", requireFeature: "estimator", title: "Import from PDF", icon: "ti-file-import",
-      desc: "Upload an iGUIDE floor plan PDF and get a new estimate filled in automatically.",
-      action: () => startPdfImportTool() },
-
-    { key: "trim", requireFeature: "trim_calculator",
-      title: "Trim calculator", icon: "ti-ruler-measure",
-      desc: "Measure door & window casing linear feet. Push results into any estimate's trim fields.",
-      action: () => navigateTo("trim") },
-
-    { key: "materials", requireFeature: "materials_catalog",
-      title: "Materials", icon: "ti-package",
-      desc: "Internal supplier catalog. Browse prices, colors, and product families. Push cost to Internal Mode.",
-      action: () => navigateTo("materials") },
-
-    { key: "bids", adminOnly: true,
-      title: "Bids", icon: "ti-briefcase",
-      desc: "Review contractor bids across every estimate. Accept, reopen, or cancel.",
-      action: () => navigateTo("bids") },
-
-    { key: "suppliers", adminOnly: true,
-      title: "Suppliers", icon: "ti-building-store",
-      desc: "Your suppliers & vendors. Send clients a branded guide with tap-to-navigate links.",
-      action: () => navigateTo("suppliers") },
-
-    { key: "tasks", teamOnly: true,
-      title: "Tasks", icon: "ti-list-check",
-      desc: "Every project's plan by phase, with who's doing what and when. Built from the estimate.",
-      action: () => { TK.view = "all"; navigateTo("tasks"); } },
 
     { key: "invoicing", requireFeature: "invoicing",
       title: "Invoicing", icon: "ti-receipt",
       desc: "Issue milestone invoices and track what's paid, due, or overdue.",
       action: () => navigateTo("invoicing") },
 
+    { key: "tasks", teamOnly: true,
+      title: "Tasks", icon: "ti-list-check",
+      desc: "Every project's plan by phase, with who's doing what and when. Built from the estimate.",
+      action: () => { TK.view = "all"; navigateTo("tasks"); } },
+
     { key: "expense_tracker", requireFeature: "expense_tracker",
       title: "Expense tracker", icon: "ti-chart-bar",
       desc: "Log project expenses and watch your profit margin in real time.",
       action: () => navigateTo("tracker") },
+
+    { key: "suppliers", adminOnly: true,
+      title: "Suppliers", icon: "ti-building-store",
+      desc: "Your suppliers & vendors. Send clients a branded guide with tap-to-navigate links.",
+      action: () => navigateTo("suppliers") },
+
+    { key: "materials", requireFeature: "materials_catalog",
+      title: "Materials", icon: "ti-package",
+      desc: "Internal supplier catalog. Browse prices, colors, and product families. Push cost to Internal Mode.",
+      action: () => navigateTo("materials") },
 
     { key: "my_submissions", requireFeature: "submit_for_review",
       title: "My submissions", icon: "ti-file-check",
@@ -25574,6 +25867,25 @@ function dashboardCards(){
       desc: "Review estimates submitted by agents. Approve, request changes, or reject.",
       action: () => openSubmissionsModal() },
 
+    { key: "bids", adminOnly: true,
+      title: "Bids", icon: "ti-briefcase",
+      desc: "Review contractor bids across every estimate. Accept, reopen, or cancel.",
+      action: () => navigateTo("bids") },
+
+    { key: "trim", requireFeature: "trim_calculator",
+      title: "Trim calculator", icon: "ti-ruler-measure",
+      desc: "Measure door & window casing linear feet. Push results into any estimate's trim fields.",
+      action: () => navigateTo("trim") },
+
+    { key: "import_pdf", requireFeature: "estimator", title: "Import from PDF", icon: "ti-file-import",
+      desc: "Upload an iGUIDE floor plan PDF and get a new estimate filled in automatically.",
+      action: () => startPdfImportTool() },
+
+    { key: "pricing", requireFeature: "pricing_editor",
+      title: "Pricing", icon: "ti-tag",
+      desc: "Edit unit pricing and contractor rates that drive every estimate.",
+      action: () => openSettings() },
+
     { key: "users", adminOnly: true,
       title: "Manage users", icon: "ti-users",
       desc: "Invite, edit, suspend, or remove agents and staff.",
@@ -25583,11 +25895,6 @@ function dashboardCards(){
       title: "Manage billing", icon: "ti-credit-card",
       desc: "Update your card, switch monthly/annual, view invoices, or cancel.",
       action: () => openBillingPortal() },
-
-    { key: "pricing", requireFeature: "pricing_editor",
-      title: "Pricing", icon: "ti-tag",
-      desc: "Edit unit pricing and contractor rates that drive every estimate.",
-      action: () => openSettings() },
   ];
 
   return allCards.filter(c => {
@@ -25717,6 +26024,65 @@ function renderDashboard(){
    the .dc-stat.urgent class already in the CSS.
    ============================================================ */
 
+/* v38: the welcome card's right side shows what is waiting on this person. Every figure comes from data the dashboard
+   already holds (the same sources as the lines on the cards); tapping one opens that section. Nothing is fetched or
+   saved here. */
+function dashGlanceItems(){
+  const items = [], admin = isAdmin(), team = admin || isStaff();
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+  if(admin){
+    const subs = (Array.isArray(submissionsList) ? submissionsList : []).filter(r => { const s = r.state && r.state.status; return s === "submitted" || s === "client_approved"; }).length;
+    items.push({ key: "submissions", icon: "ti-inbox", val: String(subs), zero: !subs, hot: subs > 0, label: "To review", tip: plural(subs, "submission is", "submissions are") + " waiting for your review", go: () => openSubmissionsModal() });
+    const bids = (Array.isArray(_receivedBidsCache) ? _receivedBidsCache : []).filter(b => b.status === "submitted").length;
+    items.push({ key: "bids", icon: "ti-briefcase", val: String(bids), zero: !bids, hot: bids > 0, label: "Bids in", tip: plural(bids, "contractor bid is", "contractor bids are") + " waiting for your review", go: () => navigateTo("bids") });
+  }
+  if(canUse("invoicing")){
+    let n = 0, amt = 0; const now = new Date();
+    ((typeof loadSavedList === "function" ? loadSavedList() : []) || []).forEach(e => {
+      ((e.state && Array.isArray(e.state.invoices)) ? e.state.invoices : []).forEach(inv => {
+        if(inv.status !== "sent" || !inv.dueDate) return;
+        const due = new Date(inv.dueDate); if(!isNaN(due.getTime()) && due < now){ n++; amt += (+inv.total || 0); }
+      });
+    });
+    items.push({ key: "invoicing", icon: "ti-receipt", val: "$" + Math.round(amt).toLocaleString("en-US"), zero: !n, urgent: n > 0, label: "Overdue", tip: n ? plural(n, "invoice is", "invoices are") + " overdue" : "No overdue invoices", go: () => navigateTo("invoicing") });
+  }
+  if(team){
+    let n = 0; try { n = cptBadgeCount(); } catch(e){ n = 0; }
+    items.push({ key: "client-hub", icon: "ti-users-group", val: String(n), zero: !n, hot: n > 0, label: "Client updates", tip: plural(n, "client portal update", "client portal updates") + " to look at", go: () => navigateTo("client-hub") });
+  } else {
+    if(canUse("estimator")){
+      const n = ((typeof loadSavedList === "function" ? loadSavedList() : []) || []).length;
+      items.push({ key: "estimator", icon: "ti-calculator", val: String(n), zero: !n, label: "Estimates", tip: plural(n, "saved estimate", "saved estimates"), go: () => openEstimatorHome() });
+    }
+    if(canUse("submit_for_review")){
+      const n = (Array.isArray(_mySubmissionsCache) ? _mySubmissionsCache : []).filter(r => r.state && (r.state.status === "submitted" || r.state.status === "client_approved")).length;
+      items.push({ key: "my-submissions", icon: "ti-file-check", val: String(n), zero: !n, hot: n > 0, label: "In review", tip: plural(n, "estimate is", "estimates are") + " with Reno to Sold for review", go: () => navigateTo("my-submissions") });
+    }
+  }
+  return items;
+}
+function renderDashGlance(){
+  const el = document.getElementById("dwGlance"); if(!el) return;
+  let items = []; try { if(currentProfile) items = dashGlanceItems(); } catch(e){ items = []; }
+  el.innerHTML = items.map(it =>
+    '<button type="button" class="dw-g' + (it.urgent ? " urgent" : it.hot ? " hot" : "") + (it.zero ? " zero" : "") + '" data-g="' + it.key + '" title="' + escapeHtml(it.tip) + '" aria-label="' + escapeHtml(it.tip) + '">' +
+      '<b><i class="ti ' + it.icon + '" aria-hidden="true"></i>' + escapeHtml(it.val) + '</b><span>' + escapeHtml(it.label) + '</span></button>').join("");
+  items.forEach(it => { const b = el.querySelector('[data-g="' + it.key + '"]'); if(b) b.addEventListener("click", it.go); });
+  dashGlanceFit();
+  if(!renderDashGlance.watching && typeof ResizeObserver === "function"){           // re-check when the card's width changes (turning the phone, opening the menu)
+    const card = document.getElementById("dashWelcome");
+    if(card){ renderDashGlance.watching = true; let lastW = -1; new ResizeObserver(() => { const w = card.clientWidth; if(w !== lastW){ lastW = w; dashGlanceFit(); } }).observe(card); }
+  }
+}
+/* Do the figures fit beside the greeting? If the browser had to move them to a second line, give them the whole row. */
+function dashGlanceFit(){
+  const card = document.getElementById("dashWelcome"), g = document.getElementById("dwGlance"); if(!card || !g) return;
+  card.classList.remove("dw-wrapped");
+  const first = card.firstElementChild;
+  if(!g.children.length || !first || first === g || !card.clientWidth) return;
+  if(g.offsetTop >= first.offsetTop + first.offsetHeight - 2) card.classList.add("dw-wrapped");
+}
+
 function _setDashStat(key, text, urgent){
   const el = document.querySelector('.dc-stat[data-stat="' + key + '"]');
   if(!el) return;
@@ -25837,6 +26203,7 @@ function updateDashboardStats(){
 
   // Pricing — no meaningful count, leave blank so the card looks clean
   _setDashStat("pricing", "");
+  try { renderDashGlance(); } catch(e){}
 }
 
 /* Guard so we don't spam parallel loads if the user bounces back to
@@ -26300,7 +26667,7 @@ const TC = {
         const lf = this.calcItemLF(it);
         const pieces = this.PIECES[it.type] * it.qty;
         return '<div class="tc-item">' +
-          '<div class="tc-ticon">' + (isDoor ? '🚪' : '🪟') + '</div>' +
+          '<div class="tc-ticon"><i class="ti rts-g rts-gn rts-gs rts-g-' + (isDoor ? 'door' : 'window') + '" aria-hidden="true"></i></div>' +
           '<div class="tc-imeta">' +
             '<div class="tc-iname">' + (isDoor ? 'Door' : 'Window') +
               ' <span class="tc-pill ' + (isDoor ? 'tc-pill-d' : 'tc-pill-w') + '">' + pieces + ' pcs</span>' +
@@ -27574,7 +27941,7 @@ const MAT = {
         MAT._renderImportCard({
           kind:  "error",
           title: "PDF uploaded but parsing failed",
-          sub:   escapeHtml(parseErr.message || String(parseErr)) + ' — the file is safely in Storage. <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" onclick="return rtsOpenUrl(this.href, null, event)">Open PDF ↗</a>',
+          sub:   escapeHtml(parseErr.message || String(parseErr)) + ' — the file is safely in Storage. <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" onclick="return rtsOpenUrl(this.href, null, event)">Open PDF<i class="ti rts-g rts-gn rts-g-out rts-gr" aria-hidden="true"></i></a>',
         });
         return;
       }
@@ -27583,7 +27950,7 @@ const MAT = {
       MAT._renderImportCard({
         kind:  "success",
         title: n + " candidate row" + (n === 1 ? "" : "s") + " parsed",
-        sub:   'From <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" onclick="return rtsOpenUrl(this.href, null, event)">' + escapeHtml(file.name) + ' ↗</a>. '
+        sub:   'From <a class="mat-import-card-link" href="' + escapeHtmlAttr(publicUrl) + '" onclick="return rtsOpenUrl(this.href, null, event)">' + escapeHtml(file.name) + '<i class="ti rts-g rts-gn rts-g-out rts-gr" aria-hidden="true"></i></a>. '
              + '<button class="mat-import-card-link" style="background:none;border:none;padding:0;font:inherit;text-decoration:underline;cursor:pointer;" onclick="MAT._openPreviewModal()">Review &amp; commit rows</button>'
              + '<br><span style="color:var(--muted);font-size:11px;">Edit any field inline, uncheck rows to skip, then commit to your catalog.</span>',
       });
@@ -28079,7 +28446,7 @@ const MAT = {
       'oninput="MAT._onCandidateEdit(\'' + r._uiId + '\', \'' + id + '\', this.value)" ' +
       'style="width:100%;padding:5px 7px;background:#0d0d11;border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-size:11.5px;">';
     const srcBtn = (r.sourceLines && r.sourceLines.length)
-      ? '<button onclick="MAT._toggleSource(\'' + r._uiId + '\')" title="Show the raw text extracted from the PDF for this row" style="background:transparent;border:1px solid ' + (hasMissing ? 'var(--gold)' : 'var(--line-strong)') + ';color:' + (hasMissing ? 'var(--gold-bright)' : 'var(--muted)') + ';border-radius:4px;padding:3px 6px;font-family:inherit;font-size:10.5px;cursor:pointer;white-space:nowrap;">📄 Source</button>'
+      ? '<button onclick="MAT._toggleSource(\'' + r._uiId + '\')" title="Show the raw text extracted from the PDF for this row" style="background:transparent;border:1px solid ' + (hasMissing ? 'var(--gold)' : 'var(--line-strong)') + ';color:' + (hasMissing ? 'var(--gold-bright)' : 'var(--muted)') + ';border-radius:4px;padding:3px 6px;font-family:inherit;font-size:10.5px;cursor:pointer;white-space:nowrap;"><i class="ti rts-g rts-gn rts-g-file rts-gl" aria-hidden="true"></i>Source</button>'
       : '';
 
     // Unit picker
@@ -31825,7 +32192,7 @@ function tkOpenProject(id){ tkClosePanel(); TK.view = id; if(typeof getCurrentRo
 function tkSetTab(t){ tkClosePanel(); TK.tab = t; try { localStorage.setItem("rts_tk_tab", t); } catch(e){} renderTasks(); }
 function tkRenderProject(id){
   const e = tkEntry(id), plan = tkPlan(id);
-  const head = `<button class="tk-back" onclick="tkClosePanel();TK.view='all';renderTasks()">← All tasks</button>
+  const head = `<button class="tk-back" onclick="tkClosePanel();TK.view='all';renderTasks()"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>All tasks</button>
     <div class="tk-head"><div><h2 class="tk-h">${tkEsc(e.address || e.name)}</h2><div class="tk-sub">${tkEsc(e.name)} · <a class="tk-link" onclick="tkOpenEstimate('${tkEsc(id)}')">Open estimate</a></div></div></div>`;
   if(!plan) return head + `<div class="tk-noplan"><h3>No task plan yet</h3><p>Create one from this estimate: every section that's switched on becomes a set of tasks, organised by phase and scheduled from your start date.</p><button class="tk-btn gold lg" onclick="tkOpenCreate('${tkEsc(id)}')">Create task plan</button></div>`;
   const s = tkStats(plan, e.st), newSugs = tkNewSuggestions(id).length, newSecs = tkNewSections(id);
@@ -31844,7 +32211,7 @@ function tkRenderProject(id){
       ${s.overdue.length ? `<button class="tk-btn" onclick="tkReplan('${tkEsc(id)}')" title="Push every unfinished task so nothing starts before today">Re-plan from today</button>` : ""}
       ${newSugs ? `<button class="tk-btn" onclick="tkOpenSync('${tkEsc(id)}')">Sync with estimate <b class="tk-dot">${newSugs}</b></button>` : ""}
       ${newSecs.length ? `<button class="tk-btn" onclick="tkAddSections('${tkEsc(id)}')" title="${tkEsc(newSecs.map(k => TK_CAT_TITLE()[k] || k).join(", "))}">Add new sections from estimate <b class="tk-dot">${newSecs.length}</b></button>` : ""}
-      <button class="tk-btn gold" onclick="tkOpenEditor('${tkEsc(id)}', null)">+ Add task</button>
+      <button class="tk-btn gold" onclick="tkOpenEditor('${tkEsc(id)}', null)"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add task</button>
     </div></div>`;
   const view = TK.tab === "board" ? (plan.items.length ? tkRenderBoard(e, plan) : `<div class="tk-empty">No tasks yet — open a block to add some.</div>`)
     : TK.tab === "blocks" ? tkRenderBlocks(e, plan)
@@ -31882,7 +32249,7 @@ function tkRenderBlocks(e, plan){
       <div class="blk-card-top"><span class="blk-ic"><i class="ti ${g.icon}" aria-hidden="true"></i></span><span class="blk-name">${tkEsc(g.name)}</span><span class="tk-gcount">0</span></div>
       <div class="blk-amt"><b>${g.est ? `${tkFmtDate(g.est.from)} → ${tkFmtDate(g.est.to)}` : "No dates yet"}</b></div>
       <div class="blk-stats"><span>${g.est ? "Estimated from the estimate · " + (tkBizBetween(g.est.from, g.est.to) + 1) + " working days" : ""}</span></div>
-      <div class="blk-badges"><span class="blk-badge">+ Add tasks</span></div>
+      <div class="blk-badges"><span class="blk-badge"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add tasks</span></div>
     </div>`;
     const on = TK.panel && TK.panel.kind === g.kind && TK.panel.key === g.key;
     return `<div class="blk-card tk-gcard${on ? " active" : ""}${complete ? " complete" : ""}" onclick="tkOpenPanel('${g.kind}','${tkEsc(g.key)}')">
@@ -31963,7 +32330,7 @@ function tkRenderPanel(){
       ${g.est && !rows.length ? `<div class="tk-est-note"><i class="ti ti-calendar-time" aria-hidden="true"></i><div><b>${tkEsc(tkEstLine(g.est))}</b><span>Based on what's in the estimate. New tasks you add here start on ${tkFmtDate(g.est.from)} unless you change it.</span></div></div>` : ""}
       ${open.map(r => tkRow(r, P.kind === "bucket")).join("") || `<div class="tk-empty sm">${rows.length ? "Everything here is done ✓" : (P.kind === "bucket" ? "Nothing here." : "No tasks yet.")}</div>`}
       ${done.length ? `<div class="tk-done-h">Done · ${done.length}</div>${done.map(r => tkRow(r, P.kind === "bucket")).join("")}` : ""}
-      ${!TK.sel && P.kind !== "bucket" ? `<button class="tk-btn tk-p-add" onclick="tkOpenEditor('${tkEsc(P.pid)}', null, {${P.kind}:'${tkEsc(P.key)}'})">+ Add a task to ${tkEsc(g.name)}</button>` : ""}
+      ${!TK.sel && P.kind !== "bucket" ? `<button class="tk-btn tk-p-add" onclick="tkOpenEditor('${tkEsc(P.pid)}', null, {${P.kind}:'${tkEsc(P.key)}'})"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add a task to ${tkEsc(g.name)}</button>` : ""}
       ${!TK.sel && P.kind !== "bucket" && tkGroupSuggestions(P.pid, P.kind, P.key).length ? `<button class="tk-btn tk-p-add ghost" onclick="tkSuggestInto('${tkEsc(P.pid)}','${P.kind}','${tkEsc(P.key)}')"><i class="ti ti-sparkles" aria-hidden="true"></i> Suggest tasks for ${tkEsc(g.name)} (${tkGroupSuggestions(P.pid, P.kind, P.key).length})</button>` : ""}
     </div>
     <div class="blk-p-foot">${TK.sel ? `
@@ -31986,8 +32353,8 @@ function tkRenderBoard(e, plan){
         <div class="tk-card-t">${it.milestone ? "◆ " : ""}${tkEsc(it.title)}</div>
         <div class="tk-card-m"><span class="tk-cat">${tkEsc(TK_CAT_TITLE()[it.cat] || it.cat)}</span>${tkDates(it)}</div>
         <div class="tk-card-b">${tkWho(it.assignee)}<span class="tk-mv"><button class="tk-del-b rts-act rts-del rts-sm" title="Delete task" aria-label="Delete task" onclick="event.stopPropagation();tkQuickDelete([['${tkEsc(e.id)}','${tkEsc(it.id)}']])"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
-          ${ci > 0 ? `<button title="Move left" onclick="event.stopPropagation();tkSetStatus('${tkEsc(e.id)}','${tkEsc(it.id)}','${TK_STATUS[ci - 1][0]}')">‹</button>` : ""}
-          ${ci < TK_STATUS.length - 1 ? `<button title="Move right" onclick="event.stopPropagation();tkSetStatus('${tkEsc(e.id)}','${tkEsc(it.id)}','${TK_STATUS[ci + 1][0]}')">›</button>` : ""}</span></div>
+          ${ci > 0 ? `<button title="Move left" aria-label="Move left" onclick="event.stopPropagation();tkSetStatus('${tkEsc(e.id)}','${tkEsc(it.id)}','${TK_STATUS[ci - 1][0]}')"><i class="ti rts-g rts-gn rts-g-chevl" aria-hidden="true"></i></button>` : ""}
+          ${ci < TK_STATUS.length - 1 ? `<button title="Move right" aria-label="Move right" onclick="event.stopPropagation();tkSetStatus('${tkEsc(e.id)}','${tkEsc(it.id)}','${TK_STATUS[ci + 1][0]}')"><i class="ti rts-g rts-gn rts-g-chevr" aria-hidden="true"></i></button>` : ""}</span></div>
       </div>`).join("") || `<div class="tk-col-empty">—</div>`}
       ${more ? `<button class="tk-col-more" onclick="TK.boardAll=TK.boardAll||{};TK.boardAll['${k}']=true;renderTasks()">Show ${more} more (later dates)</button>` : (all.length > 10 ? `<button class="tk-col-more" onclick="TK.boardAll['${k}']=false;renderTasks()">Show less</button>` : "")}
     </div>`; }).join("")}</div>`;
@@ -32194,7 +32561,7 @@ function _tkRenderEditor(){
       <div class="tk-f"><label>Starts after</label>
         <div class="tk-deps">${phaseDeps.map(p => `<span class="tk-dep">All of ${tkEsc((TK_PHASES.find(x => x[0] === p.slice(6)) || [,p])[1])}<button class="rts-act rts-del rts-xs" title="Remove" aria-label="Remove" onclick="tkEdDep('${tkEsc(p)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></span>`).join("")}
           ${deps.map(o => `<span class="tk-dep">${tkEsc(o.title)}<button class="rts-act rts-del rts-xs" title="Remove" aria-label="Remove" onclick="tkEdDep('${tkEsc(o.id)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></span>`).join("") || (phaseDeps.length ? "" : `<span class="tk-hint">Nothing — starts on the project start date</span>`)}
-          <button class="tk-btn sm" onclick="TK.editing.depOpen=!TK.editing.depOpen;tkRenderEditor()">+ Add</button></div>
+          <button class="tk-btn sm" onclick="TK.editing.depOpen=!TK.editing.depOpen;tkRenderEditor()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add</button></div>
         ${E.depOpen ? `<div class="tk-dep-pick"><input type="text" placeholder="Search tasks…" value="${tkEsc(E.depQ)}" oninput="TK.editing.depQ=this.value;tkRenderEditorKeep()">
           <div id="tkDepList">${pick.map(o => `<button onclick="tkEdDep('${tkEsc(o.id)}')">${tkEsc(o.title)} <small>${tkFmtDate(o.due)}</small></button>`).join("")}</div></div>` : ""}</div>
       <div class="tk-f"><label>Notes</label><textarea rows="2" oninput="TK.editing.d.detail=this.value" placeholder="Details, measurements, supplier, access…">${tkEsc(d.detail)}</textarea></div>
@@ -32266,10 +32633,10 @@ function renderDashTasks(){
   if(TK.dashPid){
     const e = plans.find(x => x.id === TK.dashPid), plan = e.st.tasks, st = tkStats(plan, e.st);
     host.innerHTML = `<div class="tk-dash">
-      <div class="tk-dash-h"><div><button class="tk-back" onclick="TK.dashPid=null;renderDashTasks()">← All task plans</button>
+      <div class="tk-dash-h"><div><button class="tk-back" onclick="TK.dashPid=null;renderDashTasks()"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>All task plans</button>
           <b class="tk-dash-pname">${tkEsc(e.address || e.name)}</b>
           <span>${st.done}/${st.total} done${st.overdue.length ? ` · <em class="late">${st.overdue.length} overdue</em>` : ""} · finish ${tkFmtDate(st.finish)}</span></div>
-        <div class="tk-dash-acts"><button class="tk-btn gold" onclick="tkOpenProject('${tkEsc(e.id)}')">Open task plan →</button>${minBtn}</div></div>
+        <div class="tk-dash-acts"><button class="tk-btn gold" onclick="tkOpenProject('${tkEsc(e.id)}')">Open task plan<i class="ti rts-g rts-gn rts-g-next rts-gr" aria-hidden="true"></i></button>${minBtn}</div></div>
       <div class="tk-dash-list">${tkListHtml(e, plan)}</div>
     </div>`;
     return;
@@ -32290,7 +32657,7 @@ function renderDashTasks(){
   const order = plans.slice().sort((a, b) => tkStats(b.st.tasks, b.st).overdue.length - tkStats(a.st.tasks, a.st).overdue.length);
   host.innerHTML = `<div class="tk-dash">
     <div class="tk-dash-h"><div><b>Task plans</b><span>${summary}${plans.length ? ` · ${plans.length} plan${plans.length === 1 ? "" : "s"}` : ""}</span></div>
-      <div class="tk-dash-acts"><button class="tk-btn" onclick="TK.view='all';navigateTo('tasks')">Open Tasks →</button>${minBtn}</div></div>
+      <div class="tk-dash-acts"><button class="tk-btn" onclick="TK.view='all';navigateTo('tasks')">Open Tasks<i class="ti rts-g rts-gn rts-g-next rts-gs rts-gr" aria-hidden="true"></i></button>${minBtn}</div></div>
     ${order.length ? `<div class="tk-dplans">${order.map(prow).join("")}</div>` : `<div class="tk-empty sm">No task plans yet. Create one from any saved estimate in Tasks.</div>`}
   </div>`;
 }
@@ -33087,7 +33454,7 @@ function renderInvoicing(){
   if(!Array.isArray(state.payments)) state.payments = [];
   const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const back = _invoicingEntry === "all"
-    ? `<button class="inv-back" onclick="setInvoicingScope('all')">&larr; All projects</button>` : "";
+    ? `<button class="inv-back" onclick="setInvoicingScope('all')"><i class="ti rts-g rts-gn rts-g-back rts-gl" aria-hidden="true"></i>All projects</button>` : "";
 
   const contract = invoiceContractValue();
   const schedule = getMilestoneSchedule();
@@ -33178,7 +33545,7 @@ function renderInvoicing(){
     : `<div class="inv-milestones">${milestonesHtml}
         <div class="inv-milestone-card inv-si-card" onclick="openStandaloneInvoice()">
           <div class="ms-pct">Your own split</div>
-          <div class="ms-name">+ Custom invoice</div>
+          <div class="ms-name"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Custom invoice</div>
           <div class="inv-sub">Name it anything and bill any amount — e.g. one or two invoices for the whole project.</div>
         </div></div>
       ${invoices.some(isStandaloneInvoice) ? `<div class="inv-sub" style="margin-top:10px;">Custom invoices issued: ${invoices.filter(isStandaloneInvoice).map(i => escapeHtml(i.milestoneLabel)).join(", ")} — see the Invoices tab. Not yet invoiced: <b>$${Math.round(contractUninvoicedPre() * 1.13).toLocaleString("en-US")}</b> incl. HST.</div>` : ""}`;
@@ -33194,10 +33561,10 @@ function renderInvoicing(){
         ${tab("payments", "Payments & credits", payments.length + _allCredits.length)}
       </div>
       <div class="inv-tab-actions">
-        <button class="inv-act" onclick="openAddCredit()">+ Add credit</button>
-        <button class="inv-act" onclick="openRecordPayment()">+ Record payment</button>
-        <button class="inv-act" onclick="createCustomInvoice()">+ Change order / extra</button>
-        <button class="inv-act gold" onclick="openStandaloneInvoice()">+ New invoice</button>
+        <button class="inv-act" onclick="openAddCredit()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add credit</button>
+        <button class="inv-act" onclick="openRecordPayment()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Record payment</button>
+        <button class="inv-act" onclick="createCustomInvoice()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Change order / extra</button>
+        <button class="inv-act gold" onclick="openStandaloneInvoice()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>New invoice</button>
       </div>
     </div>
     <div class="inv-panel">${panel}</div>`;
@@ -33968,8 +34335,8 @@ function renderInvoiceDetail(inv){
           <span>Paid <b>${fmtMoneyDec(_paid)}</b>${_cred > 0 ? ` &middot; Credits <b>${fmtMoneyDec(_cred)}</b>` : ""} &middot; Balance <b>${fmtMoneyDec(_bal)}</b>${inv.paidDate && _bal <= 0.005 ? ` &middot; paid ${escapeHtml(inv.paidDate)}` : ""}</span>
           <span style="display:flex;gap:6px;">
             ${unappliedCredit() > 0.005 && _bal > 0.005 && !isVoid ? `<button class="inv-credit-btn" onclick="applyCreditToInvoiceUI('${inv.id}')">Apply held payment ($${unappliedCredit().toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})})</button>` : ""}
-            <button ${isVoid || _bal <= 0.005 ? "disabled" : ""} onclick="openAddCredit('${inv.id}')">+ Add credit</button>
-            <button ${isVoid || _bal <= 0.005 ? "disabled" : ""} onclick="openRecordPayment('${inv.id}')">+ Record payment</button>
+            <button ${isVoid || _bal <= 0.005 ? "disabled" : ""} onclick="openAddCredit('${inv.id}')"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add credit</button>
+            <button ${isVoid || _bal <= 0.005 ? "disabled" : ""} onclick="openRecordPayment('${inv.id}')"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Record payment</button>
           </span>
         </div>
       </div>
@@ -33988,7 +34355,7 @@ function renderInvoiceDetail(inv){
           </div>
         `).join("")}
       </div>
-      <button class="inv-li-add" ${disabled} onclick="addInvoiceLineItem('${inv.id}')">+ Add line item</button>
+      <button class="inv-li-add" ${disabled} onclick="addInvoiceLineItem('${inv.id}')"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>Add line item</button>
     </div>
     ` : ""}
 
@@ -34740,7 +35107,7 @@ function supRenderFormCats(){
   const cur = SUP.editing.categories || [];
   const all = Array.from(new Set(supAllCats().concat(cur)));
   host.innerHTML = all.map(c => `<button type="button" class="sup-chip${cur.includes(c) ? " on" : ""}" onclick="supToggleFormCat(${escapeHtmlAttr(JSON.stringify(c))})">${escapeHtml(c)}</button>`).join("")
-    + `<button type="button" class="sup-chip add" onclick="supAddFormCat()">+ New</button>`;
+    + `<button type="button" class="sup-chip add" onclick="supAddFormCat()"><i class="ti rts-g rts-gn rts-g-plus rts-gl" aria-hidden="true"></i>New</button>`;
 }
 function supToggleFormCat(c){
   const a = SUP.editing.categories = SUP.editing.categories || [];
@@ -35568,7 +35935,7 @@ function renderHome(){
     const cls=profit>0?"pos":profit<0?"neg":"";
     return `<div class="card" onclick="ET.openProject('${p.id}')">
       <button class="del rts-act rts-del" title="Delete project" aria-label="Delete project" onclick="event.stopPropagation();ET.deleteProject('${p.id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
-      ${p.linkedEstimateId?`<span class="pr-badge" style="border-color:#3a3010;color:var(--gold-soft);background:#19170f;margin-bottom:8px">🔗 Estimate</span>`:""}
+      ${p.linkedEstimateId?`<span class="pr-badge" style="border-color:#3a3010;color:var(--gold-soft);background:#19170f;margin-bottom:8px"><i class="ti rts-g rts-gn rts-g-link rts-gl" aria-hidden="true"></i>Estimate</span>`:""}
       <p class="pname">${esc(p.name)||"Untitled project"}</p>
       <p class="paddr">${esc(p.address)||"No address"}</p>
       <div class="pstats">
@@ -36037,8 +36404,8 @@ function renderProfit(){
       <div class="bl-val">${money(unplanned)}</div></div>`;
   const overPct=exp?Math.round(unplanned/exp*100):0;
   document.getElementById("overrun-note").innerHTML= unplanned>0
-    ? `⚠ <b style="color:var(--red)">${money(unplanned)}</b> (${overPct}% of spend) came from unplanned expenses.`
-    : `✓ All expenses so far were planned.`;
+    ? `<i class="ti rts-g rts-gn rts-g-warn" aria-hidden="true"></i><b style="color:var(--red)">${money(unplanned)}</b> (${overPct}% of spend) came from unplanned expenses.`
+    : `<i class="ti rts-g rts-gn rts-g-check" aria-hidden="true"></i>All expenses so far were planned.`;
 }
 
 /* ---------- Home view toggle + Dashboard ---------- */
@@ -36135,56 +36502,300 @@ document.addEventListener("click",e=>{
     document.querySelectorAll(".ac-list").forEach(l=>l.classList.remove("show"));
 });
 
-/* ---------- Print / PDF: clean P&L statement ---------- */
+/* ---------- Print / PDF: the project statement as a real PDF (v38) ----------
+   Until v37 this filled a hidden print area and called window.print(), so how it came out depended on the device's own
+   print engine (on a phone: a few large lines per page). It is now built by the app itself, like the estimate and the
+   invoice: the same compact pages on every device, opened inside the app (Save, and Print on a computer).
+   Optional: every receipt photo on pages at the end, numbered R1, R2… to match the "Receipt" column.
+   Nothing is saved or changed by any of this; it only reads the project.                                              */
 function catTotal(items){ return items.reduce((s,e)=>s+(Number(e.amount)||0),0); }
-function printStatement(){
-  const p=curr(); if(!p) return;
+const STMT_KEY = "rts_et_stmt_photos";
+function stmtModel(p){
   const inv=Number(p.invoice)||0, exp=totalExpenses(p), profit=inv-exp;
-  const margin=inv>0?(profit/inv*100).toFixed(1)+"%":"—";
-  const exps=[...(p.expenses||[])];
-  const byCat={};
+  const exps=[...(p.expenses||[])], byCat={};
   exps.forEach(e=>{ const c=e.category||"Other"; (byCat[c]=byCat[c]||[]).push(e); });
   const cats=Object.keys(byCat).sort((a,b)=>catTotal(byCat[b])-catTotal(byCat[a]));
-  let rows="";
+  const groups=[], receipts=[], refs={};
+  let planned=0, unplanned=0;
   cats.forEach(c=>{
     const items=byCat[c].slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-    rows+=`<tr class="cat-row"><td colspan="4">${esc(c)}</td><td class="r">${money2(catTotal(items))}</td></tr>`;
     items.forEach(e=>{
-      rows+=`<tr><td>${fmtDate(e.date)}</td>
-        <td>${esc(e.description)||"—"}${e.note?` <span style="color:#999">· ${esc(e.note)}</span>`:""}</td>
-        <td>${esc(e.vendor)||"—"}</td>
-        <td>${e.planned===false?'<span class="pr-badge un">Unplanned</span>':'<span class="pr-badge">Planned</span>'}</td>
-        <td class="r">${money2(e.amount)}</td></tr>`;
+      e.planned===false ? unplanned+=Number(e.amount)||0 : planned+=Number(e.amount)||0;
+      const r=e.receipt;
+      if(r && r.id && r.path && refs[r.id]===undefined){ refs[r.id]=receipts.length+1; receipts.push({ ref:receipts.length+1, id:r.id, path:r.path, mime:r.mime||"", pages:Number(r.pages)||1, e:e, total:(r.total!=null&&!isNaN(Number(r.total)))?Number(r.total):Number(e.amount)||0 }); }
+    });
+    groups.push({ name:c, items:items, total:catTotal(items) });
+  });
+  return { p:p, inv:inv, exp:exp, profit:profit, margin:inv>0?(profit/inv*100).toFixed(1)+"%":"—", n:exps.length, groups:groups, receipts:receipts, refs:refs, planned:planned, unplanned:unplanned,
+    today:new Date().toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric"}) };
+}
+/* The page itself: light, compact, written for the 730px-wide sheet the PDF builder lays out. */
+function stmtEl(m, withRefs){
+  const cell="padding:3.5px 7px;border-bottom:1px solid #ececec;vertical-align:top;";
+  let rows="";
+  m.groups.forEach(g=>{
+    rows+=`<tr class="st-cat"><td colspan="${withRefs?4:3}" style="padding:5px 7px;background:#f6f3ea;border-bottom:1px solid #e6dcc0;font-weight:700;">${esc(g.name)} <span style="font-weight:500;color:#8a8579;">· ${g.items.length}</span></td><td style="padding:5px 7px;background:#f6f3ea;border-bottom:1px solid #e6dcc0;font-weight:700;text-align:right;white-space:nowrap;">${money2(g.total)}</td></tr>`;
+    g.items.forEach(e=>{
+      const ref=e.receipt&&e.receipt.id&&m.refs[e.receipt.id];
+      rows+=`<tr><td style="${cell}white-space:nowrap;color:#444;">${fmtDate(e.date)}</td>
+        <td style="${cell}">${esc(e.description)||"—"}${e.planned===false?' <span style="font-size:8px;letter-spacing:.08em;font-weight:700;color:#c0392b;border:1px solid #e0b4ad;border-radius:3px;padding:0 4px;white-space:nowrap;">UNPLANNED</span>':""}${e.note?` <span style="color:#999;">· ${esc(e.note)}</span>`:""}</td>
+        <td style="${cell}color:#444;">${esc(e.vendor)||"—"}</td>
+        ${withRefs?`<td style="${cell}text-align:center;font-weight:700;color:#a8853f;white-space:nowrap;">${ref?"R"+ref:""}</td>`:""}
+        <td style="${cell}text-align:right;white-space:nowrap;font-variant-numeric:normal;">${money2(e.amount)}</td></tr>`;
     });
   });
-  let planned=0,unplanned=0;
-  exps.forEach(e=>e.planned===false?unplanned+=Number(e.amount)||0:planned+=Number(e.amount)||0);
-  const today=new Date().toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric"});
-  document.getElementById("print-area").innerHTML=`
-   <div class="pr-head">
-     <div class="pr-brand"><b>RENO <span class="to">TO</span> SOLD</b></div>
-     <div class="pr-meta">Statement date: ${today}<br>${exps.length} expense ${exps.length===1?'entry':'entries'}</div>
-   </div>
-   <div class="pr-doctitle">Project Expense Tracker</div>
-   <div class="pr-title">Project</div>
-   <h2 class="pr-proj">${esc(p.name)||"Untitled project"}</h2>
-   <div class="pr-proj-addr">${esc(p.address)||""}</div>
-   <div class="pr-summary">
-     <div><small>Total Project Invoice</small><b>${money2(inv)}</b></div>
-     <div><small>Total Expenses</small><b>${money2(exp)}</b></div>
-     <div class="${profit>=0?'profit':'loss'}"><small>Job Profit · ${margin} margin</small><b>${money2(profit)}</b></div>
-   </div>
-   <div class="pr-title">Expense Detail</div>
-   <table class="pr-table">
-     <thead><tr><th style="width:78px">Date</th><th>Description</th><th>Vendor</th>
-       <th style="width:88px">Type</th><th class="r" style="width:108px">Amount</th></tr></thead>
-     <tbody>${rows||'<tr><td colspan="5" style="color:#999;padding:14px">No expenses logged.</td></tr>'}${rows?`<tr class="pr-grand-total"><td colspan="4">Total Expenses</td><td class="r">${money2(exp)}</td></tr>`:""}</tbody>
-   </table>
-   <div style="font-size:12px;color:#555;margin-top:10px">
-     Planned spend: <b>${money2(planned)}</b> &nbsp;·&nbsp; Unplanned spend: <b style="color:#c0392b">${money2(unplanned)}</b></div>
-   <div class="pr-foot"><span>Reno to Sold · Internal financials · Confidential</span>
-     <span>Renovate for less. Sell for more.</span></div>`;
-  window.print();
+  const th="text-align:left;border-bottom:2px solid #0a0a0a;padding:5px 7px;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#555;font-weight:700;";
+  const fig=(label,val,color)=>`<div style="padding:7px 14px;border-left:1px solid #e4e4e4;"><div style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#888;font-weight:700;white-space:nowrap;">${label}</div><div style="font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:normal;${color?"color:"+color+";":""}">${val}</div></div>`;
+  const el=document.createElement("div");
+  el.className="et-stmt";
+  el.style.cssText="background:#ffffff;color:#0a0a0a;padding:2px 2px 0;font-family:'Montserrat',sans-serif;line-height:1.4;font-size:11px;";
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #0a0a0a;padding-bottom:9px;">
+      <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" style="max-height:40px;display:block;">
+      <div style="text-align:right;"><div style="font-size:14.5px;font-weight:800;letter-spacing:.14em;">PROJECT EXPENSE STATEMENT</div>
+        <div style="font-size:10px;color:#555;">${m.today} · ${m.n} ${m.n===1?"entry":"entries"}</div></div>
+    </div>
+    <div class="st-keep" style="display:flex;justify-content:space-between;align-items:center;gap:18px;margin:11px 0 12px;">
+      <div style="min-width:0;flex:1 1 auto;">
+        <div style="font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#888;font-weight:700;">Project</div>
+        <div style="font-size:17px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;">${esc(m.p.name)||"Untitled project"}</div>
+        ${m.p.address?`<div style="font-size:10.5px;color:#555;overflow-wrap:anywhere;">${esc(m.p.address)}</div>`:""}
+      </div>
+      <div style="display:flex;flex:none;border:1px solid #e4e4e4;border-left:0;border-radius:6px;">
+        ${fig("Project invoice",money2(m.inv))}${fig("Expenses",money2(m.exp))}${fig("Profit · "+m.margin,money2(m.profit),m.profit>=0?"#1d8a4e":"#c0392b")}
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+      <thead><tr><th style="${th}width:64px;">Date</th><th style="${th}">Description</th><th style="${th}width:168px;">Vendor</th>${withRefs?`<th style="${th}width:44px;text-align:center;">Receipt</th>`:""}<th style="${th}width:86px;text-align:right;">Amount</th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="${withRefs?5:4}" style="color:#999;padding:14px 7px;">No expenses logged.</td></tr>`}
+        ${rows?`<tr class="st-total"><td colspan="${withRefs?4:3}" style="padding:7px;border-top:2px solid #0a0a0a;font-weight:800;font-size:12px;">Total expenses</td><td style="padding:7px;border-top:2px solid #0a0a0a;font-weight:800;font-size:12px;text-align:right;white-space:nowrap;">${money2(m.exp)}</td></tr>`:""}</tbody>
+    </table>
+    <div class="st-keep" style="font-size:10.5px;color:#555;padding:2px 7px 0;">Planned <b style="color:#0a0a0a;">${money2(m.planned)}</b> &nbsp;·&nbsp; Unplanned <b style="color:${m.unplanned>0?"#c0392b":"#0a0a0a"};">${money2(m.unplanned)}</b>${withRefs?` &nbsp;·&nbsp; ${m.receipts.length} receipt${m.receipts.length===1?"":"s"} attached (R1${m.receipts.length>1?"–R"+m.receipts.length:""})`:""}</div>`;
+  return el;
+}
+/* One receipt -> its pictures, made small enough for a PDF. A PDF receipt gives its first page; a file that cannot be
+   drawn here (or could not be fetched) gives null, and the tile then says so instead of leaving a hole. */
+function stmtDraw(src, w, h, maxW){
+  maxW=maxW||900;
+  const k=Math.min(1, maxW/w, (maxW*3)/h), c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+  const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height);
+  return { data:c.toDataURL("image/jpeg",0.8), w:c.width, h:c.height };
+}
+async function stmtPicture(blob, path, maxW){
+  const type=(blob&&blob.type)||"";
+  if(/pdf/i.test(type) || /\.pdf$/i.test(path||"")){
+    if(!window.pdfjsLib) return null;
+    const pdf=await pdfjsLib.getDocument({ data:new Uint8Array(await blob.arrayBuffer()) }).promise;
+    try {
+      const page=await pdf.getPage(1), v1=page.getViewport({ scale:1 }), vp=page.getViewport({ scale:Math.min(3, (maxW||900)/v1.width) });
+      const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+      await page.render({ canvasContext:c.getContext("2d"), viewport:vp }).promise;
+      return stmtDraw(c, c.width, c.height, maxW);
+    } finally { try { pdf.destroy(); } catch(e){} }
+  }
+  const url=URL.createObjectURL(blob);
+  try {
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error("picture")); i.src=url; });
+    return stmtDraw(img, img.naturalWidth, img.naturalHeight, maxW);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function stmtReceiptPictures(rc, maxW){
+  let files=[{ path:rc.path, mime:rc.mime }];
+  if(rc.pages>1){ try { const rec=await rcRecordGet(rc.id); if(rec && Array.isArray(rec.files) && rec.files.some(f=>f&&f.path)) files=rec.files.filter(f=>f&&f.path); } catch(e){} }
+  const out=[];
+  for(const f of files.slice(0,5)){
+    let pic=null;
+    try { const blob=await cpStorageGet(RC_BUCKET, f.path); if(blob) pic=await stmtPicture(blob, f.path, maxW); } catch(e){ pic=null; }
+    out.push(pic);
+  }
+  return out;
+}
+/* Where the receipt pictures go. Rows read left to right in the order of the R numbers, each picture drawn whole under
+   a two-line caption. They start under the table on the statement's own last page when a row fits there, so a small
+   job is a single page and no page is left mostly empty; the rest go on pages of their own. Three across as a rule
+   (one or two when that is all there are, four across only when it saves a page). Of the arrangements that work, the
+   fewest pages win; then clearly larger pictures; then keeping the receipts together; then the larger pictures.
+   Lengths are inches. zone = the room on a fresh page, first = the room left under the table (0 = none). */
+const ST_M=0.45, ST_BAND=0.46, ST_BAND_GAP=0.2, ST_CAPTION=0.36, ST_ROW_GAP=0.24, ST_COL_GAP=0.16, ST_EMPTY_H=1.1;
+function stmtPlan(tiles, pageW, zone, first){
+  const n=tiles.length, colsOpts=n<=2?[n]:(n===3?[3]:(n===4?[2,3,4]:[3,4]));
+  const inside=zone-ST_BAND-ST_BAND_GAP, rowsCap=(k)=>(inside-ST_ROW_GAP*(k-1))/k-ST_CAPTION;      // the tallest picture that lets k rows share a page
+  const caps=[5.6,5.0,4.4,rowsCap(2),3.8,3.4,3.0,rowsCap(3),2.3].filter((v,i,a)=>v>=2.3&&a.indexOf(v)===i).sort((x,y)=>y-x);
+  const all=[];
+  colsOpts.forEach(cols=>{
+    const colW=(pageW-2*ST_M-ST_COL_GAP*(cols-1))/cols;
+    caps.forEach(cap=>{
+      if(cols>=3 && cap>4.4) return;
+      const rows=[]; let area=0;
+      for(let i=0;i<n;i+=cols){
+        const items=tiles.slice(i,i+cols).map(t=>{
+          if(!t.pic) return { t:t, w:colW, h:ST_EMPTY_H };
+          const k=Math.min(colW/t.pic.w, cap/t.pic.h); area+=t.pic.w*k*t.pic.h*k;
+          return { t:t, w:t.pic.w*k, h:t.pic.h*k };
+        });
+        rows.push({ items:items, h:ST_CAPTION+Math.max.apply(null, items.map(x=>x.h)) });
+      }
+      (first>0?[0,1]:[0]).forEach(start=>{                       // 0 = pages of their own, 1 = begin under the table
+        let pages=0, room=0, y=0, ok=true; const at=[];
+        rows.forEach((r,k)=>{
+          if(k===0 && start===1){ room=first; y=ST_BAND+ST_BAND_GAP; if(y+r.h>room) ok=false; at.push({ page:0, y:y, band:true }); }
+          else if(k===0 || y+ST_ROW_GAP+r.h>room){ pages++; room=zone; y=ST_BAND+ST_BAND_GAP; at.push({ page:pages, y:y, band:true }); }
+          else { y+=ST_ROW_GAP; at.push({ page:pages, y:y, band:false }); }
+          y+=r.h;
+        });
+        if(ok) all.push({ cols:cols, colW:colW, cap:cap, rows:rows, at:at, pages:pages, start:start, split:(start===1&&pages>0)?1:0, area:area });
+      });
+    });
+  });
+  const fewest=Math.min.apply(null, all.map(c=>c.pages));
+  let pool=all.filter(c=>c.pages===fewest);
+  const big=Math.max.apply(null, pool.map(c=>c.area));
+  pool=pool.filter(c=>c.area>=big/1.12);
+  const together=Math.min.apply(null, pool.map(c=>c.split));
+  pool=pool.filter(c=>c.split===together);
+  return pool.reduce((x,c)=>(c.area>x.area+0.001 || (Math.abs(c.area-x.area)<=0.001 && c.cols<x.cols))?c:x, pool[0]);
+}
+/* Words drawn straight onto a receipt page use the PDF's own lettering, which only knows Western characters: curly
+   quotes and long dashes become plain ones, anything else it cannot draw is left out (the table above is a picture of
+   the page and keeps every character). */
+function stmtPlain(t){
+  return String(t==null?"":t).replace(/[\u2018\u2019\u2032]/g,"'").replace(/[\u201C\u201D\u2033]/g,'"').replace(/[\u2013\u2014\u2212]/g,"-").replace(/\u2026/g,"...").replace(/\s+/g," ").replace(/[^\x20-\x7E\u00A1-\u00FF]/g,"").trim();
+}
+/* Fetch and shrink the pictures, three at a time, keeping the order. */
+async function stmtTiles(m, note){
+  const n=m.receipts.length, maxW=n<=9?900:(n<=18?760:640), got=new Array(n);
+  let next=0, done=0;
+  const worker=async ()=>{ while(next<n){ const i=next++; try { got[i]=await stmtReceiptPictures(m.receipts[i], maxW); } catch(e){ got[i]=[null]; } done++; if(note) note(done, n); } };
+  await Promise.all([worker(), worker(), worker()]);
+  const tiles=[];
+  m.receipts.forEach((rc,i)=>{ const pics=(got[i]&&got[i].length)?got[i]:[null]; pics.forEach((pic,k)=>tiles.push({ rc:rc, pic:pic, part:pics.length>1?(k+1)+" of "+pics.length:"" })); });
+  return tiles;
+}
+async function stmtAddReceipts(pdf, m, info, note){
+  const tiles=await stmtTiles(m, note);
+  if(!tiles.length) return 0;
+  const PW=pdf.internal.pageSize.getWidth(), PH=pdf.internal.pageSize.getHeight(), bottom=PH-ST_M-0.12, base=pdf.getNumberOfPages();
+  let firstTop=0, first=0;
+  if(info && info.lastBottomIn>0){ firstTop=info.lastBottomIn+0.3; first=bottom-firstTop; }
+  const plan=stmtPlan(tiles, PW, bottom-ST_M, first>0?first:0);
+  for(let i=0;i<plan.pages;i++) pdf.addPage("letter","portrait");
+  const band=(y)=>{
+    pdf.setFillColor(10,10,10); pdf.rect(ST_M,y,PW-2*ST_M,ST_BAND,"F");
+    pdf.setTextColor(212,175,106); pdf.setFont("helvetica","bold"); pdf.setFontSize(12.5);
+    pdf.text("RECEIPTS", ST_M+0.18, y+0.295);
+    pdf.setFont("helvetica","normal"); pdf.setFontSize(8.5); pdf.setTextColor(232,201,137);
+    const name=stmtPlain(m.p.name)||"Untitled project";
+    pdf.text((name.length>52?name.slice(0,50)+"...":name)+"  ·  "+m.receipts.length+" receipt"+(m.receipts.length===1?"":"s"), PW-ST_M-0.18, y+0.29, { align:"right" });
+  };
+  const fit=(t,w)=>{ t=String(t); if(pdf.getTextWidth(t)<=w) return t; while(t.length>1 && pdf.getTextWidth(t+"...")>w) t=t.slice(0,-1); return t.replace(/[\s·]+$/,"")+"..."; };
+  plan.rows.forEach((r,k)=>{
+    const a=plan.at[k], y0=a.page===0?firstTop:ST_M;
+    pdf.setPage(base+a.page);
+    if(a.band) band(y0);
+    r.items.forEach((it,c)=>{
+      const t=it.t, x=ST_M+c*(plan.colW+ST_COL_GAP), y=y0+a.y;
+      pdf.setFont("helvetica","bold"); pdf.setFontSize(9); pdf.setTextColor(168,133,63);
+      const label="R"+t.rc.ref; pdf.text(label, x, y+0.13);
+      pdf.setTextColor(10,10,10); pdf.text(fit(stmtPlain(money2(t.rc.total))+(t.part?"  ·  page "+t.part:""), plan.colW-pdf.getTextWidth(label)-0.12), x+pdf.getTextWidth(label)+0.12, y+0.13);
+      pdf.setFont("helvetica","normal"); pdf.setFontSize(7.5); pdf.setTextColor(95,95,95);
+      pdf.text(fit(stmtPlain([t.rc.e.date?fmtDate(t.rc.e.date):"", t.rc.e.vendor||t.rc.e.description||""].filter(Boolean).join(" · ")), plan.colW), x, y+0.27);
+      const iy=y+ST_CAPTION;
+      if(t.pic){ pdf.addImage(t.pic.data,"JPEG",x,iy,it.w,it.h,undefined,"FAST"); }
+      else {
+        pdf.setFillColor(246,243,234); pdf.rect(x,iy,it.w,it.h,"F");
+        pdf.setFontSize(8); pdf.setTextColor(120,110,90);
+        pdf.text("This photo could not be added.", x+it.w/2, iy+it.h/2-0.03, { align:"center" }); pdf.text("Open the receipt in the app to see it.", x+it.w/2, iy+it.h/2+0.12, { align:"center" });
+      }
+      pdf.setDrawColor(216,216,216); pdf.setLineWidth(0.008); pdf.rect(x,iy,it.w,it.h);
+    });
+  });
+  return plan.pages;
+}
+function stmtFooters(pdf){
+  const n=pdf.getNumberOfPages(), PW=pdf.internal.pageSize.getWidth(), PH=pdf.internal.pageSize.getHeight(), M=ST_M;
+  for(let i=1;i<=n;i++){
+    pdf.setPage(i); pdf.setFont("helvetica","normal"); pdf.setFontSize(7); pdf.setTextColor(140,140,140);
+    pdf.text("Reno to Sold  ·  Internal financials  ·  Confidential", M, PH-0.2);
+    pdf.text("Page "+i+" of "+n, PW-M, PH-0.2, { align:"right" });
+  }
+}
+function stmtName(p){ return (String(p.name||"project").replace(/[^\w\- ]+/g," ").replace(/\s+/g," ").trim()||"project")+" - expense statement.pdf"; }
+async function buildStatementPdf(p, withPhotos, note){
+  const m=stmtModel(p), photos=!!withPhotos && m.receipts.length>0;
+  const holder=document.createElement("div");                               // out of sight, so nothing flashes while the pages are made; as wide as the PDF's sheet so it can be measured
+  holder.setAttribute("aria-hidden","true"); holder.style.cssText="position:fixed;left:0;top:0;width:730px;height:0;overflow:hidden;opacity:0;pointer-events:none;";
+  const el=stmtEl(m, photos); holder.appendChild(el); document.body.appendChild(holder);
+  /* The table is first drawn as one tall picture. A phone can only draw a picture of about 16 million dots, which at full
+     detail is roughly 220 lines; a longer statement is drawn with a little less detail so it always fits (never blank). */
+  let tall=0; try { tall=el.offsetHeight+60; } catch(e){}
+  if(!(tall>200)) tall=260+(m.n+m.groups.length)*27;
+  const scale=Math.max(0.8, Math.min(2, Math.sqrt(15e6/(730*tall))));
+  try {
+    return await pdfFromElement({ sourceEl:el, filename:stmtName(p), marginInches:0.45, orientation:"portrait", pageFormat:"letter", scale:scale,
+      tailMax:photos?undefined:0.28,                                        // no photos to fill a short last page: a few leftover lines are fitted onto the page before
+      avoidBreakSelectors:["tr",".st-keep"], repeatHeadSelector:"thead",
+      afterPages:async (pdf, info)=>{ if(photos){ try { await stmtAddReceipts(pdf, m, info, note); } catch(e){ try { rtsLogError("statement:receipts", e); } catch(_){} } } stmtFooters(pdf); } });
+  } finally { holder.remove(); }
+}
+/* Asked only when the project has receipt photos. Resolves true / false, or null when the person backs out. */
+function stmtAsk(p, n){
+  return new Promise(resolve=>{
+    const old=document.getElementById("etStmtDlg"); if(old) old.remove();
+    let on=false; try { on=localStorage.getItem(STMT_KEY)==="1"; } catch(e){}
+    const d=document.createElement("div"); d.id="etStmtDlg"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Print / PDF");
+    d.style.cssText=_brandedDialogCommonStyle();
+    d.innerHTML=`<div style="${_brandedDialogCardStyle()}">
+      <div style="text-align:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a8853f;margin-bottom:10px;font-weight:700;">Print / PDF</div>
+      <div style="text-align:center;font-size:15px;color:#f5f1e6;font-weight:600;line-height:1.4;margin-bottom:16px;overflow-wrap:anywhere;">${esc(p.name)||"Untitled project"}</div>
+      <style>#etStmtDlg .switch-input:focus-visible + .switch{outline:2px solid #e8c989;outline-offset:3px}</style>
+      <div style="display:flex;align-items:center;gap:14px;padding:13px 14px;border:1px solid #3a3010;border-radius:10px;background:rgba(212,175,106,.06);margin-bottom:20px;">
+        <label for="etStmtPhotos" style="flex:1 1 auto;min-width:0;margin:0;padding:0;cursor:pointer;text-transform:none;letter-spacing:normal;text-align:left;"><b style="display:block;font-size:13.5px;color:#f5f1e6;font-weight:600;">Add the receipt photos</b>
+          <span style="display:block;font-size:11.5px;color:#8a8579;margin-top:2px;font-weight:500;">${n} receipt${n===1?"":"s"}, after the statement</span></label>
+        <input type="checkbox" class="switch-input" id="etStmtPhotos" ${on?"checked":""} style="display:block;position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none;">
+        <label class="switch" id="etStmtSw" for="etStmtPhotos" aria-hidden="true" style="margin:0;"></label>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" id="etStmtCancel" style="${_brandedDialogButtonSecondary()}">Cancel</button>
+        <button type="button" id="etStmtGo" style="${_brandedDialogButtonPrimary(false)}">Create PDF</button>
+      </div></div>`;
+    document.body.appendChild(d);
+    const done=(v)=>{ document.removeEventListener("keydown",key,true); d.remove(); resolve(v); };
+    const key=(e)=>{ if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); done(null); } };
+    document.addEventListener("keydown",key,true);
+    d.addEventListener("click",e=>{ if(e.target===d) done(null); });
+    d.querySelector("#etStmtCancel").onclick=()=>done(null);
+    d.querySelector("#etStmtGo").onclick=()=>{ const v=d.querySelector("#etStmtPhotos").checked; try { localStorage.setItem(STMT_KEY, v?"1":"0"); } catch(e){} done(v); };
+    setTimeout(()=>{ try { d.querySelector("#etStmtGo").focus(); } catch(e){} },30);
+  });
+}
+/* The browser's own Print (Ctrl/Cmd+P, or Print from the share sheet) on a project page: the same statement is put in
+   the page's print area just for that print, so it never comes out as a blank sheet, and is taken out again after. */
+function stmtBrowserPrint(on){
+  const pa=document.getElementById("print-area"); if(!pa) return;
+  pa.innerHTML="";
+  if(!on) return;
+  try {
+    const app=document.getElementById("etApp"), view=document.getElementById("view-project"), p=curr();
+    /* only while a project page is the screen in front; told from the app's own switches, not from what is laid out,
+       because some browsers have already switched to the paper layout by the time they announce the print */
+    if(!p || !app || !view || app.style.display==="none" || view.classList.contains("hidden")) return;
+    if(typeof rtsViewerIsOpen==="function" && rtsViewerIsOpen()) return;
+    pa.appendChild(stmtEl(stmtModel(p), false));
+  } catch(e){}
+}
+try { window.addEventListener("beforeprint", ()=>stmtBrowserPrint(true)); window.addEventListener("afterprint", ()=>stmtBrowserPrint(false)); } catch(e){}
+async function printStatement(){
+  const p=curr(); if(!p) return;
+  const n=stmtModel(p).receipts.length;
+  let photos=false;
+  if(n){ photos=await stmtAsk(p, n); if(photos===null) return; }
+  let my=0;                                                                 // the viewer's own count for this file; a note is only shown while it is still the one open
+  const note=(done,all)=>{ try { if(my && RTS_VW.seq===my && !RTS_VW.blob) rtsViewerTip(done<all?"Adding the receipt photos… "+done+" of "+all:"Adding the receipt photos…"); } catch(e){} };
+  const job=buildStatementPdf(p, photos, note).catch(e=>{ try { rtsLogError("statement:pdf", e); } catch(_){} console.error("Statement PDF failed:", e); return null; });
+  if(typeof rtsViewerOpen==="function"){ rtsViewerOpen(job, stmtName(p)); try { my=RTS_VW.seq; } catch(e){} if(photos) note(0,n); }
+  else { const blob=await job; if(blob) rtsDeliverBlob(blob, stmtName(p)); }
+  return job;
 }
 
 /* ---------- CSV export / import ---------- */
@@ -37795,6 +38406,7 @@ function cptBadgeCount(){
        + CPT.events.filter(e => !e.admin_seen && !/^request_/.test(e.kind)).length;
 }
 function cptBadge(){
+  try { renderDashGlance(); } catch(e){}
   const btn = document.querySelector('.app-sidebar .sb-item[data-route="client-hub"]'); if(!btn) return;
   let b = btn.querySelector(".cp-badge"); const n = cptBadgeCount();
   if(!n){ if(b) b.remove(); return; }
@@ -38053,7 +38665,7 @@ function cptManageRefresh(){
       <div class="cp-card" style="margin:0 0 12px;"><h3>Settings</h3>${sw("show_tasks", "Show the task plan", "Live; their tasks are highlighted and tickable")}${sw("notify_email", "Email updates", cpEsc(p.client_email))}${sw("notify_sms", "Text updates", (p.client_phone ? cpEsc(p.client_phone) : "No mobile number") + smsNote)}</div>
       <div class="cp-card" style="margin:0 0 12px;"><h3>Documents <label class="cp-btn sm" style="margin:0;"><i class="ti ti-upload" aria-hidden="true"></i>Upload<input type="file" hidden multiple onchange="cptUploadDocs('${p.id}',this)"></label></h3><div id="cptDocs" class="cp-muted">Loading…</div></div>
       <div class="cp-card" style="margin:0;"><h3>Extra-work requests</h3>${reqs.length ? reqs.map(r => `<div class="cp-row"><div class="m"><b>${cpEsc(r.title)}</b><span>${cpEsc((CP_REQ_STATUS[r.status] || [r.status])[0])}${r.price != null ? " · " + cpMoney(r.price) + " + HST" : ""} · ${cpDate(r.created_at)}</span></div></div>`).join("") : `<div class="cp-empty">None yet.</div>`}
-        ${reqs.some(r => r.status === "new") ? `<button class="cp-btn sm gold" onclick="cptCloseManage();CPT.tab='requests';navigateTo('client-hub')">Price requests →</button>` : ""}</div>`;
+        ${reqs.some(r => r.status === "new") ? `<button class="cp-btn sm gold" onclick="cptCloseManage();CPT.tab='requests';navigateTo('client-hub')">Price requests<i class="ti rts-g rts-gn rts-g-next rts-gr" aria-hidden="true"></i></button>` : ""}</div>`;
   }
   s.innerHTML = `<div class="cp-sheet-in" style="max-width:640px;"><div class="cp-sheet-h"><b>Client portal · ${rtsAddr(addr)}</b><button class="cp-x" onclick="cptCloseManage()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div><div class="cp-sheet-b">${body}</div></div>`;
   if(y) s.querySelector(".cp-sheet-in").scrollTop = y;
@@ -38212,7 +38824,7 @@ function cptRequests(){
   const unseen = CPT.reqs.filter(r => !r.admin_seen && ["approved", "declined", "cancelled"].includes(r.status));
   if(unseen.length) setTimeout(() => { unseen.forEach(r => { r.admin_seen = true; dbUpdate("client_requests", { id: r.id }, { admin_seen: true }, { prefer: "return=minimal" }).catch(() => {}); }); cptBadge(); }, 1500);
   const sec = (t, arr, empty) => `<div class="cp-phase" style="font-size:12px;">${t} · ${arr.length}</div>${arr.length ? arr.map(cptReqCard).join("") : `<div class="cp-empty" style="padding:8px;">${empty}</div>`}`;
-  return sec("Needs a price", nw, "No new requests 🎉") + sec("Waiting for the client", pr, "Nothing waiting.") + sec("Approved", ap, "None yet.")
+  return sec("Needs a price", nw, "No new requests") + sec("Waiting for the client", pr, "Nothing waiting.") + sec("Approved", ap, "None yet.")
     + (cl.length ? `<button class="cp-btn sm ghost" style="margin-top:8px;" onclick="CPT.showClosed=!CPT.showClosed;cptRender()">${CPT.showClosed ? "Hide" : "Show"} declined / cancelled (${cl.length})</button>${CPT.showClosed ? cl.map(cptReqCard).join("") : ""}` : "");
 }
 async function cptPrice(id, repricing){
@@ -39900,12 +40512,13 @@ function rtsViewerEnsure(){
   let v = document.getElementById("rtsViewer"); if(v) return v;
   v = document.createElement("div"); v.id = "rtsViewer"; v.className = "rts-vw"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "File viewer");
   v.innerHTML = `<header class="rts-vw-top"><button type="button" class="rts-vw-ib" data-vw="close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
-    <div class="rts-vw-name" id="rtsVwName"></div><button type="button" class="rts-vw-save" data-vw="save" id="rtsVwSave" disabled></button></header>
+    <div class="rts-vw-name" id="rtsVwName"></div><button type="button" class="rts-vw-ib" data-vw="print" id="rtsVwPrint" aria-label="Print" title="Print" hidden><i class="ti ti-printer" aria-hidden="true"></i></button><button type="button" class="rts-vw-save" data-vw="save" id="rtsVwSave" disabled></button></header>
     <div class="rts-vw-body" id="rtsVwBody"></div><div class="rts-vw-tip" id="rtsVwTip" aria-live="polite"></div>`;
   v.addEventListener("click", e => {
     const b = e.target.closest("[data-vw]"); if(!b) return;
     if(b.dataset.vw === "close") rtsViewerClose();
     else if(b.dataset.vw === "save") rtsViewerSave();
+    else if(b.dataset.vw === "print") rtsViewerPrint();
     else if(b.dataset.vw === "zoom") rtsViewerZoom(e);
   });
   window.addEventListener("popstate", () => { if(rtsViewerIsOpen()) rtsViewerClose(); });
@@ -39936,6 +40549,7 @@ function rtsViewerReset(){
   if(RTS_VW.pdf){ try { RTS_VW.pdf.destroy(); } catch(e){} RTS_VW.pdf = null; }
   if(RTS_VW.url){ try { URL.revokeObjectURL(RTS_VW.url); } catch(e){} }
   RTS_VW.url = ""; RTS_VW.blob = null; RTS_VW.redraw = null;
+  { const pf = document.getElementById("rtsVwPrintFrame"); if(pf) pf.remove(); }       // v38: the hidden frame used for printing
 }
 function rtsViewerIsOpen(){ const v = document.getElementById("rtsViewer"); return !!v && v.classList.contains("on"); }
 function rtsViewerClose(){
@@ -39951,6 +40565,7 @@ function rtsViewerOpen(src, name){
   rtsViewerReset(); RTS_VW.name = name || "file";
   document.getElementById("rtsVwName").textContent = RTS_VW.name.replace(/\.[a-z0-9]{2,5}$/i, "");
   const save = document.getElementById("rtsVwSave"); save.disabled = true;
+  { const pr = document.getElementById("rtsVwPrint"); if(pr) pr.hidden = true; }
   save.innerHTML = rtsIsIOS() ? '<i class="ti ti-share-2" aria-hidden="true"></i><span>Save</span>' : '<i class="ti ti-download" aria-hidden="true"></i><span>Download</span>';
   const body = document.getElementById("rtsVwBody"); body.classList.remove("zoom"); body.scrollTop = 0;
   body.innerHTML = '<div class="rts-vw-wait"><span class="rts-vw-ring"></span></div>'; rtsViewerTip("");
@@ -39962,10 +40577,23 @@ function rtsViewerCard(blob, icon, note){
   const body = document.getElementById("rtsVwBody"), e = (typeof escapeHtml === "function") ? escapeHtml : (x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
   body.innerHTML = `<div class="rts-vw-card"><i class="ti ${icon || "ti-file-text"}" aria-hidden="true"></i><b>${e(RTS_VW.name)}</b><span>${rtsFileSize(blob.size)}${note ? "<br>" + e(note) : ""}</span></div>`;
 }
+/* v38: print the PDF that is showing (a computer only). The file is handed to the browser's own print window through a
+   hidden frame; if the browser will not do that, the person is told to download it instead. */
+function rtsViewerPrint(){
+  const url = RTS_VW.url; if(!url) return;
+  try {
+    let f = document.getElementById("rtsVwPrintFrame"); if(f) f.remove();
+    f = document.createElement("iframe"); f.id = "rtsVwPrintFrame"; f.setAttribute("aria-hidden", "true");
+    f.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;";
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ rtsViewerTip("Printing isn't available here. Download the file and print it from there."); } };
+    f.src = url; document.body.appendChild(f);
+  } catch(e){ rtsViewerTip("Printing isn't available here. Download the file and print it from there."); }
+}
 function rtsViewerShow(blob, my){
   RTS_VW.blob = blob; RTS_VW.url = URL.createObjectURL(blob);
   const body = document.getElementById("rtsVwBody"), kind = rtsFileKind(blob, RTS_VW.name), ios = rtsIsIOS();
   document.getElementById("rtsVwSave").disabled = false;
+  { const pr = document.getElementById("rtsVwPrint"); if(pr) pr.hidden = !(kind === "pdf" && !rtsKeepInApp()); }
   if(kind === "image"){
     body.innerHTML = `<div class="rts-vw-img"><img alt="" data-vw="zoom" src="${RTS_VW.url}"></div>`;
     rtsViewerTip(ios ? "Tap Save, or press and hold the picture, to keep it in Photos." : "");
