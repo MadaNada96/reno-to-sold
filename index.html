@@ -5889,6 +5889,157 @@ html.rc-open, html.rc-open body{ overflow:hidden !important; }
 #etApp #ex-receipt i.ti-receipt{ font-size:20px; color:var(--gold-soft); }
 
 </style>
+<style id="act-css">
+/* =====================================================================================================
+   v37 — EDIT AND DELETE SYMBOLS: one clean look in the whole system
+   -----------------------------------------------------------------------------------------------------
+   Two drawings, kept in ONE place (the two variables below):
+     --rts-g-edit   the pencil            --rts-g-del   the delete symbol (an X; put a bin here to change it everywhere)
+   Two building blocks:
+     <i class="ti rts-g rts-g-edit|rts-g-del">   the drawing itself. Sized by the font size around it (1em), so it
+                                                 drops into any button exactly where an icon was.
+     <button class="rts-act [rts-del]">          a symbol-only button: no box, no fill, round touch area.
+                                                 rts-del = delete / remove.  rts-sm / rts-xs / rts-lg = sizes.
+                                                 rts-on-photo = sits on a picture (gets a dark round backing).
+                                                 rts-on-gold  = sits on a gold chip (dark symbol).
+   Colours: edit is gold, delete is red, on every background they are used on (checked by t_icons.js).
+   A button added later with the icon font's bin or pencil (ti-trash, ti-pencil, ti-edit) or an emoji is
+   switched to these drawings by rtsPrepSymbols() while the app runs, so it looks the same without anyone
+   having to remember this file. (A pencil used as a status mark, not on an edit button, is left alone.)
+   ===================================================================================================== */
+:root{
+  --act-edit:#e8c989;
+  --act-edit-soft:rgba(232,201,137,.14);
+  --act-del:#ff6b61;
+  --act-del-soft:rgba(255,107,97,.15);
+  --rts-g-edit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.2-4.4L15.6 5.2a2.263 2.263 0 0 1 3.2 3.2L8.4 18.8 4 20z'/%3E%3Cpath d='M13.6 7.2l3.2 3.2'/%3E%3C/svg%3E");
+  --rts-g-del:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 5.5l13 13M18.5 5.5l-13 13'/%3E%3C/svg%3E");
+  /* the same two drawings with a slightly heavier line, used where they are small (beside a word, on a chip) */
+  --rts-g-edit-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.2-4.4L15.6 5.2a2.263 2.263 0 0 1 3.2 3.2L8.4 18.8 4 20z'/%3E%3Cpath d='M13.6 7.2l3.2 3.2'/%3E%3C/svg%3E");
+  --rts-g-del-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 5.5l13 13M18.5 5.5l-13 13'/%3E%3C/svg%3E");
+}
+
+/* ---------- the drawing ---------- */
+i.rts-g{
+  display:inline-block; width:1em; height:1em; flex:0 0 auto; vertical-align:-.14em; line-height:1; font-style:normal;
+  background-color:currentColor;
+  -webkit-mask-image:var(--g); mask-image:var(--g);
+  -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  -webkit-mask-position:center; mask-position:center;
+  -webkit-mask-size:contain; mask-size:contain;
+}
+i.rts-g::before{ content:none !important; display:none !important; }
+i.rts-g-edit{ --g:var(--rts-g-edit-b); }
+i.rts-g-del{ --g:var(--rts-g-del-b); }
+.rts-act > i.rts-g-edit{ --g:var(--rts-g-edit); }
+.rts-act > i.rts-g-del{ --g:var(--rts-g-del); }
+.rts-act.rts-xs > i.rts-g-edit{ --g:var(--rts-g-edit-b); }
+.rts-act.rts-xs > i.rts-g-del{ --g:var(--rts-g-del-b); }
+i.rts-g.rts-g-edit{ color:var(--act-edit); }
+i.rts-g.rts-g-del{ color:var(--act-del); }
+/* inside a filled button the symbol takes the button's own text colour */
+.tk-btn.danger i.rts-g, .rc-btn.gold i.rts-g, .st-btn.gold i.rts-g, #etApp .btn.gold i.rts-g, button.primary i.rts-g, .cp-btn.gold i.rts-g{ color:inherit; }
+button:disabled i.rts-g, button[disabled] i.rts-g{ color:inherit; }
+
+/* ---------- the symbol-only button ---------- */
+.rts-act{
+  -webkit-appearance:none !important; appearance:none !important; box-sizing:border-box !important;
+  display:inline-flex; align-items:center !important; justify-content:center !important; flex:0 0 auto !important;   /* (display has no "important": a screen that hides one of these buttons still can) */
+  width:36px !important; height:36px !important; min-width:0 !important; min-height:0 !important; max-width:none !important;
+  padding:0 !important; border:0 !important; border-radius:50% !important; outline-offset:1px;
+  background:transparent !important; background-image:none !important; box-shadow:none !important;
+  color:var(--act-edit) !important; opacity:1 !important; font-size:20px !important; line-height:1 !important;
+  letter-spacing:0 !important; text-indent:0 !important; text-transform:none !important; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:background-color .15s ease, transform .12s ease, opacity .15s ease;
+}
+.rts-act.rts-del{ color:var(--act-del) !important; }
+.rts-act > i.rts-g{ display:block; margin:0 auto; color:inherit; pointer-events:none; }
+@media (hover:hover){
+  .rts-act:hover{ background-color:var(--act-edit-soft) !important; }
+  .rts-act.rts-del:hover{ background-color:var(--act-del-soft) !important; }
+}
+.rts-act:active{ transform:scale(.9); background-color:rgba(232,201,137,.22) !important; }
+.rts-act.rts-del:active{ background-color:rgba(255,107,97,.24) !important; }
+.rts-act:focus-visible{ outline:2px solid currentColor !important; }
+.rts-act:disabled, .rts-act[disabled]{ opacity:.35 !important; cursor:not-allowed; background-color:transparent !important; transform:none; }
+/* sizes */
+.rts-act.rts-lg{ width:48px !important; height:48px !important; font-size:23px !important; }
+.rts-act.rts-sm{ width:30px !important; height:30px !important; font-size:17px !important; }
+.rts-act.rts-xs{ width:22px !important; height:22px !important; font-size:14px !important; }
+/* fingers get a bigger target than a mouse pointer */
+html.dev-touch .rts-act{ width:40px !important; height:40px !important; }
+html.dev-touch .rts-act.rts-lg{ width:48px !important; height:48px !important; }
+html.dev-touch .rts-act.rts-sm{ width:36px !important; height:36px !important; }
+html.dev-touch .rts-act.rts-xs{ width:28px !important; height:28px !important; margin:-7px -5px -7px -3px !important; }   /* (the chip keeps its height; the finger target reaches a little past it) */
+/* on a picture: a soft dark round backing so the symbol reads on any photo */
+.rts-act.rts-on-photo{ background-color:rgba(10,10,12,.82) !important; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+@media (hover:hover){ .rts-act.rts-on-photo:hover{ background-color:rgba(10,10,12,.94) !important; } }
+.rts-act.rts-on-photo:active{ background-color:rgba(10,10,12,.97) !important; }
+/* on a gold chip: a dark symbol */
+.rts-act.rts-on-gold, .rts-act.rts-del.rts-on-gold{ color:#16120a !important; }
+@media (hover:hover){ .rts-act.rts-on-gold:hover{ background-color:rgba(0,0,0,.16) !important; } }
+.rts-act.rts-on-gold:active{ background-color:rgba(0,0,0,.24) !important; }
+@media print{ .rts-act{ display:none !important; } }
+
+/* ---------- where they sit ---------- */
+/* Expense tracker rows: pencil and X side by side, lined up with the edge of the table. On a phone each one is
+   36 wide by 40 tall, so the two together take no more room than the two boxes did. */
+#etApp .rowact{ gap:0; margin-right:-8px; vertical-align:middle; }
+html.dev-touch #etApp .rowact .rts-act{ width:36px !important; }
+#etApp .btn i.rts-g{ font-size:1.1em; margin-right:1px; }
+/* Expense tracker project cards and saved-estimate cards: always shown (they used to appear only under a mouse
+   pointer, so never on a phone) */
+#etApp .card .del.rts-act{ top:6px; right:6px; }
+#etApp .card .pname{ padding-right:34px; }
+.ep-card-del.rts-act{ top:6px; right:6px; }
+.ep-card .ep-card-name{ padding-right:30px; }
+/* a word button next to its symbol takes the symbol's colour */
+.sup-edit{ color:var(--act-edit); }
+.sup-edit i.rts-g{ margin-right:2px; }
+/* Tasks: list rows. The X keeps the row's height; on phones and in the side panel (where a row is stacked)
+   it has one fixed place, top right, instead of dropping onto a line of its own. */
+.tk-side .tk-del.rts-act{ margin-top:-6px; margin-bottom:-6px; margin-right:-8px; }
+@media (max-width:760px){
+  .tk-row{ position:relative; }
+  .tk-row > .tk-side .tk-del.rts-act{ position:absolute; top:3px; right:-8px; margin:0; }
+  .tk-row:not(.selecting) > .tk-main{ padding-right:26px; }
+}
+.tk-p-body .tk-row{ position:relative; }
+.tk-p-body .tk-row > .tk-side .tk-del.rts-act{ position:absolute; top:3px; right:-8px; margin:0; }
+.tk-p-body .tk-row:not(.selecting) > .tk-main{ padding-right:26px; }
+/* Tasks: board cards */
+.tk-mv{ align-items:center; }
+.tk-mv .rts-act{ margin:-6px 2px -6px 0; }
+/* chips ("starts after" on a task, contractors on a bid email): the chip keeps its height */
+.tk-dep .rts-act{ margin:-4px -3px -4px -1px; }
+.ecb-chip .rts-act{ margin:-2px -4px -2px 0; }
+html.dev-touch .ecb-chip .rts-act.rts-xs{ margin:-5px -6px -5px -2px !important; }
+/* Invoices: rows keep their height; the X sits at the row's edge */
+.inv-list-table td .rts-act{ margin:-8px -8px -8px 0; }
+.inv-credit-row .rts-act{ margin:-10px 0; vertical-align:middle; }
+/* Invoices: line items (the row gives the X a narrow column of its own) */
+.inv-li-row .rts-act{ width:100% !important; justify-self:center; margin:-2px 0; }
+/* Invoices: photos — the three tools stay in one row; the X keeps its place on the right */
+.inv-ph-tools .rts-act{ margin-left:auto; }
+/* Client portal: request photos, document rows */
+.cp-ph .rts-act{ top:4px; right:4px; }
+.cp-row .acts{ align-items:center; }
+.cp-row .acts .rts-act{ margin:-3px 0; }
+/* Trim calculator: the row keeps its height */
+.tc-item .rts-act{ margin:-4px 0; }
+/* Studio: reset an area */
+.st-cur .rts-act{ margin-right:-6px; }
+
+/* ---------- found on the way: fields that had no look of their own (white, on the dark screens) ----------
+   Single-line fields and menus always had the dark look, but the rule for it never named multi-line boxes or
+   web-address fields, so those were white wherever a screen did not style them itself (the notes box on an
+   invoice; the notes and the two link fields on a materials collection). These are the same look as defaults
+   with no weight at all (:where): they only fill in what no other rule says, so every field that already had
+   a look keeps it exactly. */
+:where(textarea, input[type="url"]){ border:1px solid var(--line-strong); border-radius:8px; background-color:#0d0d11; color:var(--ink); font-family:inherit; font-size:14px; }
+:where(textarea:focus, input[type="url"]:focus){ outline:none; border-color:var(--gold); }
+
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -6685,7 +6836,7 @@ html.rc-open, html.rc-open body{ overflow:hidden !important; }
       <b id="bulk-count" style="font-size:13.5px">0 selected</b>
       <span class="spacer" style="flex:1"></span>
       <button class="btn sm ghost" onclick="ET.clearSelection()">Cancel</button>
-      <button class="btn sm danger" onclick="ET.deleteSelected()">🗑 Delete selected</button>
+      <button class="btn sm danger" onclick="ET.deleteSelected()"><i class="ti rts-g rts-g-del" aria-hidden="true"></i> Delete selected</button>
     </div>
     <div class="panel" style="padding:0;overflow:hidden">
       <table>
@@ -8810,8 +8961,8 @@ function renderEstimatorPicker(){
     const id = e.id;
     html += `
       <div class="ep-card" onclick="openEstimateFromPicker('${id}')" title="Open this estimate">
-        <button class="ep-card-del no-print" title="Delete this estimate"
-          onclick="event.stopPropagation();deleteEstimateFromPicker('${id}')">&times;</button>
+        <button class="ep-card-del no-print rts-act rts-del" title="Delete this estimate" aria-label="Delete this estimate"
+          onclick="event.stopPropagation();deleteEstimateFromPicker('${id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
         <div class="ep-card-name">${escapeHtml(name)}</div>
         ${addr ? `<div class="ep-card-addr">${rtsAddr(addr)}</div>` : ""}
         ${sellerLine ? `<div class="ep-card-seller">${escapeHtml(sellerLine)}</div>` : ""}
@@ -9292,7 +9443,7 @@ function renderWallRemovalCard(w, i, totalWalls){
   return `
     <div class="addon wr-wall-card" data-wall-index="${i}" style="position:relative;padding-right:${removable ? '42px' : '12px'};margin-bottom:14px;">
       <div class="addon-title" style="margin-bottom:10px;color:var(--gold-bright);">Wall #${i+1}</div>
-      ${removable ? `<button class="remove-btn no-print" title="Remove this wall" onclick="removeWallRemovalWall(${i})" style="position:absolute;top:10px;right:10px;background:transparent;border:1px solid var(--line-strong);color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` : ""}
+      ${removable ? `<button class="remove-btn no-print rts-act rts-del" title="Remove this wall" aria-label="Remove this wall" onclick="removeWallRemovalWall(${i})" style="position:absolute;top:4px;right:4px;"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>` : ""}
 
       <div style="margin-bottom:10px;">
         <label style="margin-bottom:6px;">Wall type</label>
@@ -9708,7 +9859,7 @@ function renderExtraChargesEditor(cat){
         <input type="text" inputmode="decimal" placeholder="0" value="${escapeHtml(it.amount || "")}"
           oninput="setExtraCharge('${cat}', ${i}, 'amount', this.value)" aria-label="Charge amount">
       </div>
-      <button type="button" class="ghost danger xc-del" title="Remove" onclick="removeExtraCharge('${cat}', ${i})">×</button>
+      <button type="button" class="xc-del rts-act rts-del rts-sm" title="Remove this charge" aria-label="Remove this charge" onclick="removeExtraCharge('${cat}', ${i})"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
     </div>`).join("");
 }
 /* Live footer + read-only rows in the breakdown — called from renderTotals. */
@@ -11095,7 +11246,7 @@ function renderMiscItem(it, i, internal){
   ];
   return `
     <div class="addon misc-item-card" id="misc-item-${i}" style="position:relative;padding-right:42px;">
-      <button class="remove-btn no-print" title="Remove this item" onclick="removeMiscItem(${i})" style="position:absolute;top:10px;right:10px;background:transparent;border:1px solid var(--line-strong);color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>
+      <button class="remove-btn no-print rts-act rts-del" title="Remove this item" aria-label="Remove this item" onclick="removeMiscItem(${i})" style="position:absolute;top:4px;right:4px;"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
       <div class="addon-title" style="margin-bottom:8px;">Item #${i+1}</div>
       <div class="grid grid-2">
         <div style="grid-column:1/-1;">
@@ -16454,7 +16605,7 @@ function renderEcbChips(){
     const meta = c.email || c.contact || "";
     return `<span class="ecb-chip">
       <span>${escapeHtml(c.company || "Untitled")}${meta ? ` <span class="meta">· ${escapeHtml(meta)}</span>` : ""}</span>
-      <button type="button" class="x" onclick="removeEcbPicked('${escapeHtml(id)}')" aria-label="Remove">×</button>
+      <button type="button" class="x rts-act rts-del rts-xs rts-on-gold" onclick="removeEcbPicked('${escapeHtml(id)}')" title="Remove" aria-label="Remove"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
     </span>`;
   }).join("");
 }
@@ -18939,7 +19090,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-18-v36-safe-sync";
+window.RTS_BUILD = "2026-12-18-v37-clean-symbols";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -19000,8 +19151,33 @@ function rtsPrepCloseButtons(root){
     }
   });
 }
+/* v37: edit and delete symbols have one look (see the "act-css" style block). The buttons in this file are written
+   that way already; this catches a button that is added later, or that was missed: a pencil or bin emoji, or the
+   icon font's own bin / pencil sitting directly in a button. A pencil that is only a status mark (not on a button
+   that says or is labelled edit / rename / name) is left alone. */
+const RTS_G_EDIT = '<i class="ti rts-g rts-g-edit" aria-hidden="true"></i>', RTS_G_DEL = '<i class="ti rts-g rts-g-del" aria-hidden="true"></i>';
+function rtsPrepSymbols(root){
+  (root || document).querySelectorAll("button:not(.rts-act):not(.rts-x)").forEach(b => {
+    if(b.children.length){
+      const i = b.querySelector(":scope > i.ti.ti-trash, :scope > i.ti.ti-pencil, :scope > i.ti.ti-edit"); if(!i) return;
+      const del = i.classList.contains("ti-trash"), words = (b.textContent || "").trim(), label = words + " " + (b.getAttribute("title") || "") + " " + (b.getAttribute("aria-label") || "");
+      if(!del && !/\b(edit|rename|name)\b/i.test(label)) return;
+      i.classList.remove("ti-trash", "ti-pencil", "ti-edit"); i.classList.add("rts-g", del ? "rts-g-del" : "rts-g-edit");
+      if(!words && b.children.length === 1){ b.classList.add("rts-act"); if(del) b.classList.add("rts-del"); }
+      return;
+    }
+    const t = (b.textContent || "").trim(); if(!t) return;
+    const m = /^(\u270E|\u270F\uFE0F?|\uD83D\uDDD1\uFE0F?)\s*([\s\S]*)$/.exec(t); if(!m) return;
+    const del = m[1].charCodeAt(0) === 0xD83D, rest = m[2];
+    b.textContent = "";
+    b.insertAdjacentHTML("afterbegin", del ? RTS_G_DEL : RTS_G_EDIT);
+    if(rest) b.appendChild(document.createTextNode(" " + rest));
+    else { b.classList.add("rts-act"); if(del) b.classList.add("rts-del"); if(!b.getAttribute("aria-label")) b.setAttribute("aria-label", b.getAttribute("title") || (del ? "Delete" : "Edit")); }
+  });
+}
 function rtsPrepInputs(root){
   try { rtsPrepCloseButtons(root); } catch(e){}
+  try { rtsPrepSymbols(root); } catch(e){}
   try {
     (root || document).querySelectorAll("textarea.inv-li-desc").forEach(t => { if(!t.dataset.rtsGrow){ t.dataset.rtsGrow = "1"; rtsAutoGrow(t); } });
     (root || document).querySelectorAll("input").forEach(el => {
@@ -23770,7 +23946,7 @@ function renderSubmissionDetail(){
           style="background:linear-gradient(180deg,#2a1010,#1a0808);color:#ff9090;border:1px solid #8a2828;
                  border-radius:6px;padding:9px 18px;font-size:11.5px;font-weight:700;
                  letter-spacing:.10em;text-transform:uppercase;cursor:pointer;">
-          🗑 Delete Submission
+          <i class="ti rts-g rts-g-del" aria-hidden="true"></i> Delete Submission
         </button>
         <span id="downloadSubmissionPdfStatus" style="color:var(--muted);font-size:12px;align-self:center;"></span>
       </div>
@@ -26133,7 +26309,7 @@ const TC = {
             '<div class="tc-idim">' + it.len + '" H × ' + it.wid + '" W</div>' +
           '</div>' +
           '<div class="tc-ilf">' + fmtLF(lf) + '<small>raw trim</small></div>' +
-          '<button class="tc-del" onclick="TC.removeItem(' + i + ')" title="Remove">✕</button>' +
+          '<button class="tc-del rts-act rts-del" onclick="TC.removeItem(' + i + ')" title="Remove" aria-label="Remove"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>' +
         '</div>';
       }).join('');
     }
@@ -26907,7 +27083,7 @@ const MAT = {
       : "";
     const editBtn = isAdmin()
       ? `<button class="mat-supplier-link" onclick="MAT.openEditModal('${escapeHtmlAttr(c.id)}')" style="margin-left:8px;">
-           <i class="ti ti-edit" aria-hidden="true"></i> Edit
+           <i class="ti rts-g rts-g-edit" aria-hidden="true"></i> Edit
          </button>`
       : "";
     body.innerHTML = `
@@ -27944,7 +28120,7 @@ const MAT = {
         <td>${price2}</td>
         <td>${qtyA}</td>
         <td>${qtyB}</td>
-        <td style="white-space:nowrap;">${srcBtn}<button onclick="MAT._deleteCandidate('${r._uiId}')" title="Delete row" style="background:transparent;border:1px solid var(--line-strong);color:#ff9090;border-radius:4px;padding:3px 8px;font-family:inherit;font-size:14px;cursor:pointer;margin-left:4px;">×</button></td>
+        <td style="white-space:nowrap;">${srcBtn}<button class="rts-act rts-del rts-sm" onclick="MAT._deleteCandidate('${r._uiId}')" title="Delete row" aria-label="Delete row" style="margin-left:4px;vertical-align:middle;"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></td>
       </tr>
       <tr id="src_${r._uiId}" style="display:none;">
         <td colspan="13" style="padding:0;">
@@ -30965,7 +31141,7 @@ function renderBlocks(){
       sum.innerHTML = `
         <div class="blk-sum-top">
           <div class="blk-prop"><b id="blkPropName"></b><span id="blkPropRest"></span>
-            <button class="blk-edit" onclick="blkOpenProperty()"><i class="ti ti-pencil" aria-hidden="true"></i> Edit</button></div>
+            <button class="blk-edit" onclick="blkOpenProperty()"><i class="ti rts-g rts-g-edit" aria-hidden="true"></i> Edit</button></div>
           <div id="blkSavedHost"></div>
         </div>
         <div class="blk-sum-body">
@@ -31573,7 +31749,7 @@ function tkRow(r, withProject){
       <div class="tk-title">${it.milestone ? `<span class="tk-ms">◆</span>` : ""}${tkEsc(it.title)}</div>
       <div class="tk-meta">${withProject ? `<a class="tk-proj" onclick="event.stopPropagation();tkOpenProject('${tkEsc(r.e.id)}')">${tkEsc(r.e.name)}</a>` : `<span class="tk-cat">${tkEsc(TK.panel && TK.panel.kind === "cat" ? (TK_PHASES.find(p => p[0] === it.phase) || [,""])[1] : (TK_CAT_TITLE()[it.cat] || it.cat))}</span>`}${it.detail ? `<span class="tk-detail">${tkEsc(it.detail)}</span>` : ""}</div>
     </div>
-    <div class="tk-side">${tkWho(it.assignee)}${tkDates(it)}${tkStatusPill(it)}${sel ? "" : `<button class="tk-del" title="Delete task" aria-label="Delete task" onclick="event.stopPropagation();tkQuickDelete([[${ref}]])"><i class="ti ti-trash" aria-hidden="true"></i></button>`}</div>
+    <div class="tk-side">${tkWho(it.assignee)}${tkDates(it)}${tkStatusPill(it)}${sel ? "" : `<button class="tk-del rts-act rts-del" title="Delete task" aria-label="Delete task" onclick="event.stopPropagation();tkQuickDelete([[${ref}]])"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>`}</div>
   </div>`;
 }
 /* ---------- quick delete (no dialog) + undo ---------- */
@@ -31792,7 +31968,7 @@ function tkRenderPanel(){
     </div>
     <div class="blk-p-foot">${TK.sel ? `
       <button class="tk-btn" style="flex:1;justify-content:center;padding:11px;" onclick="tkSelCancel()">Cancel</button>
-      <button class="tk-btn danger" style="flex:2;justify-content:center;padding:11px;" ${nSel ? "" : "disabled"} onclick="tkSelDelete()"><i class="ti ti-trash" aria-hidden="true"></i> Delete ${nSel || ""} task${nSel === 1 ? "" : "s"}</button>` : `
+      <button class="tk-btn danger" style="flex:2;justify-content:center;padding:11px;" ${nSel ? "" : "disabled"} onclick="tkSelDelete()"><i class="ti rts-g rts-g-del" aria-hidden="true"></i> Delete ${nSel || ""} task${nSel === 1 ? "" : "s"}</button>` : `
       ${prev ? `<button class="blk-nav" onclick="tkOpenPanel('${prev.kind}','${tkEsc(prev.key)}')"><small>‹ Previous</small>${tkEsc(prev.name)}</button>` : `<span style="flex:1"></span>`}
       ${next ? `<button class="blk-nav next" onclick="tkOpenPanel('${next.kind}','${tkEsc(next.key)}')"><small>Next ›</small>${tkEsc(next.name)}</button>` : `<span style="flex:1"></span>`}
       <button class="tk-btn gold blk-done" onclick="tkClosePanel()">Done</button>`}
@@ -31809,7 +31985,7 @@ function tkRenderBoard(e, plan){
       ${items.map(it => `<div class="tk-card${it.due < today && k !== "done" ? " late" : ""}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${tkEsc(it.id)}')" onclick="tkOpenEditor('${tkEsc(e.id)}','${tkEsc(it.id)}')">
         <div class="tk-card-t">${it.milestone ? "◆ " : ""}${tkEsc(it.title)}</div>
         <div class="tk-card-m"><span class="tk-cat">${tkEsc(TK_CAT_TITLE()[it.cat] || it.cat)}</span>${tkDates(it)}</div>
-        <div class="tk-card-b">${tkWho(it.assignee)}<span class="tk-mv"><button class="tk-del-b" title="Delete task" onclick="event.stopPropagation();tkQuickDelete([['${tkEsc(e.id)}','${tkEsc(it.id)}']])"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        <div class="tk-card-b">${tkWho(it.assignee)}<span class="tk-mv"><button class="tk-del-b rts-act rts-del rts-sm" title="Delete task" aria-label="Delete task" onclick="event.stopPropagation();tkQuickDelete([['${tkEsc(e.id)}','${tkEsc(it.id)}']])"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
           ${ci > 0 ? `<button title="Move left" onclick="event.stopPropagation();tkSetStatus('${tkEsc(e.id)}','${tkEsc(it.id)}','${TK_STATUS[ci - 1][0]}')">‹</button>` : ""}
           ${ci < TK_STATUS.length - 1 ? `<button title="Move right" onclick="event.stopPropagation();tkSetStatus('${tkEsc(e.id)}','${tkEsc(it.id)}','${TK_STATUS[ci + 1][0]}')">›</button>` : ""}</span></div>
       </div>`).join("") || `<div class="tk-col-empty">—</div>`}
@@ -32016,8 +32192,8 @@ function _tkRenderEditor(){
           : `<div class="tk-auto">Automatic — after its dependencies${d.start ? ` (${tkFmtDate(d.start)})` : ""}</div><a class="tk-link" onclick="TK.editing.d.pinStart='${tkEsc(d.start || plan.startDate)}';tkRenderEditor()">Set a date</a>`}</div>
       </div>
       <div class="tk-f"><label>Starts after</label>
-        <div class="tk-deps">${phaseDeps.map(p => `<span class="tk-dep">All of ${tkEsc((TK_PHASES.find(x => x[0] === p.slice(6)) || [,p])[1])}<button onclick="tkEdDep('${tkEsc(p)}')">×</button></span>`).join("")}
-          ${deps.map(o => `<span class="tk-dep">${tkEsc(o.title)}<button onclick="tkEdDep('${tkEsc(o.id)}')">×</button></span>`).join("") || (phaseDeps.length ? "" : `<span class="tk-hint">Nothing — starts on the project start date</span>`)}
+        <div class="tk-deps">${phaseDeps.map(p => `<span class="tk-dep">All of ${tkEsc((TK_PHASES.find(x => x[0] === p.slice(6)) || [,p])[1])}<button class="rts-act rts-del rts-xs" title="Remove" aria-label="Remove" onclick="tkEdDep('${tkEsc(p)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></span>`).join("")}
+          ${deps.map(o => `<span class="tk-dep">${tkEsc(o.title)}<button class="rts-act rts-del rts-xs" title="Remove" aria-label="Remove" onclick="tkEdDep('${tkEsc(o.id)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></span>`).join("") || (phaseDeps.length ? "" : `<span class="tk-hint">Nothing — starts on the project start date</span>`)}
           <button class="tk-btn sm" onclick="TK.editing.depOpen=!TK.editing.depOpen;tkRenderEditor()">+ Add</button></div>
         ${E.depOpen ? `<div class="tk-dep-pick"><input type="text" placeholder="Search tasks…" value="${tkEsc(E.depQ)}" oninput="TK.editing.depQ=this.value;tkRenderEditorKeep()">
           <div id="tkDepList">${pick.map(o => `<button onclick="tkEdDep('${tkEsc(o.id)}')">${tkEsc(o.title)} <small>${tkFmtDate(o.due)}</small></button>`).join("")}</div></div>` : ""}</div>
@@ -32977,7 +33153,7 @@ function renderInvoicing(){
             <td>${applied || ""}${credit > 0 ? `${applied ? "<br>" : ""}<span class="inv-sub">${fmt(credit)} not applied yet</span>` : ""}</td>
             <td class="money">${fmt(p.amount)}</td>
             <td class="money" style="color:var(--muted);">${fmt((+p.amount || 0) * 0.13 / 1.13)}</td>
-            <td style="text-align:right;"><button class="inv-row-del" title="Delete payment" onclick="deletePayment('${escapeHtmlAttr(p.id)}')">&times;</button></td>
+            <td style="text-align:right;"><button class="inv-row-del rts-act rts-del" title="Delete payment" aria-label="Delete payment" onclick="deletePayment('${escapeHtmlAttr(p.id)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></td>
           </tr>`; }).join("")}</tbody></table></div>`;
 
   const _allCredits = [];
@@ -32993,7 +33169,7 @@ function renderInvoicing(){
         <td>${escapeHtml(c.reason || "—")}</td>
         <td class="money">−${fmt(+c.amount || 0)}</td>
         <td class="money" style="color:var(--muted);">${fmt((+c.amount || 0) * 0.13 / 1.13)}</td>
-        <td style="text-align:right;"><button class="inv-row-del" title="Remove credit" onclick="deleteInvoiceCredit('${escapeHtmlAttr(inv.id)}','${escapeHtmlAttr(c.id)}')">&times;</button></td>
+        <td style="text-align:right;"><button class="inv-row-del rts-act rts-del" title="Remove credit" aria-label="Remove credit" onclick="deleteInvoiceCredit('${escapeHtmlAttr(inv.id)}','${escapeHtmlAttr(c.id)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></td>
       </tr>`).join("")}</tbody></table></div>`;
   const tab = (k, lbl, n) => `<button class="${_invTab === k ? "active" : ""}" onclick="setInvTab('${k}')">${lbl}${n != null ? ` <b>${n}</b>` : ""}</button>`;
   const panel = _invTab === "invoices" ? invRows
@@ -33808,7 +33984,7 @@ function renderInvoiceDetail(inv){
           <div class="inv-li-row" data-li="${escapeHtmlAttr(li.id)}">
             <textarea class="inv-li-desc" rows="${Math.max(1, String(li.desc || '').split('\n').length)}" placeholder="e.g. Add island countertop — press Enter for another line" ${disabled} oninput="rtsAutoGrow(this);updateInvoiceLineItem('${inv.id}','${li.id}','desc',this.value)">${escapeHtml(li.desc || '')}</textarea>
             <input type="number" min="0" step="0.01" placeholder="0.00" value="${escapeHtmlAttr(li.amount === 0 || li.amount ? li.amount : '')}" ${disabled} oninput="updateInvoiceLineItem('${inv.id}','${li.id}','amount',this.value)">
-            <button class="inv-li-del" title="Remove line" ${disabled} onclick="removeInvoiceLineItem('${inv.id}','${li.id}')">&times;</button>
+            <button class="inv-li-del rts-act rts-del" title="Remove line" aria-label="Remove line" ${disabled} onclick="removeInvoiceLineItem('${inv.id}','${li.id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
           </div>
         `).join("")}
       </div>
@@ -33827,7 +34003,7 @@ function renderInvoiceDetail(inv){
       <div class="inv-totals-row"><span>Subtotal (pre-HST)</span><span class="v" id="inv-detail-subtotal">${fmtMoneyDec(inv.amount || 0)}</span></div>
       <div class="inv-totals-row"><span>HST (${((inv.hstRate||0)*100).toFixed(1)}%)</span><span class="v" id="inv-detail-hst">${fmtMoneyDec(inv.hstAmount || 0)}</span></div>
       <div class="inv-totals-row ${_paid + _cred > 0.005 ? "" : "grand"}"><span>${_paid + _cred > 0.005 ? "Invoice total" : "Total Due"}</span><span class="v" id="inv-detail-total">${fmtMoneyDec(inv.total || 0)}</span></div>
-      ${(inv.credits || []).map(c => `<div class="inv-totals-row inv-credit-row"><span>Credit${c.reason ? ` — ${escapeHtml(c.reason)}` : ""} <em>${escapeHtml(c.date || "")}</em> <button class="inv-row-del" title="Remove credit" onclick="deleteInvoiceCredit('${inv.id}','${escapeHtmlAttr(c.id)}')">&times;</button></span><span class="v">−${fmtMoneyDec(+c.amount || 0)}</span></div>`).join("")}
+      ${(inv.credits || []).map(c => `<div class="inv-totals-row inv-credit-row"><span>Credit${c.reason ? ` — ${escapeHtml(c.reason)}` : ""} <em>${escapeHtml(c.date || "")}</em> <button class="inv-row-del rts-act rts-del rts-sm" title="Remove credit" aria-label="Remove credit" onclick="deleteInvoiceCredit('${inv.id}','${escapeHtmlAttr(c.id)}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></span><span class="v">−${fmtMoneyDec(+c.amount || 0)}</span></div>`).join("")}
       ${_paid > 0.005 ? `<div class="inv-totals-row"><span>Payments received</span><span class="v">−${fmtMoneyDec(_paid)}</span></div>` : ""}
       ${_paid + _cred > 0.005 ? `<div class="inv-totals-row grand"><span>Balance Due</span><span class="v">${fmtMoneyDec(_bal)}</span></div>` : ""}
     </div>
@@ -34075,7 +34251,7 @@ function invRenderPhotoGrid(inv){
       <div class="inv-ph-tools">
         <button type="button" title="Move left" ${i === 0 ? "disabled" : ""} onclick="invMovePhoto('${inv.id}','${p.id}',-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
         <button type="button" title="Move right" ${i === n - 1 ? "disabled" : ""} onclick="invMovePhoto('${inv.id}','${p.id}',1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
-        <button type="button" class="inv-ph-del" title="Remove photo" aria-label="Remove photo" onclick="invRemovePhoto('${inv.id}','${p.id}')">×</button>
+        <button type="button" class="inv-ph-del rts-act rts-del rts-sm rts-on-photo" title="Remove photo" aria-label="Remove photo" onclick="invRemovePhoto('${inv.id}','${p.id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
       </div>
     </div>`).join("");
   const sec = document.getElementById("inv-photos-" + inv.id);
@@ -34467,7 +34643,7 @@ function renderSuppliers(){
       <div class="sup-card-top">
         <span class="sup-check">${on ? "✓" : ""}</span>
         <div class="sup-cats">${(s.categories || []).map(c => `<span>${escapeHtml(c)}</span>`).join("")}</div>
-        <button class="sup-edit" title="Edit" onclick="event.stopPropagation();openSupplierForm('${escapeHtmlAttr(s.id)}')"><i class="ti ti-pencil" aria-hidden="true"></i>Edit</button>
+        <button class="sup-edit" title="Edit" onclick="event.stopPropagation();openSupplierForm('${escapeHtmlAttr(s.id)}')"><i class="ti rts-g rts-g-edit" aria-hidden="true"></i>Edit</button>
       </div>
       <div class="sup-name">${escapeHtml(s.name || "Untitled")}</div>
       ${s.rating ? `<div class="sup-rating">★ ${Number(s.rating).toFixed(1)}${s.rating_count ? ` <span>(${s.rating_count})</span>` : ""}</div>` : ""}
@@ -35391,7 +35567,7 @@ function renderHome(){
     const exp=totalExpenses(p); const inv=Number(p.invoice)||0; const profit=inv-exp;
     const cls=profit>0?"pos":profit<0?"neg":"";
     return `<div class="card" onclick="ET.openProject('${p.id}')">
-      <button class="del" title="Delete" onclick="event.stopPropagation();ET.deleteProject('${p.id}')">🗑</button>
+      <button class="del rts-act rts-del" title="Delete project" aria-label="Delete project" onclick="event.stopPropagation();ET.deleteProject('${p.id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
       ${p.linkedEstimateId?`<span class="pr-badge" style="border-color:#3a3010;color:var(--gold-soft);background:#19170f;margin-bottom:8px">🔗 Estimate</span>`:""}
       <p class="pname">${esc(p.name)||"Untitled project"}</p>
       <p class="paddr">${esc(p.address)||"No address"}</p>
@@ -35579,8 +35755,8 @@ function renderExpenses(){
     <td>${invCellHtml(e)}</td>
     <td class="r amt">${money2(e.amount)}</td>
     <td class="r"><span class="rowact">
-      <button class="iconbtn" title="Edit" onclick="ET.openExpense('${e.id}')">✎</button>
-      <button class="iconbtn danger" title="Delete" onclick="ET.deleteExpense('${e.id}')">🗑</button>
+      <button class="iconbtn rts-act" title="Edit" aria-label="Edit expense" onclick="ET.openExpense('${e.id}')"><i class="ti rts-g rts-g-edit" aria-hidden="true"></i></button>
+      <button class="iconbtn danger rts-act rts-del" title="Delete" aria-label="Delete expense" onclick="ET.deleteExpense('${e.id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
     </span></td>
   </tr>`).join("");
   // Sticky summary at the top — Invoice / Total Expenses / Profit / Margin / Entries
@@ -37452,7 +37628,7 @@ async function cpReqAddPhotos(input){
 }
 function cpReqDrawPhotos(){
   const h = document.getElementById("cpReqPh"); if(!h) return;
-  h.innerHTML = CP.form.photos.map((x, i) => `<div><img src="${x.url}" alt=""><button type="button" onclick="CP.form.photos.splice(${i},1);cpReqDrawPhotos()" aria-label="Remove photo"><i class="ti ti-x" aria-hidden="true"></i></button></div>`).join("");
+  h.innerHTML = CP.form.photos.map((x, i) => `<div><img src="${x.url}" alt=""><button type="button" class="rts-act rts-del rts-sm rts-on-photo" onclick="CP.form.photos.splice(${i},1);cpReqDrawPhotos()" title="Remove photo" aria-label="Remove photo"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></div>`).join("");
 }
 async function cpSubmitRequest(){
   const p = cpProj(), f = CP.form; if(!p || !f) return;
@@ -37950,7 +38126,7 @@ async function cptLoadDocs(pid){
   CPT.docs = docs || [];
   if(!docs){ host.textContent = "Couldn't load documents."; return; }
   host.innerHTML = docs.length ? docs.map(d => `<div class="cp-row"><i class="ti ${cpDocIcon(d.mime)}" style="font-size:22px;color:var(--gold);" aria-hidden="true"></i><div class="m"><b>${cpEsc(d.name)}</b><span>${cpDate(d.created_at)}${d.size ? " · " + cpSize(d.size) : ""}</span></div>
-      <div class="acts"><button class="cp-btn sm" onclick="cpOpenDoc('${d.id}',CPT.docs)">Open</button><button class="cp-btn sm danger" onclick="cptDeleteDoc('${pid}','${d.id}')" aria-label="Remove"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div>`).join("")
+      <div class="acts"><button class="cp-btn sm" onclick="cpOpenDoc('${d.id}',CPT.docs)">Open</button><button class="rts-act rts-del" onclick="cptDeleteDoc('${pid}','${d.id}')" title="Remove document" aria-label="Remove document"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button></div></div>`).join("")
     : `<div class="cp-empty" style="padding:10px;">Upload contracts, permits, warranties, selections…</div>`;
 }
 async function cptUploadDocs(pid, input){
@@ -39008,7 +39184,7 @@ function stRCur(){
   el.innerHTML = `<div class="st-cur"><span class="sw${it ? "" : " none"}" style="${stSwStyle(it, 120)}"></span>
     <div class="tx"><b>${it ? stEsc(it.name) : (z.type === "mirror" && own ? stEsc(ol[0] || "Mirror") : "As it is now")}</b><small>${it ? (sh.own ? "" : "Same as " + stEsc(par ? par.label.toLowerCase() : "the rest") + " · ") + stEsc([stSub(it)].concat(sh.own ? ol : []).filter(Boolean).join(" · ")) : stEsc(ol.join(" · ") || "Tap a finish below")}</small></div>
     ${tag ? `<span class="st-tag ${tag}">${tag === "inc" ? "Included" : "Upgrade"}</span>` : ""}
-    ${own ? `<button class="st-x" data-a="clearZone" title="Reset this area" aria-label="Reset this area"><i class="ti ti-x" aria-hidden="true"></i></button>` : ""}</div>`;
+    ${own ? `<button class="st-x rts-act rts-del" data-a="clearZone" title="Reset this area" aria-label="Reset this area"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>` : ""}</div>`;
 }
 function stCurKind(z){
   const zc = stZoneCfg(z), sp = stSpace(); if(!zc || !zc.kinds.length) return null;
@@ -39067,7 +39243,7 @@ function stROpts(){
   const rows = ops.map(op => { const v = (s.opts && s.opts[op.k]) || op.def;
     return `<div class="st-opt${op.vals.length > 3 ? " col" : ""}"><label>${stEsc(op.label)}</label><div class="st-seg${op.vals.length > 3 ? " wrap" : ""}">${op.vals.map(x => `<button class="${x[0] === v ? "on" : ""}" data-a="opt" data-k="${stEsc(op.k)}" data-v="${stEsc(x[0])}">${stEsc(x[1])}${tags && x[3] ? `<span class="up">+</span>` : ""}</button>`).join("")}</div></div>`; }).join("");
   el.innerHTML = (rows ? `<div class="st-eyebrow">Details</div><div>${rows}</div>` : "")
-    + `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"><button class="st-btn sm ghost" data-a="pinZone"><i class="ti ti-crosshair" aria-hidden="true"></i>${z.x != null ? "Move dot" : "Pin on photo"}</button>${z.id !== "walls" && !stCoreTypes(sp).includes(z.type) ? `<button class="st-btn sm ghost" data-a="removeZone"><i class="ti ti-trash" aria-hidden="true"></i>Remove area</button>` : ""}</div>`;
+    + `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"><button class="st-btn sm ghost" data-a="pinZone"><i class="ti ti-crosshair" aria-hidden="true"></i>${z.x != null ? "Move dot" : "Pin on photo"}</button>${z.id !== "walls" && !stCoreTypes(sp).includes(z.type) ? `<button class="st-btn sm ghost" data-a="removeZone"><i class="ti rts-g rts-g-del" aria-hidden="true"></i>Remove area</button>` : ""}</div>`;
 }
 /* after a pick: refresh only what changed (keeps the palette where it is) */
 function stAfterPick(){
@@ -39119,8 +39295,8 @@ function stTabLooks(sp){
       <button class="st-btn sm" data-a="tab" data-t="describe"><i class="ti ti-wand" aria-hidden="true"></i>Change something</button>
       ${Object.keys(look.sel || {}).length ? `<button class="st-btn sm" data-a="useLook"><i class="ti ti-palette" aria-hidden="true"></i>Edit these finishes</button>` : ""}
       <button class="st-btn sm ghost" data-a="favLook"><i class="ti ti-star" aria-hidden="true"></i>${look.fav ? "Unstar" : "Star"}</button>
-      <button class="st-btn sm ghost" data-a="nameLook"><i class="ti ti-pencil" aria-hidden="true"></i>Name</button>
-      <button class="st-btn sm ghost danger" data-a="delLook"><i class="ti ti-trash" aria-hidden="true"></i>Delete</button></div>` : ""}`;
+      <button class="st-btn sm ghost" data-a="nameLook"><i class="ti rts-g rts-g-edit" aria-hidden="true"></i>Name</button>
+      <button class="st-btn sm ghost danger" data-a="delLook"><i class="ti rts-g rts-g-del" aria-hidden="true"></i>Delete</button></div>` : ""}`;
 }
 function stSpecRows(sp, sel){
   return sp.zones.map(z => { const s = sel[z.id]; if(!s) return ""; const it = s.item ? stItem(s.item) : null, ol = stOptLabels(z, s), tag = stTag(sp, z, s);
@@ -39309,12 +39485,12 @@ const ST_ACT = {
   more: () => {
     const sp = stSpace(), mine = ST.row.owner_id === stMe().id;
     stSheet(`<h3>${stEsc(ST.row.title || "Design")}</h3><div class="st-list">
-      <button class="st-li" data-a="renameM"><i class="ti ti-pencil" aria-hidden="true"></i><span class="tx"><b>Rename design</b></span></button>
+      <button class="st-li" data-a="renameM"><i class="ti rts-g rts-g-edit" aria-hidden="true"></i><span class="tx"><b>Rename design</b></span></button>
       <button class="st-li" data-a="roomM"><i class="ti ti-home" aria-hidden="true"></i><span class="tx"><b>Change the type of space</b><small>${stEsc(stRoomLabel(sp))}</small></span></button>
       <button class="st-li" data-a="rescan"><i class="ti ti-scan" aria-hidden="true"></i><span class="tx"><b>Detect areas again</b><small>Reads the photo and rebuilds the list of areas</small></span></button>
       <button class="st-li" data-a="addPhoto"><i class="ti ti-camera-plus" aria-hidden="true"></i><span class="tx"><b>Add a photo</b></span></button>
       ${ST.d.spaces.length > 1 ? `<button class="st-li" data-a="delSpace"><i class="ti ti-photo" aria-hidden="true"></i><span class="tx"><b>Remove this photo</b></span></button>` : ""}
-      ${mine || stIsTeam() ? `<button class="st-li" data-a="delDesign"><i class="ti ti-trash" aria-hidden="true"></i><span class="tx"><b>Delete design</b></span></button>` : ""}</div>`);
+      ${mine || stIsTeam() ? `<button class="st-li" data-a="delDesign"><i class="ti rts-g rts-g-del" aria-hidden="true"></i><span class="tx"><b>Delete design</b></span></button>` : ""}</div>`);
   },
   renameM: () => { stCloseSheet(); return ST_ACT.rename(); },
   /* Read the photo again (e.g. a design made before Studio understood exteriors). Finishes stay wherever the same area is found again. */
@@ -40705,7 +40881,7 @@ function rcItemRow(job, i){
       <label><small>Qty</small><input data-it="q" data-i="${i}" inputmode="decimal" value="${rcEsc(it.q == null ? "" : rcQty(it.q))}" autocomplete="off"></label>
       <label><small>Each</small><input data-it="u" data-i="${i}" inputmode="decimal" value="${rcEsc(rcPlain(rcNum(it.u)))}" autocomplete="off"></label>
       <label><small>Total</small><input data-it="t" data-i="${i}" inputmode="decimal" value="${rcEsc(rcPlain(rcNum(it.t)))}" autocomplete="off"></label>
-      <button type="button" class="rc-del" data-rc="it-del" data-i="${i}"><i class="ti ti-trash" aria-hidden="true"></i>Remove item</button></div>` : ""}</div>`;
+      <button type="button" class="rc-del" data-rc="it-del" data-i="${i}"><i class="ti rts-g rts-g-del" aria-hidden="true"></i>Remove item</button></div>` : ""}</div>`;
 }
 function rcItemsHtml(job){
   const s = rcItemsSummary(job);
@@ -40792,7 +40968,7 @@ function rcRenderFoot(){
   let btn = el.dataset.kind === "save" ? document.getElementById("rcSaveBtn") : null;
   if(!btn){
     el.dataset.kind = "save";
-    el.innerHTML = `<button type="button" class="rc-btn ghost" data-rc="drop" aria-label="Remove this receipt" title="Remove this receipt"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    el.innerHTML = `<button type="button" class="rc-drop rts-act rts-del rts-lg" data-rc="drop" aria-label="Remove this receipt" title="Remove this receipt"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
       <button type="button" class="rc-btn gold" data-rc="save" id="rcSaveBtn"><i class="ti ti-check" aria-hidden="true"></i><span></span></button>`;
     btn = document.getElementById("rcSaveBtn");
   }
@@ -41078,7 +41254,7 @@ function rcRenderView(){
         return `<div class="rc-it"><div class="rc-it-row" style="cursor:default"><span class="d"><b>${rcEsc(it.d) || "Item"}</b><small>${q !== 1 || (u != null && t != null && !rcNear(u, t)) ? rcEsc(rcQty(q) + " × " + (u == null ? "?" : rcMoney(u))) : ""}</small></span>${parts.length > 1 && it.p ? `<span class="rc-pp"><button type="button" class="on" disabled>${it.p}</button></span>` : ""}<span class="t${t != null && t < 0 ? " neg" : ""}">${t == null ? "?" : rcMoney(t)}</span></div></div>`; }).join("")}</div>` : ""}</div></div>`;
   document.getElementById("rcForm").scrollTop = 0;
   const foot = document.getElementById("rcFoot"); foot.classList.remove("asking"); foot.dataset.kind = "view";
-  foot.innerHTML = `<button type="button" class="rc-btn ghost" data-rc="edit"><i class="ti ti-pencil" aria-hidden="true"></i>Edit expense</button><button type="button" class="rc-btn gold" data-rc="close"><span>Done</span></button>`;
+  foot.innerHTML = `<button type="button" class="rc-btn ghost" data-rc="edit"><i class="ti rts-g rts-g-edit" aria-hidden="true"></i>Edit expense</button><button type="button" class="rc-btn gold" data-rc="close"><span>Done</span></button>`;
 }
 function rcViewClick(a, b, ev){
   const v = RC.view, api = rcApi(); if(!v) return;
