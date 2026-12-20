@@ -6449,6 +6449,75 @@ html.dev-touch .mat-color-swatch.mat-ph{ width:24px; height:24px; }
 
 @media print{ .mat-ph-none{ display:none; } }
 </style>
+<style id="v41-css">
+/* ===== v41 — buttons and windows that behave on a touch screen =====
+   1. A button that is switched off looks switched off (until now it looked exactly like one that works).
+   2. Every window keeps its heading, with Save / Close / Done, at the top while you scroll inside it.
+   3. On a phone or tablet a window covers exactly the part of the screen you can see (also with the keyboard up or the
+      browser bars showing), so nothing of it sits under the keyboard or off the top.
+   (The "stuck highlight" after a tap is removed in script: see rtsNoStickyHover.) */
+.modal-bg button:disabled, .modal-bg button[disabled]{ opacity:.42; cursor:not-allowed; }
+.modal-bg button.primary:disabled, .modal-bg button.primary[disabled]{ filter:grayscale(.55); }
+.cp-toast{ pointer-events:none; }                     /* a short message never swallows a tap on what is under it */
+html.dev-touch button:active{ filter:brightness(1.22); }
+html.dev-touch button.primary:active{ filter:brightness(1.12); }
+
+/* The heading of a window (title, Save / Close / Done) is no longer part of what scrolls: the body under it scrolls.
+   A tap on a heading button therefore never lands on a page that is still gliding, and the buttons are always in view.
+   (A phone held upright keeps the old arrangement: the heading there is tall and scrolls away with the page.) */
+.modal > h3{ position:sticky; top:0; z-index:6; background:var(--panel); }                 /* for browsers without :has() */
+@supports selector(:has(a)){
+  .modal-bg > .modal:has(> h3 + .modal-body){ display:flex; flex-direction:column; overflow:hidden; }
+  .modal-bg > .modal:has(> h3 + .modal-body) > h3{ flex:0 0 auto; position:static; }
+  .modal-bg > .modal:has(> h3 + .modal-body) > .modal-body{ flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; }
+}
+@media (max-width:520px){
+  html.dev-touch.dev-portrait .modal > h3{ position:static; }
+  @supports selector(:has(a)){
+    html.dev-touch.dev-portrait .modal-bg > .modal:has(> h3 + .modal-body){ display:block; overflow:auto; }
+    html.dev-touch.dev-portrait .modal-bg > .modal:has(> h3 + .modal-body) > .modal-body{ overflow:visible; }
+  }
+}
+html.dev-touch .modal > h3 button{ min-height:40px; }
+/* sideways on a phone there is little height: one compact heading row */
+html.dev-touch.dev-landscape .modal > h3{ padding:8px 14px; gap:12px; }
+html.dev-touch.dev-landscape .modal > h3 > .small-stack{ flex:0 0 auto; flex-wrap:nowrap; }
+html.dev-touch.dev-landscape .modal > h3 > span:first-child{ min-width:0; flex:1 1 auto; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35; }
+
+html.vv-on .modal-bg{ top:var(--vv-top, 0px); bottom:auto; height:var(--vv-h, 100%); }
+html.vv-on .modal-bg > .modal{ max-height:100%; }
+html.dev-touch .modal{ -webkit-overflow-scrolling:auto; }
+/* iPhone and iPad: a plain dark backdrop. A blurred backdrop under a second window is a known source of dead taps there. */
+html.dev-ios .modal-bg{ -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(0,0,0,.82); }
+
+/* ===== v41 — Invoicing ===== */
+/* the four tabs fit on a phone: two rows of two instead of a row that slides off the side */
+@media (max-width:760px){
+  .inv-tabbar{ display:block; }
+  .inv-tabs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 4px; }
+  .inv-tabs button{ white-space:normal; text-align:center; padding:10px 4px; }
+  .inv-tab-actions{ padding-top:10px; }
+}
+/* the status is a label, not a field: it changes only with the buttons below */
+.inv-status-lock{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:38px; padding:6px 10px; border:1px solid var(--line-strong); border-radius:8px; background:#0e0e12; }
+.inv-status-lock .inv-status-pill{ flex:0 0 auto; }
+.inv-status-lock .isl-key{ flex:0 0 auto; color:var(--muted); opacity:.75; font-size:13px; line-height:1; }
+.inv-detail-meta .isl-note{ margin-top:4px; font-size:11px; color:var(--muted); line-height:1.3; }
+.inv-actions{ align-items:center; }
+.inv-actions .ia-main, .inv-actions .ia-tail{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.inv-actions .ia-tail{ margin-left:auto; }
+.inv-actions .ia-tail button{ border-color:var(--line-strong); }
+.inv-actions .ia-tail button.danger{ color:#ff9c9c; border-color:#5a2a2a; }
+.inv-actions .inv-save-touch{ display:none; }
+html.dev-touch .inv-actions .inv-save-touch{ display:inline-block; }
+html.dev-touch .inv-actions button{ min-height:40px; }
+@media (max-width:520px){
+  .inv-actions{ display:block; }
+  .inv-actions .ia-main, .inv-actions .ia-tail{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); margin:0 0 8px; }
+  .inv-actions .ia-main button, .inv-actions .ia-tail button, .inv-actions .inv-save-touch{ width:100%; padding-left:8px; padding-right:8px; }
+  .inv-actions .ia-main button:last-child:nth-child(odd){ grid-column:1 / -1; }
+}
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -18111,7 +18180,8 @@ function flash(msg){
   const warn = /^\u26A0\uFE0F?\s*/.exec(String(msg == null ? "" : msg));      /* v38: a leading warning sign is drawn, not typed */
   if(warn){ t.innerHTML = '<i class="ti rts-g rts-gn rts-g-warn rts-gl" aria-hidden="true"></i>'; t.appendChild(document.createTextNode(String(msg).slice(warn[0].length))); }
   else t.textContent = msg;
-  t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#000;color:#e8c989;padding:11px 22px;border:1px solid #d4af6a;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:200;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;";
+  t.className = "rts-flash";
+  t.style.cssText = "pointer-events:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#000;color:#e8c989;padding:11px 22px;border:1px solid #d4af6a;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:200;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;";
   document.body.appendChild(t);
   setTimeout(()=>t.remove(), 1800);
 }
@@ -19579,7 +19649,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-19-v40-material-photos";
+window.RTS_BUILD = "2026-12-20-v41-invoicing";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -33594,12 +33664,13 @@ async function sendInvoiceEmail(){
     if(data && data.error) throw new Error(data.error);
 
     // ---- 3. Auto-mark invoice as Sent (clock starts → due-date matters) ----
-    inv.status = "sent";
-    inv.updatedAt = new Date().toISOString();
+    // v41: only a draft becomes Sent. Sending a paid or part-paid invoice again leaves its status alone.
+    const wasDraft = (inv.status || "draft") === "draft";
+    if(wasDraft){ inv.status = "sent"; inv.updatedAt = new Date().toISOString(); }
     if(typeof saveEstimate === "function") saveEstimate({ silent:true });
 
     setInvoiceEmailStatus(
-      `Sent to ${recipients.join(", ")}${bccSelf?" (BCC'd to you)":""}. Invoice marked Sent.`,
+      `Sent to ${recipients.join(", ")}${bccSelf?" (BCC'd to you)":""}.${wasDraft ? " Invoice marked Sent." : ""}`,
       "success"
     );
     if(btn){ btn.textContent = "Sent ✓"; btn.disabled = true; }
@@ -34437,6 +34508,7 @@ function updateInvoiceLineItem(invId, lineId, field, value){
     if(amtField) amtField.value = (Math.round(inv.amount*100)/100).toFixed(2);
   }
   saveEstimate({ silent:true });
+  if(field === "amount") invRefreshMoney(inv);
 }
 
 /* Open the detail modal for an invoice (by id). */
@@ -34449,6 +34521,7 @@ async function openInvoiceDetail(invoiceId){
   if(heading) heading.textContent = "Invoice " + (inv.number || "—") + " — " + (inv.milestoneLabel || "");
   renderInvoiceDetail(inv);
   document.getElementById("invoiceDetailModal").classList.add("show");
+  try { document.querySelectorAll("#invoiceDetailModal .modal, #invoiceDetailBody").forEach(el => { el.scrollTop = 0; }); } catch(e){}
 }
 
 function closeInvoiceDetail(){
@@ -34519,8 +34592,8 @@ function downloadInvoiceFromPreview(){
   if(_previewInvoiceId) downloadInvoicePdf(_previewInvoiceId);
 }
 
-function renderInvoiceDetail(inv){
-  const body = document.getElementById("invoiceDetailBody");
+function renderInvoiceDetail(inv, into){
+  const body = into || document.getElementById("invoiceDetailBody");
   if(!body) return;
   const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const fmtMoneyDec = (n) => "$" + (Math.round(n*100)/100).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
@@ -34597,12 +34670,7 @@ function renderInvoiceDetail(inv){
       </div>
       <div>
         <label>Status</label>
-        ${inv.status === "paid" ? `<div class="inv-paid-status" title="Set automatically from recorded payments">Paid <span>· from payments</span></div>` : `
-        <select ${disabled} onchange="updateInvoiceField('${inv.id}','status',this.value)" title="Paid / Part-paid are set automatically when you record payments">
-          <option value="draft" ${inv.status === "draft" ? "selected" : ""}>Draft</option>
-          <option value="sent" ${inv.status === "sent" ? "selected" : ""}>Sent</option>
-          <option value="void" ${inv.status === "void" ? "selected" : ""}>Void</option>
-        </select>`}
+        ${invStatusLockHtml(inv)}
       </div>
       <div>
         <label>Issued Date</label>
@@ -34617,11 +34685,11 @@ function renderInvoiceDetail(inv){
       </div>
       <div>
         <label>Amount $ (pre-HST)${isCustom ? ` <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;">— auto from line items</span>` : ""}</label>
-        <input type="number" min="0" step="0.01" id="inv-detail-amount-field" value="${escapeHtmlAttr(inv.amount || 0)}" ${isCustom ? "readonly style=\"background:#1a1a1a;color:var(--muted);cursor:not-allowed;\"" : `${disabled} oninput="updateInvoiceAmount('${inv.id}', this.value)"`}>
+        <input type="number" min="0" step="0.01" id="inv-detail-amount-field" value="${escapeHtmlAttr(inv.amount || 0)}" ${isCustom ? "readonly style=\"background:#1a1a1a;color:var(--muted);cursor:not-allowed;\"" : `${disabled} oninput="updateInvoiceAmount('${inv.id}', this.value)" onchange="invMoneyCommitted('${inv.id}')"`}>
       </div>
       <div>
         <label>HST Rate (decimal)</label>
-        <input type="number" min="0" step="0.01" value="${escapeHtmlAttr(inv.hstRate || 0.13)}" ${disabled} oninput="updateInvoiceHstRate('${inv.id}', this.value)">
+        <input type="number" min="0" step="0.01" value="${escapeHtmlAttr(inv.hstRate || 0.13)}" ${disabled} oninput="updateInvoiceHstRate('${inv.id}', this.value)" onchange="invMoneyCommitted('${inv.id}')">
       </div>
       <div style="grid-column:span 2;">
         <label>Payments &amp; credits</label>
@@ -34644,7 +34712,7 @@ function renderInvoiceDetail(inv){
         ${(Array.isArray(inv.lineItems) ? inv.lineItems : []).map(li => `
           <div class="inv-li-row" data-li="${escapeHtmlAttr(li.id)}">
             <textarea class="inv-li-desc" rows="${Math.max(1, String(li.desc || '').split('\n').length)}" placeholder="e.g. Add island countertop — press Enter for another line" ${disabled} oninput="rtsAutoGrow(this);updateInvoiceLineItem('${inv.id}','${li.id}','desc',this.value)">${escapeHtml(li.desc || '')}</textarea>
-            <input type="number" min="0" step="0.01" placeholder="0.00" value="${escapeHtmlAttr(li.amount === 0 || li.amount ? li.amount : '')}" ${disabled} oninput="updateInvoiceLineItem('${inv.id}','${li.id}','amount',this.value)">
+            <input type="number" min="0" step="0.01" placeholder="0.00" value="${escapeHtmlAttr(li.amount === 0 || li.amount ? li.amount : '')}" ${disabled} oninput="updateInvoiceLineItem('${inv.id}','${li.id}','amount',this.value)" onchange="invMoneyCommitted('${inv.id}')">
             <button class="inv-li-del rts-act rts-del" title="Remove line" aria-label="Remove line" ${disabled} onclick="removeInvoiceLineItem('${inv.id}','${li.id}')"><i class="ti rts-g rts-g-del" aria-hidden="true"></i></button>
           </div>
         `).join("")}
@@ -34681,23 +34749,36 @@ function renderInvoiceDetail(inv){
       ` : ""}
     </div>
 
-    <div class="inv-actions">
-      <button class="primary" onclick="openEmailInvoiceModal('${inv.id}')" ${isVoid ? "disabled" : ""} title="Email the invoice PDF to the client (auto-marks Sent on success)">Send to Client</button>
-      <button onclick="previewInvoice('${inv.id}')" title="Preview the invoice exactly as the client will see it">Preview</button>
-      <button onclick="downloadInvoicePdf('${inv.id}')">Download PDF</button>
-      <button onclick="markInvoiceSent('${inv.id}')" ${inv.status === "sent" || inv.status === "paid" ? "disabled" : ""}>Mark Sent</button>
-      <button onclick="openRecordPayment('${inv.id}')" ${_bal <= 0.005 || isVoid ? "disabled" : ""}>Record Payment</button>
-      <button class="ghost" style="margin-left:auto;" onclick="voidInvoice('${inv.id}')" ${isVoid ? "disabled" : ""}>Void Invoice</button>
-      <button class="ghost danger" onclick="deleteInvoice('${inv.id}')">Delete</button>
-    </div>
+    ${invActionsHtml(inv)}
   `;
-  try { invFillThumbs(inv); invRetryUploads(inv); } catch(e){ console.warn("invoice photos:", e); }
+  if(!into){ try { invFillThumbs(inv); invRetryUploads(inv); } catch(e){ console.warn("invoice photos:", e); } }
+}
+/* v41: after an amount changes, redraw only the parts that show money and status (the box being typed in keeps the cursor). */
+function invRefreshMoney(inv){
+  const body = document.getElementById("invoiceDetailBody"), dm = document.getElementById("invoiceDetailModal");
+  if(!inv || !body || !dm || !dm.classList.contains("show") || _detailInvId !== inv.id) return;
+  const tmp = document.createElement("div");
+  try { renderInvoiceDetail(inv, tmp); } catch(e){ return; }
+  [".inv-status-lock", ".isl-note", ".inv-paybox", ".inv-totals", ".inv-proj-summary", ".inv-actions"].forEach(sel => {
+    const a = body.querySelector(sel), b = tmp.querySelector(sel);
+    if(a && b && a.innerHTML !== b.innerHTML && !a.contains(document.activeElement)) a.replaceWith(b);
+  });
+}
+/* v41: an amount box was left: the stored status follows the balance (paid only while nothing is owing). */
+function invMoneyCommitted(invId){
+  const inv = (state.invoices || []).find(x => x.id === invId);
+  if(!inv || inv.status === "void") return;
+  const was = inv.status;
+  try { syncInvoiceStatusFromPayments(inv); } catch(e){}
+  if(inv.status !== was){ inv.updatedAt = new Date().toISOString(); saveEstimate({ silent:true }); try { renderInvoicing(); } catch(e){} }
+  setTimeout(() => invRefreshMoney(inv), 350);                   // after the tap that took the cursor out of the box has been handled
 }
 
 /* Live update on any invoice field. */
 function updateInvoiceField(invId, field, value){
   const inv = (state.invoices || []).find(x => x.id === invId);
   if(!inv) return;
+  if(field === "status") return;                                 // v41: the status changes only through its own buttons
   inv[field] = value;
   if(field === "issuedDate" && inv.dueOnReceipt) inv.dueDate = value;
   inv.updatedAt = new Date().toISOString();
@@ -34718,6 +34799,7 @@ function updateInvoiceAmount(invId, value){
   const h = document.getElementById("inv-detail-hst"); if(h) h.textContent = fmtMoneyDec(inv.hstAmount);
   const t = document.getElementById("inv-detail-total"); if(t) t.textContent = fmtMoneyDec(inv.total);
   saveEstimate({ silent:true });
+  invRefreshMoney(inv);
 }
 
 function updateInvoiceHstRate(invId, value){
@@ -34728,17 +34810,77 @@ function updateInvoiceHstRate(invId, value){
   inv.hstAmount = +(inv.amount * v).toFixed(2);
   inv.total = +(inv.amount + inv.hstAmount).toFixed(2);
   inv.updatedAt = new Date().toISOString();
-  renderInvoiceDetail(inv);
   saveEstimate({ silent:true });
+  invRefreshMoney(inv);                                          // v41: only the figures are redrawn; the box keeps the cursor
 }
 
+/* ===== v41 — an invoice's status is a label; it changes only with the buttons that fit the status it is in =====
+   Stored statuses are unchanged (draft, sent, paid, void); "overdue" and "part-paid" are still worked out, never stored.
+     draft  -> sent     "Mark as Sent", or a successful "Send to Client", or a payment / credit put on it
+     sent   -> draft    "Back to Draft": only while no money or credit is on the invoice
+     sent   -> paid     by recording payments (balance reaches 0); taking a payment off moves it back
+     any    -> void     "Void Invoice" (asks first); void is final
+   Nothing here touches an invoice until one of those buttons is used. */
+function invCanGo(inv, to){
+  if(!inv) return false;
+  const st = inv.status || "draft";
+  if(st === "void") return false;
+  if(to === "sent") return st === "draft";
+  if(to === "draft") return st === "sent" && paidOnInvoice(inv) < 0.005 && creditsOnInvoice(inv) < 0.005;
+  if(to === "void") return true;
+  return false;
+}
+function invStatusNote(inv){
+  const eff = invoiceEffectiveStatus(inv), bal = invoiceBalance(inv);
+  const money = (n) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  if(eff === "void") return "Left out of every total";
+  if(eff === "paid") return "Set by the payments recorded";
+  if(eff === "partial") return money(bal) + " still to pay";
+  if(eff === "overdue") return "Was due " + (inv.dueDate || "");
+  if(eff === "sent") return inv.dueOnReceipt ? "Due upon receipt" : (inv.dueDate ? "Due " + inv.dueDate : "Waiting for payment");
+  return "Not sent yet";
+}
+function invStatusLockHtml(inv){
+  return `<div class="inv-status-lock" title="The status changes with the buttons at the bottom of this invoice">${_invPill(inv)}<i class="ti rts-g rts-gn rts-g-lock isl-key" aria-hidden="true"></i></div><div class="isl-note">${escapeHtml(invStatusNote(inv))}</div>`;
+}
+/* The buttons for the status the invoice is in. A button that does not apply is not shown at all. */
+function invActionsHtml(inv){
+  const id = escapeHtmlAttr(inv.id), st = inv.status || "draft", isVoid = st === "void";
+  const bal = invoiceBalance(inv), eff = invoiceEffectiveStatus(inv);
+  const b = [];
+  if(!isVoid) b.push(`<button class="${st === "draft" ? "primary" : ""}" onclick="openEmailInvoiceModal('${id}')" title="${st === "draft" ? "Email the invoice PDF to the client. It is marked Sent when the email goes out." : "Email the invoice PDF to the client again"}">${st === "draft" ? "Send to Client" : eff === "paid" ? "Send Copy" : "Send Again"}</button>`);
+  if(invCanGo(inv, "sent")) b.push(`<button onclick="markInvoiceSent('${id}')" title="You gave it to the client another way: mark it Sent without emailing it">Mark as Sent</button>`);
+  if(!isVoid && bal > 0.005) b.push(`<button class="${st !== "draft" ? "primary" : ""}" onclick="openRecordPayment('${id}')">Record Payment</button>`);
+  b.push(`<button onclick="previewInvoice('${id}')" title="Preview the invoice exactly as the client will see it">Preview</button>`);
+  b.push(`<button onclick="downloadInvoicePdf('${id}')">Download PDF</button>`);
+  if(invCanGo(inv, "draft")) b.push(`<button onclick="invBackToDraft('${id}')" title="Marked Sent by mistake? Move it back to Draft.">Back to Draft</button>`);
+  const tail = [];
+  if(invCanGo(inv, "void")) tail.push(`<button class="ghost" onclick="voidInvoice('${id}')">Void Invoice</button>`);
+  tail.push(`<button class="ghost danger" onclick="deleteInvoice('${id}')">Delete</button>`);
+  return `<div class="inv-actions" data-status="${escapeHtmlAttr(st)}"><div class="ia-main">${b.join("")}</div><div class="ia-tail">${tail.join("")}</div><button class="primary inv-save-touch" onclick="saveAndCloseInvoiceDetail()">Save &amp; Close</button></div>`;
+}
+function invAfterStatusChange(inv, msg){
+  saveEstimate({ silent:true });
+  const dm = document.getElementById("invoiceDetailModal");
+  if(dm && dm.classList.contains("show") && _detailInvId === inv.id) renderInvoiceDetail(inv);
+  try { renderInvoicing(); } catch(e){}
+  if(msg){ try { flash(msg); } catch(e){} }
+}
+async function invBackToDraft(invId){
+  const inv = _invList().find(x => x.id === invId);
+  if(!inv || !invCanGo(inv, "draft")) return;
+  if(!(await brandedConfirm("Move " + (inv.number || "this invoice") + " back to Draft? Use this when it was marked Sent by mistake. Nothing else on the invoice changes.", { confirmLabel:"Back to Draft" }))) return;
+  if(!invCanGo(inv, "draft")) return;
+  inv.status = "draft";
+  inv.updatedAt = new Date().toISOString();
+  invAfterStatusChange(inv, (inv.number || "Invoice") + " is a draft again");
+}
 function markInvoiceSent(invId){
   const inv = (state.invoices || []).find(x => x.id === invId);
-  if(!inv) return;
+  if(!inv || !invCanGo(inv, "sent")) return;                    // v41: from Draft only (a void invoice stays void)
   inv.status = "sent";
   inv.updatedAt = new Date().toISOString();
-  saveEstimate({ silent:true });
-  renderInvoiceDetail(inv);
+  invAfterStatusChange(inv, (inv.number || "Invoice") + " marked as Sent");
 }
 
 function markInvoicePaid(invId){
@@ -42285,6 +42427,83 @@ async function rcRestore(){
   return RC_KEEP.restoring;
 }
 
+</script>
+<script id="v41-frame">
+/* ===== v41 — touch screens: no stuck highlight, and windows that follow the visible screen =====
+   rtsNoStickyHover: on a touch screen the browser keeps a button's "mouse over" look after a tap, until the next tap
+   somewhere else. A tapped button therefore looked selected, and looked un-selected again with the next tap, whatever it
+   had actually done. Where the device has no mouse, every "mouse over" style rule is taken out when the app starts
+   (and again for any style added later). A computer, or a tablet with a mouse, keeps them all.
+   rtsViewportWatch: tells the style sheet how tall the visible part of the screen is and where it starts, so a window
+   covers exactly that part: with the keyboard up, with the browser bars showing or hidden, after turning the phone. */
+(function(){
+  function noHover(){ try { return window.matchMedia && matchMedia("(hover: none)").matches; } catch(e){ return false; } }
+  function scrubRules(list){
+    let n = 0;
+    for(let i = list.length - 1; i >= 0; i--){
+      const r = list[i];
+      try {
+        if(r.cssRules && r.cssRules.length && r.type !== 1){ n += scrubRules(r.cssRules); continue; }     // @media, @supports …
+        const sel = r.selectorText;
+        if(!sel || sel.indexOf(":hover") < 0) continue;
+        const keep = sel.split(",").map(x => x.trim()).filter(x => x.indexOf(":hover") < 0);
+        if(keep.length) r.selectorText = keep.join(", ");
+        else if(r.parentRule) r.parentRule.deleteRule(i);
+        else r.parentStyleSheet.deleteRule(i);
+        n++;
+      } catch(e){}
+    }
+    return n;
+  }
+  function rtsNoStickyHover(){
+    if(!noHover()) return 0;
+    let n = 0;
+    Array.prototype.forEach.call(document.styleSheets, sh => { try { if(sh.cssRules) n += scrubRules(sh.cssRules); } catch(e){} });
+    return n;
+  }
+  window.rtsNoStickyHover = rtsNoStickyHover;
+  try {
+    rtsNoStickyHover();
+    document.addEventListener("DOMContentLoaded", rtsNoStickyHover);
+    window.addEventListener("load", () => { rtsNoStickyHover(); setTimeout(rtsNoStickyHover, 1500); });
+    if(window.MutationObserver){
+      let t = 0;
+      new MutationObserver(ms => { if(ms.some(m => Array.prototype.some.call(m.addedNodes, x => x.nodeName === "STYLE" || x.nodeName === "LINK"))){ clearTimeout(t); t = setTimeout(rtsNoStickyHover, 50); } })
+        .observe(document.documentElement, { childList:true, subtree:true });
+    }
+  } catch(e){}
+
+  function rtsViewportWatch(){
+    const vv = window.visualViewport, h = document.documentElement;
+    if(!vv || typeof vv.height !== "number") return;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      if(!h.classList.contains("dev-touch")){ h.classList.remove("vv-on"); return; }
+      if(Math.abs((vv.scale || 1) - 1) > 0.01 || !(vv.height >= 100)) return;          // zoomed in with two fingers, or a nonsense size: leave things as they are
+      const top = Math.max(0, vv.offsetTop || 0), ht = vv.height;
+      h.style.setProperty("--vv-h", (Math.round(ht * 100) / 100) + "px");
+      h.style.setProperty("--vv-top", (Math.round(top * 100) / 100) + "px");
+      h.classList.add("vv-on");
+      // the box being typed in stays in view inside its window
+      const a = document.activeElement;
+      if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest(".modal-bg")){
+        const r = a.getBoundingClientRect();
+        if(r.top < top + 56 || r.bottom > top + ht - 8){ try { a.scrollIntoView({ block:"center" }); } catch(e){} }
+      }
+    };
+    const soon = () => { if(!raf) raf = requestAnimationFrame(apply); };
+    window.rtsViewportApply = apply;
+    vv.addEventListener("resize", soon); vv.addEventListener("scroll", soon);
+    window.addEventListener("resize", soon);
+    window.addEventListener("orientationchange", () => { soon(); setTimeout(apply, 300); setTimeout(apply, 900); });
+    window.addEventListener("pageshow", soon);
+    document.addEventListener("focusin", () => setTimeout(apply, 250), true);
+    document.addEventListener("focusout", () => setTimeout(apply, 120), true);
+    apply();
+  }
+  try { rtsViewportWatch(); } catch(e){}
+})();
 </script>
 <!-- Pre-Listing Packages tool — its own file. Add ?pl=test to the URL to load
      packages/prelisting-test.js instead (test changes without affecting users). -->
