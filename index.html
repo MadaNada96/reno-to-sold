@@ -6518,6 +6518,154 @@ html.dev-touch .inv-actions button{ min-height:40px; }
   .inv-actions .ia-main button:last-child:nth-child(odd){ grid-column:1 / -1; }
 }
 </style>
+<style id="v42-css">
+/* ====================================================================================================================
+   v42 MATERIALS
+   Groups and categories are blocks like the home page's (black, a fine gold edge, a soft glow, a symbol with a short
+   name under it). Lists are small cards, several to a row on every screen. The tile supplier's catalogue has its own
+   compact cards, one row of filters, and a window for a single tile.
+   ==================================================================================================================== */
+.mb-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:12px; margin:2px 0 8px; }
+.mb{ position:relative; min-width:0; min-height:0; padding:0 3px; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center; text-align:center;
+  aspect-ratio:1 / 1.06; border-radius:18px; border:1px solid transparent; background:var(--lux-fill), var(--lux-rim); box-shadow:var(--lux-glow);
+  color:var(--gold-bright); font-family:inherit; cursor:pointer; letter-spacing:0; -webkit-tap-highlight-color:transparent; transition:box-shadow .18s ease, transform .12s ease; }
+.mb:hover{ background:var(--lux-fill), var(--lux-rim); border-color:transparent; color:var(--gold-bright); }
+@media (hover:hover){ .mb:hover{ background:var(--lux-fill), var(--lux-rim-hi); box-shadow:var(--lux-glow-hi); transform:translateY(-1px); } }
+.mb:active{ background:var(--lux-fill), var(--lux-rim-hi); box-shadow:var(--lux-glow-hi); transform:scale(.97); }
+.mb:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+.mb .mb-sym{ display:block; flex:0 0 auto; width:38%; min-width:28px; max-width:44px; }
+.mb .mb-sym svg{ display:block; width:100%; height:auto; }
+.mb .mb-name{ display:block; max-width:100%; font-size:11px; font-weight:600; line-height:1.25; letter-spacing:.01em; color:#bdb8a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:547px){ .mb-grid{ gap:10px; } .mb{ border-radius:16px; gap:7px; } .mb .mb-name{ font-size:10.5px; letter-spacing:0; } }
+@media (max-width:383px){ .mb-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (min-width:548px) and (max-width:780px){ .mb-grid{ grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; } }     /* a phone on its side: the six groups in one row */
+@media (max-height:480px) and (orientation:landscape){
+  #view-materials .mat-header{ margin-bottom:8px; }
+  #view-materials .mat-header-eyebrow, #view-materials .mat-header-sub{ display:none; }
+  #view-materials .mat-breadcrumb{ margin-bottom:8px; }
+}
+
+/* the line under the blocks: who the supplier is, how many, when it was last checked */
+.mt-note{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin:14px 0 2px; padding:10px 12px; border:1px solid var(--lux-rule); border-radius:12px; background:#000; font-size:11.5px; color:var(--muted); line-height:1.45; }
+.mt-note b{ color:var(--ink); font-weight:600; }
+.mt-note .mt-note-tx{ flex:1 1 220px; min-width:0; }
+.mt-note button{ flex:0 0 auto; height:30px; padding:0 12px; border-radius:999px; font-size:11.5px; }
+.mt-note.warn{ border-color:rgba(255,170,90,.45); color:#e9c9a4; }
+
+/* a phone: the heading takes less of the screen, so the blocks and lists start higher */
+@media (max-width:547px){
+  #view-materials .mat-header{ gap:10px; margin-bottom:10px; }
+  #view-materials .mat-header-eyebrow{ display:none; }
+  #view-materials .mat-header-title{ font-size:19px; }
+  #view-materials .mat-header-sub{ font-size:11.5px; margin-top:2px; }
+  #view-materials .mat-breadcrumb{ margin-bottom:10px; }
+}
+/* the price-list catalogue: the same cards, smaller, so several fit in a row on a phone */
+#view-materials .mat-grid{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+#view-materials .mat-tile-body{ padding:9px 10px 11px; gap:2px; }
+#view-materials .mat-tile-eyebrow{ font-size:8.5px; letter-spacing:.14em; }
+#view-materials .mat-tile-name{ font-size:12.5px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#view-materials .mat-tile-sub{ font-size:10.5px; margin-top:1px; }
+#view-materials .mat-tile-size-badge{ padding:5px 8px; font-size:11px; }
+#view-materials .mat-tile-style-badge{ top:7px; left:7px; padding:4px 7px; font-size:9.5px; letter-spacing:.1em; max-width:calc(100% - 14px); }
+@media (max-width:383px){ #view-materials .mat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.mat-sec{ font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:16px 0 10px; }
+.mat-sec:first-child{ margin-top:2px; }
+
+/* tiles: one row of filters */
+.mt-bar{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.mt-bar::-webkit-scrollbar{ display:none; }
+.mt-f{ flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 13px; border-radius:999px; border:1px solid #2a2a30; background:#121216; color:#b9b3a4; font-size:12px; font-weight:500; letter-spacing:.01em; white-space:nowrap; }
+.mt-f:hover{ background:#121216; border-color:#5a5446; color:#e8c989; }
+.mt-f.on{ border-color:var(--gold); color:var(--gold-bright); background:rgba(212,175,106,.09); }
+.mt-f.open{ border-color:var(--gold-bright); color:var(--gold-bright); }
+.mt-f .car{ width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid currentColor; opacity:.75; transition:transform .15s; }
+.mt-f.open .car{ transform:rotate(180deg); }
+.mt-f.clr{ border-color:transparent; background:transparent; color:var(--muted); padding:0 6px; }
+@media (max-width:430px){ .mt-bar{ gap:6px; } .mt-f{ height:32px; padding:0 10px; gap:5px; font-size:11.5px; letter-spacing:0; } .mt-f .car{ border-left-width:3.5px; border-right-width:3.5px; border-top-width:4.5px; } }
+.mt-opts{ display:flex; flex-wrap:wrap; gap:6px; padding:10px; margin:0 0 10px; border:1px solid var(--lux-rule); border-radius:12px; background:#000; max-height:176px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.mt-o{ height:30px; padding:0 11px; border-radius:999px; border:1px solid #2a2a30; background:#121216; color:#b9b3a4; font-size:11.5px; font-weight:500; white-space:nowrap; letter-spacing:0; }
+.mt-o:hover{ background:#121216; border-color:#5a5446; color:#e8c989; }
+.mt-o small{ color:#6f6a5f; margin-left:5px; font-size:10px; font-variant-numeric:tabular-nums; }
+.mt-o.on{ border-color:var(--gold); color:var(--gold-bright); background:rgba(212,175,106,.09); }
+.mt-o i.sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; border:1px solid rgba(255,255,255,.18); }
+.mt-count{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; font-size:11px; color:var(--muted); margin:0 0 10px; }
+.mt-count .k{ display:inline-flex; align-items:center; gap:5px; }
+.mt-count .k i{ width:8px; height:8px; border-radius:50%; background:#57d08a; display:inline-block; }
+
+/* tiles: the cards */
+.mt-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; }
+@media (max-width:383px){ .mt-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; } }
+@media (max-width:359px){ .mt-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } }   /* a narrow phone, or an iPhone set to larger text: three across would cut the size and finish */
+.mt-card{ position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; min-width:0; padding:0; border:1px solid #23232a; border-radius:12px; overflow:hidden;
+  background:#0f0f13; text-align:left; color:var(--ink); font-family:inherit; letter-spacing:0; -webkit-tap-highlight-color:transparent; transition:border-color .15s; }
+.mt-card:hover{ background:#0f0f13; border-color:#5a5446; color:var(--ink); }
+.mt-card:active{ border-color:var(--gold); }
+.mt-im{ display:block; position:relative; flex:0 0 auto; aspect-ratio:1 / 1; background:#1c1c22; overflow:hidden; }
+.mt-im img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+/* the name gets up to three lines (two cut four names in ten on a phone); size and price sit at the foot, level across a row */
+.mt-nm{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:7px 8px 0; font-size:11px; font-weight:600; line-height:1.3; min-height:2.6em; }
+.mt-sp{ display:block; margin-top:auto; padding:3px 8px 0; font-size:10px; color:#8a8579; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mt-sub{ display:block; padding:2px 8px 8px; font-size:10.5px; color:#8a8579; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+.mt-sub b{ color:var(--gold-bright); font-weight:600; }
+.mt-dot{ position:absolute; top:6px; left:6px; width:8px; height:8px; border-radius:50%; background:#57d08a; box-shadow:0 0 0 2px rgba(0,0,0,.6); }
+.mt-more{ display:block; margin:14px auto 4px; }
+.mt-wait{ text-align:center; padding:40px 16px; color:var(--muted); font-size:12.5px; }
+
+/* one tile, in a window */
+.mt-modal{ max-width:780px; }
+.mt-d{ display:grid; grid-template-columns:minmax(200px, 300px) minmax(0, 1fr); grid-template-areas:"im head" "im rest"; grid-template-rows:auto 1fr; gap:14px 20px; align-items:start; }
+.mt-d-im{ grid-area:im; position:relative; display:block; width:100%; padding:0; aspect-ratio:1 / 1; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#1c1c22; cursor:zoom-in; }
+.mt-d-im:hover{ border-color:var(--line); background:#1c1c22; }
+.mt-d.big .mt-d-im{ cursor:zoom-out; }
+.mt-d-im img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.mt-d-head{ grid-area:head; min-width:0; }
+.mt-d-rest{ grid-area:rest; min-width:0; }
+.mt-d.big{ grid-template-columns:minmax(0, 1fr); grid-template-areas:"im" "head" "rest"; grid-template-rows:auto; }
+.mt-d.big .mt-d-im{ max-width:560px; margin:0 auto; }
+.mt-d-cat{ font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:800; }
+.mt-d-name{ font-size:17px; font-weight:700; line-height:1.3; margin:5px 0 8px; color:var(--ink); letter-spacing:.01em; overflow-wrap:anywhere; }
+.mt-d-tags{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.mt-tag{ display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 9px; border-radius:999px; border:1px solid #2a2a30; font-size:10.5px; color:#b9b3a4; white-space:nowrap; }
+.mt-tag.in{ border-color:rgba(87,208,138,.5); color:#8fe3b3; }
+.mt-tag.in i{ width:7px; height:7px; border-radius:50%; background:#57d08a; }
+.mt-tag.sale{ border-color:rgba(212,175,106,.5); color:var(--gold-bright); }
+.mt-d-price{ font-size:13px; color:var(--muted); margin:0; line-height:1.5; }
+.mt-d-price b{ font-size:22px; color:var(--gold-bright); font-weight:700; font-variant-numeric:tabular-nums; }
+.mt-d-price s{ color:#6f6a5f; margin-left:6px; }
+.mt-d .mat-spec-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; margin:0 0 14px; }
+.mt-calc{ border:1px solid var(--lux-rule); border-radius:12px; background:#000; padding:11px 12px; margin:0 0 14px; }
+.mt-calc label{ display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:0 0 7px; }
+.mt-calc .row{ display:flex; align-items:center; gap:8px; }
+.mt-calc input{ width:110px; height:38px; padding:0 10px; border-radius:8px; border:1px solid var(--line-strong); background:#0d0d11; color:var(--ink); font:inherit; font-size:16px; }
+.mt-calc input:focus{ outline:none; border-color:var(--gold); }
+.mt-calc .u{ font-size:12px; color:var(--muted); }
+.mt-calc .out{ margin-top:9px; font-size:12.5px; color:var(--ink); line-height:1.5; min-height:1.5em; }
+.mt-calc .out small{ display:block; color:var(--muted); font-size:11px; }
+.mt-d-acts{ display:flex; flex-wrap:wrap; gap:8px; }
+.mt-d-acts .mat-supplier-link{ margin:0; }
+.mt-d-foot{ font-size:10.5px; color:#6f6a5f; margin-top:12px; line-height:1.5; }
+/* a phone: the photo sits small beside the name; everything else runs the full width under it */
+@media (max-width:640px){
+  .mt-d{ grid-template-columns:104px minmax(0, 1fr); grid-template-areas:"im head" "rest rest"; grid-template-rows:auto auto; gap:12px 14px; }
+  .mt-d-name{ font-size:15px; margin:4px 0 7px; } .mt-d-price b{ font-size:19px; }
+}
+@media (max-height:480px) and (orientation:landscape){ .mt-d{ grid-template-columns:minmax(120px, 190px) minmax(0,1fr); grid-template-areas:"im head" "im rest"; gap:10px 16px; } }
+
+/* Studio: the supplier's tiles in the picker */
+.st-tile .im.sq{ aspect-ratio:1 / 1; }
+.st-tiles.tsq{ grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
+.st-tiles.tsq .st-tile b{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; white-space:normal; text-overflow:clip; margin:6px 7px 0; padding:0; font-size:11px; line-height:1.3; min-height:2.6em; }
+.st-tiles.tsq .st-tile small{ margin-top:auto; padding:3px 7px 7px; }
+.st-tmore{ display:block; margin:12px auto 0; }
+
+/* v42: the section editor (estimates) waits off screen on the right. Its shadow reached about 60px back into every screen,
+   so anything light near the right edge (tile photos, white paper) looked grey there. The shadow now belongs to the open panel only. */
+.blk-panel{ box-shadow:none; transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease; }
+.blk-panel.show{ box-shadow:-20px 0 40px rgba(0,0,0,.5); }
+/* the same for the menu, which waits off screen on the left on a phone (its shadow reached about 12px into the screen) */
+@media (max-width:900px){ .app-sidebar:not(.show-mobile){ box-shadow:none; } }
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -6996,7 +7144,7 @@ html.dev-touch .inv-actions button{ min-height:40px; }
           <div class="mat-header-text">
             <div class="mat-header-eyebrow">Internal supplier catalog</div>
             <h2 class="mat-header-title" id="matHeaderTitle">Materials</h2>
-            <div class="mat-header-sub" id="matHeaderSub">Browse pricing from your suppliers. Push results to Internal Mode.</div>
+            <div class="mat-header-sub" id="matHeaderSub">Pick a category, or search everything.</div>
             <div class="mat-photo-note" id="matPhotoNote" role="status" hidden></div>
           </div>
           <div class="mat-header-actions">
@@ -7007,7 +7155,7 @@ html.dev-touch .inv-actions button{ min-height:40px; }
               Import PDF
             </button>
             <input type="file" id="matImportFile" accept="application/pdf" style="display:none;" onchange="MAT.onImportFileSelected(event)">
-            <input type="search" id="matSearch" class="mat-search" placeholder="Search categories, collections, or colors…" oninput="MAT.onSearch(this.value)">
+            <input type="search" id="matSearch" class="mat-search" placeholder="Search all materials…" autocomplete="off" oninput="MAT.onSearch(this.value)">
           </div>
         </div>
         <div id="matBreadcrumb" class="mat-breadcrumb"></div>
@@ -14021,6 +14169,7 @@ async function rtsSystemCheck(){
       return navigator.onLine ? "online · signed in" : "offline — will sync when back online";
     });
     if(typeof MATP !== "undefined" && (isAdmin() || isStaff())) await check("Material photos", () => MATP.health());   // v40
+    if(typeof MATT !== "undefined" && (isAdmin() || isStaff())) await check("Tile supplier", () => MATT.health());      // v42
   } finally { if(sample) swapOut(); }
   paint(true);
 }
@@ -19649,7 +19798,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-20-v41-invoicing";
+window.RTS_BUILD = "2026-12-20-v42-materials";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -39423,7 +39572,7 @@ async function cptSignedPdf(pid){
    ====================================================================== */
 const ST = { on: false, view: "home", ready: false, booting: null, cfg: null, byId: new Map(), cat: {}, styles: [], status: null,
   list: [], listAt: 0, row: null, d: null, si: 0, zone: null, tab: "design", kind: {},
-  f: { fam: "trend", q: "", ftype: "", fshade: "", stype: "", sshade: "" },
+  f: { fam: "trend", q: "", ftype: "", fshade: "", stype: "", sshade: "", ttype: "", tlook: "", tshade: "", tq: "", tstd: false, tn: 60 },
   img: {}, imgP: {}, busy: null, sl: 0.5, hot: true, saveT: null, saving: false, dirty: false, saveErr: false,
   scope: null, place: null, pushed: false, obs: null, trend: [], ask: "", askFrom: "look" };
 const ST_BUCKET = "studio";
@@ -39511,10 +39660,10 @@ async function stBoot(){
   if(ST.booting) return ST.booting;
   ST.booting = (async () => {
     let cache = null; try { cache = await stIdb("get", "catalog"); } catch(e){}
-    let r = await restFetch("rpc/studio_bootstrap", { method: "POST", body: { have: (cache && cache.v) || null } });
+    let r = await restFetch("rpc/studio_bootstrap", { method: "POST", body: { have: "t2:" + ((cache && cache.v) || "") } });   // v42: "t2:" = send the supplier's tiles too
     let items = r && r.items;
     if(!items && cache && Array.isArray(cache.items)) items = cache.items;
-    if(!items){ r = await restFetch("rpc/studio_bootstrap", { method: "POST", body: { have: null } }); items = (r && r.items) || []; }
+    if(!items){ r = await restFetch("rpc/studio_bootstrap", { method: "POST", body: { have: "t2:" } }); items = (r && r.items) || []; }
     if(r && r.items) stIdb("put", "catalog", { v: r.v, items: r.items }).catch(() => {});
     ST.cfg = (r && r.config) || { zones: {}, order: [], rooms: {}, generic: [], sets: {}, kinds: {} };
     ST.styles = (r && r.styles) || [];
@@ -39526,12 +39675,18 @@ async function stBoot(){
 }
 function stIndex(rows){
   ST.byId = new Map(); ST.cat = { paint: [], floor: [], slab: [] };
+  const tz = Object.keys((ST.cfg && ST.cfg.zones) || {}).filter(t => ((ST.cfg.zones[t] || {}).kinds || []).includes("tile"));   // v42: the areas that take tile
   for(const a of rows || []){
     const it = { id: a[0], kind: a[1], supplier: a[2] || "", collection: a[3] || "", name: a[4] || "", code: a[5] || "", type: a[6] || "", family: a[7] || "", hex: a[8] || "", img: a[9] || "", attrs: a[10] || {} };
     if(it.kind === "paint"){ const c = stHsl(it.hex); it.fam = stPaintFam(c); it.l = c.l; }
+    else if(it.kind === "tile"){                                              // v42: a tile from the supplier's catalogue; a wall tile is not offered for floors
+      it.sup = true; it.name = it.name.replace(/\s+(final sale|clearance)$/i, "").replace(/^\(expect breakage\)\s*/i, "").replace(/^\d+(?:\.\d+)?\s*mm\s*x\s*(?=\d)/i, "");
+      if(it.attrs.form === "ledger") it.uses = tz.filter(t => t !== "floor" && t !== "shower"); else if(it.attrs.use === "wall") it.uses = tz.filter(t => t !== "floor");
+    }
     ST.byId.set(it.id, it); (ST.cat[it.kind] || (ST.cat[it.kind] = [])).push(it);
   }
   ST.cat.paint.sort((a, b) => b.l - a.l);
+  if(ST.cat.tile) ST.cat.tile.sort((a, b) => ((!a.collection) - (!b.collection)) || a.collection.localeCompare(b.collection) || a.name.localeCompare(b.name));   // v42: a collection's tiles together
   for(const g of (ST.cfg.generic || [])){
     const it = Object.assign({ supplier: "", collection: "", code: "", type: "", img: "", attrs: {} }, g);
     ST.byId.set(it.id, it); (ST.cat[it.kind] || (ST.cat[it.kind] = [])).push(it);
@@ -39561,6 +39716,17 @@ function stThumb(it, w){
   if(/cdn\.shopify\.com|\/cdn\/shop\//.test(it.img)) return it.img + (it.img.includes("?") ? "&" : "?") + "width=" + (w || 240);
   return it.img;
 }
+/* v42: the tile supplier's catalogue in Studio (kind "tile", ids "tsh:<product>"). The picture shown is the supplier's;
+   when it will not load, our own stored copy stands in. */
+const ST_TILE_TYPES = [["porcelain", "Porcelain"], ["ceramic", "Ceramic"], ["stone", "Stone"], ["glass", "Glass"], ["mosaic", "Mosaic"], ["slab", "Slab"], ["ledger", "Ledgestone"]];
+const ST_TILE_LOOKS = [["marble", "Marble"], ["cement", "Cement"], ["wood", "Wood"], ["stone", "Stone"], ["subway", "Subway"], ["pattern", "Pattern"]];
+function stTileText(it){ return it._q || (it._q = [it.name, it.collection, it.code, it.attrs.size, it.attrs.look, it.attrs.fin, it.attrs.col, it.attrs.shape, it.type].join(" ").toLowerCase()); }
+function stTileOwn(it){ return SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/public/material-photos/tiles/" + encodeURIComponent(String(it.id).replace(/^tsh:/, "")) + ".jpg"; }
+function stTileImgFail(im){ const own = im.getAttribute("data-own"); if(own && im.getAttribute("src") !== own){ im.removeAttribute("data-own"); im.src = own; } else im.remove(); }
+function stTileShort(it){ if(it._s) return it._s;
+  let s = String(it.name); const fin = it.attrs.fin;
+  if(fin){ const i = s.toLowerCase().indexOf(String(fin).toLowerCase()); if(i > 0 && /\s/.test(s[i - 1]) && (i + fin.length === s.length || /\s/.test(s[i + fin.length]))) s = s.slice(0, i) + s.slice(i + fin.length); }   // the finish is on the line under the name
+  return (it._s = s.replace(/\b(glazed|unglazed|rectified|colorsync|colou?r body|full body)\b/gi, " ").replace(/\b(porcelain|ceramic|natural stone)\b/gi, " ").replace(/\b(wall tiles?|floor tiles?|tiles?)\b/gi, " ").replace(/\s+/g, " ").trim() || it.name); }
 function stZoneCfg(z){ return (z && ST.cfg.zones[z.type]) || null; }
 function stOpts(z){ const zc = stZoneCfg(z); return zc ? (zc.opts || []).map(o => typeof o === "string" ? (ST.cfg.sets || {})[o.replace(/^@/, "")] : o).filter(Boolean) : []; }
 function stKindItems(z, kind){
@@ -39900,6 +40066,7 @@ function stSub(it){
   if(it.kind === "paint") return [it.supplier, it.code].filter(Boolean).join(" · ");
   if(it.kind === "floor") return [it.supplier, it.collection].filter(Boolean).join(" · ");
   if(it.kind === "slab") return [it.supplier, it.type ? it.type.charAt(0).toUpperCase() + it.type.slice(1) : ""].filter(Boolean).join(" · ");
+  if(it.kind === "tile" && it.sup) return [it.supplier, it.attrs.size, it.attrs.fin ? it.attrs.fin.charAt(0).toUpperCase() + it.attrs.fin.slice(1) : ""].filter(Boolean).join(" · ");
   return it.note || (ST.cfg.kinds || {})[it.kind] || "";
 }
 
@@ -40259,6 +40426,12 @@ function stRFilt(){
   } else if(k === "slab"){
     const ct = z.type === "backsplash" && sp ? (sp.sel.countertop || {}).item : null, same = ct && (sp.sel[z.id] || {}).item === ct;
     h = `<div class="st-eyebrow">The Stone Depot${ct && stItem(ct) && stItem(ct).kind === "slab" && !same ? `<button class="st-link" data-a="matchCounter"><i class="ti ti-copy" aria-hidden="true"></i>Match countertop</button>` : ""}</div><div class="st-chips">${chips(ST_SLAB_TYPES, ST.f.stype, "stype")}${chips(ST_SHADES, ST.f.sshade, "sshade")}</div>`;
+  } else if(k === "tile" && stKindItems(z, "tile").some(it => it.sup)){              // v42: the supplier's tiles, or the standard looks
+    const sup = stKindItems(z, "tile").filter(it => it.sup), has = (list, f) => list.filter(x => sup.some(it => f(it) === x[0]));
+    h = ST.f.tstd
+      ? `<div class="st-eyebrow">Standard looks<button class="st-link" data-a="tstd">The Tile Shoppe</button></div>`
+      : `<div class="st-eyebrow">The Tile Shoppe<button class="st-link" data-a="tstd">Standard looks</button></div><div class="st-search"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-i="tq" placeholder="Search name, size or code" value="${stEsc(ST.f.tq)}" aria-label="Search tiles" autocomplete="off"></div>
+      <div class="st-chips">${chips([["", "All"]].concat(has(ST_TILE_TYPES, it => it.type)), ST.f.ttype, "ttype")}</div><div class="st-chips">${chips(has(ST_TILE_LOOKS, it => it.attrs.look), ST.f.tlook, "tlook")}${chips(ST_SHADES, ST.f.tshade, "tshade")}</div>`;
   } else if(k) h = `<div class="st-eyebrow">${stEsc((ST.cfg.kinds || {})[k] || "Options")}</div>`;
   el.innerHTML = h;
 }
@@ -40272,6 +40445,13 @@ function stPalItems(z, k){
     list = list.filter(it => (!ST.f.ftype || it.type === ST.f.ftype) && (!ST.f.fshade || it.family === ST.f.fshade));
   } else if(k === "slab"){
     list = list.filter(it => (!ST.f.stype || it.type === ST.f.stype) && (!ST.f.sshade || it.family === ST.f.sshade));
+  } else if(k === "tile"){                                                         // v42
+    const sup = list.filter(it => it.sup);
+    if(!sup.length || ST.f.tstd) list = list.filter(it => !it.sup);
+    else {
+      const q = ST.f.tq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      list = sup.filter(it => (!ST.f.ttype || it.type === ST.f.ttype) && (!ST.f.tlook || it.attrs.look === ST.f.tlook) && (!ST.f.tshade || it.family === ST.f.tshade) && (!q.length || q.every(w => stTileText(it).includes(w))));
+    }
   }
   return list;
 }
@@ -40281,6 +40461,11 @@ function stRPal(){
   const list = stPalItems(z, k), cur = (sp.sel[z.id] || {}).item;
   if(!list.length){ el.innerHTML = `<div class="st-empty">${k === "paint" && ST.f.q ? "No colour matches that search." : "Nothing matches those filters."}</div>`; return; }
   if(k === "paint") el.innerHTML = `<div class="st-sws">${list.map(it => `<button class="st-sw${it.id === cur ? " on" : ""}" style="background:${stHex(it)}" data-a="item" data-id="${stEsc(it.id)}" title="${stEsc(it.name + " " + it.code)}" aria-label="${stEsc(it.name)}"></button>`).join("")}</div>`;
+  else if(k === "tile" && list[0].sup){                                             // v42: the supplier's tiles, a page at a time
+    const n = Math.min(list.length, ST.f.tn || 60);
+    el.innerHTML = `<div class="st-tiles tsq">${list.slice(0, n).map(it => `<button class="st-tile${it.id === cur ? " on" : ""}" data-a="item" data-id="${stEsc(it.id)}" title="${stEsc(it.name)}"><span class="im sq" style="background:${stHex(it)}">${it.img ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${stEsc(stThumb(it, 260))}" data-own="${stEsc(stTileOwn(it))}" onerror="stTileImgFail(this)">` : ""}</span><b>${stEsc(stTileShort(it))}</b><small>${stEsc([it.attrs.size, it.attrs.fin ? it.attrs.fin.charAt(0).toUpperCase() + it.attrs.fin.slice(1) : ""].filter(Boolean).join(" · ") || " ")}</small></button>`).join("")}</div>`
+      + (list.length > n ? `<button class="st-btn sm ghost st-tmore" data-a="tmore">Show more (${list.length - n} left)</button>` : "");
+  }
   else if(k === "floor" || k === "slab") el.innerHTML = `<div class="st-tiles">${list.map(it => `<button class="st-tile${it.id === cur ? " on" : ""}" data-a="item" data-id="${stEsc(it.id)}"><span class="im" style="background:${stHex(it)}">${it.img ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${stEsc(stThumb(it, 260))}" onerror="this.remove()">` : ""}</span><b>${stEsc(it.name)}</b><small>${stEsc(k === "floor" ? it.collection : (it.type || ""))}</small></button>`).join("")}</div>`;
   else el.innerHTML = `<div class="st-gens">${list.map(it => `<button class="st-gen${it.id === cur ? " on" : ""}" data-a="item" data-id="${stEsc(it.id)}"><i style="background:${stHex(it)}"></i><span>${stEsc(it.name)}</span></button>`).join("")}</div>`;
 }
@@ -40400,6 +40585,7 @@ function stOnInput(e){
   const sp = stSpace();
   if(el.dataset.i === "notes" && sp){ sp.notes = el.value.slice(0, 300); stSaveSoon(); }
   if(el.dataset.i === "ask"){ ST.ask = el.value.slice(0, 600); stAskSync(); }
+  if(el.dataset.i === "tq"){ ST.f.tq = el.value; ST.f.tn = 60; clearTimeout(ST.qT); ST.qT = setTimeout(stRPal, 140); }
   if(el.dataset.i === "q"){ ST.f.q = el.value; clearTimeout(ST.qT); ST.qT = setTimeout(() => { stRPal(); const f = stEl("stFilt"); if(f) f.querySelectorAll('[data-a="fam"]').forEach(b => b.classList.toggle("on", !ST.f.q && b.dataset.v === ST.f.fam)); }, 140); }
 }
 function stOnChange(e){
@@ -40460,6 +40646,11 @@ const ST_ACT = {
   fshade: (el) => { ST.f.fshade = ST.f.fshade === el.dataset.v ? "" : el.dataset.v; stRFilt(); stRPal(); },
   stype: (el) => { ST.f.stype = el.dataset.v; stRFilt(); stRPal(); },
   sshade: (el) => { ST.f.sshade = ST.f.sshade === el.dataset.v ? "" : el.dataset.v; stRFilt(); stRPal(); },
+  ttype: (el) => { ST.f.ttype = el.dataset.v; ST.f.tn = 60; stRFilt(); stRPal(); },                                                       // v42: the supplier's tiles
+  tlook: (el) => { ST.f.tlook = ST.f.tlook === el.dataset.v ? "" : el.dataset.v; ST.f.tn = 60; stRFilt(); stRPal(); },
+  tshade: (el) => { ST.f.tshade = ST.f.tshade === el.dataset.v ? "" : el.dataset.v; ST.f.tn = 60; stRFilt(); stRPal(); },
+  tstd: () => { ST.f.tstd = !ST.f.tstd; ST.f.tn = 60; stRFilt(); stRPal(); },
+  tmore: () => { ST.f.tn = (ST.f.tn || 60) + 120; stRPal(); },
   item: (el) => { const z = stZone(); if(!z || !stItem(el.dataset.id)) return; stSetItem(z, el.dataset.id); stAfterPick(); },
   opt: (el) => { const z = stZone(); if(!z) return; stSetOpt(z, el.dataset.k, el.dataset.v); stAfterPick(); },
   clearZone: () => { const sp = stSpace(), z = stZone(); if(!z) return; delete sp.sel[z.id]; stSaveSoon(); stAfterPick(); },
@@ -42427,6 +42618,573 @@ async function rcRestore(){
   return RC_KEEP.restoring;
 }
 
+</script>
+<script id="v42-materials">
+/* v42 Materials symbols: drawn like the home page's (24 x 24, a 1.5 line with round ends, no fill). */
+const MAT_SYM = {
+  /* the six groups */
+  flooring: ["M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-12a1 1 0 0 1 1 -1z", "M3 9.7h18", "M3 14.3h18", "M10 5v4.7", "M6 9.7v4.6", "M15 9.7v4.6", "M11 14.3v4.7"],
+  tile: ["M4 5a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z", "M13 5a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z", "M4 14a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z", "M13 14a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z"],
+  trim: ["M5 20h14v-3c-3 0 -5 -1.2 -5 -4v-1.5c-2 0 -3 -1 -3 -3v-4.5h-6z", "M5 8.5h6"],
+  doors: ["M14 12v.01", "M3 21h18", "M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16"],
+  bath: ["M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-3a1 1 0 0 1 1 -1z", "M6 12v-7a2 2 0 0 1 2 -2h3v2.25", "M4 21l1 -1.5", "M20 21l-1 -1.5"],
+  accessories: ["M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5"],
+  /* flooring */
+  vinyl: ["M3 7h18v10h-18z", "M3 12h18", "M9 7v5", "M15 12v5", "M17.5 3.2c1 1.2 1.5 2 1.5 2.7a1.5 1.5 0 0 1 -3 0c0 -.7 .5 -1.5 1.5 -2.7"],
+  laminate: ["M12 4l-8 4l8 4l8 -4l-8 -4", "M4 12l8 4l8 -4", "M4 16l8 4l8 -4"],
+  engineered: ["M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1z", "M3 11.5h18", "M3 14.8h18", "M6.5 8.9c2.3 -1.1 4.3 1.1 6.6 0s3.4 -.9 4.9 0"],
+  hardwood: ["M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0", "M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0", "M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0"],
+  /* trim and mouldings */
+  baseboards: ["M3 20h18", "M8 20v-15h5c0 2.2 1 3.2 3 3.6v11.4"],
+  shoebase: ["M5 4v16h15", "M5 11a9 9 0 0 1 9 9"],
+  casing: ["M4 21h16", "M6 21v-15a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v15", "M9.5 21v-13.5h5v13.5"],
+  idoors: ["M3 21h18", "M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16", "M9 6.5h6v4.5h-6z", "M9 13.5h6v4.5h-6z"],
+  /* bath */
+  vanities: ["M3 10h18", "M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-9", "M12 10v10", "M9.5 14v2", "M14.5 14v2", "M12 10v-3a2.5 2.5 0 0 1 2.5 -2.5h1.5"],
+  toilets: ["M5 4h5v7h-5z", "M5 11h14a6 6 0 0 1 -6 6h-3.5a4.5 4.5 0 0 1 -4.5 -4.5z", "M10 17l-1 4h6l-1 -4"],
+  /* tile */
+  porcelain: ["M4 4h7v16h-7z", "M13 4h7v16h-7z", "M6.5 9l2 -2", "M15.5 9l2 -2"],
+  ceramic: ["M4 4h16v16h-16z", "M4 9.33h16", "M4 14.67h16", "M9.33 4v16", "M14.67 4v16"],
+  stone: ["M4 10l4.5 -5.5l7 -.5l4.5 5l-1.5 7l-7 4l-6 -3.5z", "M8.5 4.5l3 6l-7.5 -.5", "M11.5 10.5l8.5 -1.5", "M11.5 10.5l0 9.5"],
+  glass: ["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", "M8 13l5 -5", "M11 16l5 -5", "M8 9l1 -1"],
+  mosaic: ["M12 5l3.46 2v4l-3.46 2l-3.46 -2v-4z", "M8.54 11l-3.46 2v4l3.46 2l3.46 -2v-4", "M15.46 11l3.46 2v4l-3.46 2l-3.46 -2"],
+  slab: ["M6 3h12v18h-12z", "M6 9c3 .8 4 3.8 7 4s3 3 5 3.2", "M11 3c-.2 2.8 2.2 3.8 2 10"],
+  tiletrim: ["M5 19v-8a6 6 0 0 1 6 -6h8", "M9.5 19v-7.5a2 2 0 0 1 2 -2h7.5", "M5 19h4.5", "M19 5v4.5"],
+  ledger: ["M3 5h8v4h-8z", "M13 5h8v4h-8z", "M3 10h5v4h-5z", "M10 10h11v4h-11z", "M3 15h10v4h-10z", "M15 15h6v4h-6z"],
+  /* looks */
+  all: ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M17 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],
+  marble: ["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", "M4 9.5c3.5 0 4.5 3.5 8 3.8s4.5 -3.3 8 -2.3", "M10 4c.5 3.2 3 4.5 2 9.3", "M12.5 13.3c.5 2.7 2.5 3.7 2.5 6.7"],
+  cement: ["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", "M8 8.5v.01", "M13 7.5v.01", "M16.5 11v.01", "M10.5 12v.01", "M7.5 15v.01", "M13.5 15.5v.01", "M16.5 16.5v.01"],
+  wood: ["M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1z", "M3 10c3 0 4 1.5 6 1.5s2.5 -1.5 4 -1.5s2 1.5 4 1.5s2.5 -1.5 4 -1.5", "M3 14.5c3 0 5 1 9 1s6 -1 9 -1", "M11 12.5v.01"],
+  stonelook: ["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", "M4 11l6 -1.5l3 -5.5", "M10 9.5l4 5.5l6 -2", "M14 15l-2 5", "M4 16l6 -6.5"],
+  subway: ["M3 5h18v14h-18z", "M3 9.67h18", "M3 14.33h18", "M12 5v4.67", "M7.5 9.67v4.66", "M16.5 9.67v4.66", "M12 14.33v4.67"],
+  pattern: ["M4 4h16v16h-16z", "M12 4l8 8l-8 8l-8 -8z", "M12 9l3 3l-3 3l-3 -3z"],
+  brick: ["M3 4h18v16h-18z", "M3 8h18", "M3 12h18", "M3 16h18", "M9 4v4", "M15 4v4", "M6 8v4", "M12 8v4", "M18 8v4", "M9 12v4", "M15 12v4", "M6 16v4", "M12 16v4", "M18 16v4"],
+  other: ["M5 12v.01", "M12 12v.01", "M19 12v.01", "M5 12m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0", "M12 12m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0", "M19 12m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0"],
+  /* mosaic patterns */
+  hexagon: ["M12 3l7.8 4.5v9l-7.8 4.5l-7.8 -4.5v-9z", "M12 8l3.46 2v4l-3.46 2l-3.46 -2v-4z"],
+  square: ["M4 4h4.5v4.5h-4.5z", "M9.75 4h4.5v4.5h-4.5z", "M15.5 4h4.5v4.5h-4.5z", "M4 9.75h4.5v4.5h-4.5z", "M9.75 9.75h4.5v4.5h-4.5z", "M15.5 9.75h4.5v4.5h-4.5z", "M4 15.5h4.5v4.5h-4.5z", "M9.75 15.5h4.5v4.5h-4.5z", "M15.5 15.5h4.5v4.5h-4.5z"],
+  basketweave: ["M4 4h7.5v3.75h-7.5z", "M4 7.75h7.5v3.75h-7.5z", "M12.5 4h3.75v7.5h-3.75z", "M16.25 4h3.75v7.5h-3.75z", "M4 12.5h3.75v7.5h-3.75z", "M7.75 12.5h3.75v7.5h-3.75z", "M12.5 12.5h7.5v3.75h-7.5z", "M12.5 16.25h7.5v3.75h-7.5z"],
+  herringbone: ["M12 3v18", "M4 5l8 4.5", "M4 11l8 4.5", "M4 17l8 4", "M12 6.5l8 -4", "M12 12.5l8 -4.5", "M12 18.5l8 -4.5"],
+  "penny round": ["M6.5 6.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0", "M17.5 6.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0", "M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0", "M6.5 17.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0", "M17.5 17.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"],
+  picket: ["M8 3l3 3v12l-3 3l-3 -3v-12z", "M16 3l3 3v12l-3 3l-3 -3v-12z"],
+  pebble: ["M8 8m-4.5 0a4.5 3.2 0 1 0 9 0a4.5 3.2 0 1 0 -9 0", "M17.5 9m-3 0a3 3.6 0 1 0 6 0a3 3.6 0 1 0 -6 0", "M7 16.5m-3.3 0a3.3 3 0 1 0 6.6 0a3.3 3 0 1 0 -6.6 0", "M16 17m-4 0a4 2.8 0 1 0 8 0a4 2.8 0 1 0 -8 0"],
+  "random strip": ["M3 4h18v16h-18z", "M3 8h18", "M3 12h18", "M3 16h18", "M10 4v4", "M17 8v4", "M7 12v4", "M14 16v4"],
+  rectangle: ["M3 4h18v16h-18z", "M3 9.33h18", "M3 14.67h18", "M12 4v16"],
+  arabesque: ["M12 3c1 2.5 6 3 6 9c0 6 -5 6.5 -6 9c-1 -2.5 -6 -3 -6 -9c0 -6 5 -6.5 6 -9z"],
+  scallop: ["M4 9a4 4 0 0 1 8 0a4 4 0 0 1 8 0", "M4 15a4 4 0 0 1 8 0a4 4 0 0 1 8 0", "M8 12a4 4 0 0 1 8 0", "M8 18a4 4 0 0 1 8 0"],
+  diamond: ["M12 3l7 9l-7 9l-7 -9z", "M12 8l3.2 4l-3.2 4l-3.2 -4z"],
+  chevron: ["M4 6l8 4.5l8 -4.5", "M4 11.5l8 4.5l8 -4.5", "M4 17l8 4.5l8 -4.5"],
+};
+MAT_SYM.stacked = MAT_SYM.rectangle; MAT_SYM["mini brick"] = MAT_SYM.subway; MAT_SYM.brickbond = MAT_SYM.subway; MAT_SYM["fish scale"] = MAT_SYM.scallop;
+function matSymSvg(key){
+  const p = MAT_SYM[key] || MAT_SYM.other;
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p.map(d => '<path d="' + d + '"/>').join("") + '</svg>';
+}
+
+/* ====================================================================================================================
+   v42 MATERIALS (Dec 20, 2026)
+   · Groups and categories are blocks like the home page's: a symbol with a short name. Tap a group, then a category.
+   · The tile supplier (The Tile Shoppe) is read into our own table by the server every night (function "supplier-sync":
+     table supplier_products, photos copied to our storage). Here it is one list, loaded once (rpc materials_tiles, kept
+     on the device by its version), narrowed by category, look or pattern, and one row of filters.
+   · The price-list catalogue (supplier_materials) is untouched: same rows, same collection and detail pages, smaller cards.
+   ==================================================================================================================== */
+const MAT_GROUPS = [
+  { key: "flooring", label: "Flooring", sym: "flooring", cats: [["VINYL", "Vinyl", "vinyl"], ["LAMINATE", "Laminate", "laminate"], ["ENGINEERED_HARDWOOD", "Engineered", "engineered"], ["SOLID_HARDWOOD", "Hardwood", "hardwood"]] },
+  { key: "tile", label: "Tile", sym: "tile", tile: true, cats: [] },
+  { key: "trim", label: "Trim and mouldings", short: "Trim", sym: "trim", cats: [["NAF_BASEBOARDS", "Baseboards", "baseboards"], ["NAF_SHOEBASE", "Shoe base", "shoebase"], ["NAF_CASING", "Casing", "casing"]] },
+  { key: "doors", label: "Doors", sym: "doors", cats: [["NAF_INTERIOR_DOORS", "Interior doors", "idoors"]] },
+  { key: "bath", label: "Bath", sym: "bath", cats: [["NAF_HDF_VANITY", "Vanities", "vanities"], ["TOILETS", "Toilets", "toilets"]] },
+  { key: "accessories", label: "Accessories", sym: "accessories", cats: [["ACCESSORIES", "Accessories", "accessories"]] },
+];
+function matGroups(){ return MAT_GROUPS; }
+function matGroup(key){ return matGroups().find(g => g.key === key) || null; }
+function matGroupOf(catKey){ return matGroups().find(g => g.cats.some(c => c[0] === catKey)) || null; }
+/* a row of blocks. list: [{ label, sym, on (the tap, as script), title }] */
+function matBlocksHtml(list){
+  return '<div class="mb-grid">' + list.map(b => '<button type="button" class="mb" onclick="' + b.on + '" title="' + escapeHtmlAttr(b.title || b.label) + '" aria-label="' + escapeHtmlAttr(b.title || b.label) + '">'
+    + '<span class="mb-sym">' + matSymSvg(b.sym) + '</span><span class="mb-name" aria-hidden="true">' + escapeHtml(b.label) + '</span></button>').join("") + '</div>';
+}
+
+/* --------------------------------------------------------------------------------------------------------------------
+   The tile supplier's catalogue
+   -------------------------------------------------------------------------------------------------------------------- */
+const MATT = {
+  SUPPLIER: "The Tile Shoppe",
+  /* key, name, symbol, what the third level is made of ("look", "shape" or nothing) */
+  CATS: [["porcelain", "Porcelain", "porcelain", "look"], ["ceramic", "Ceramic", "ceramic", "look"], ["stone", "Natural stone", "stone", ""], ["glass", "Glass", "glass", ""],
+         ["mosaic", "Mosaics", "mosaic", "shape"], ["slab", "Slabs", "slab", ""], ["trim", "Tile trim", "tiletrim", ""], ["ledger", "Ledgestone", "ledger", ""]],
+  SHORT: { stone: "Stone", trim: "Trim" },
+  PAGE: 60,
+  COLS: { white: "#f2f0ea", ivory: "#efe8d6", cream: "#ece2cc", beige: "#d9c8ac", silver: "#c3c5c7", pink: "#dba6a6", yellow: "#d9b84a", grey: "#9b9b99", taupe: "#a3927f", green: "#607b63", blue: "#50708f",
+          red: "#9b3c35", purple: "#6c5b7b", orange: "#c87b3a", gold: "#c9a23f", multicolor: "#b8a88e", brown: "#7b5b3f", bronze: "#8b6b3d", charcoal: "#4a4a4c", black: "#2b2b2d" },
+  SORTS: [["", "In stock first"], ["low", "Price: low to high"], ["high", "Price: high to low"], ["name", "Name"]],
+  state: { items: null, v: null, at: 0, loading: null, error: null, stale: false, cat: null, sub: null, f: { stock: false, size: "", col: "", fin: "", sort: "" }, open: "",
+           sync: undefined, syncing: false, msg: "", cur: [], shown: 0, one: null, subsFor: null },
+  cat(k){ return MATT.CATS.find(c => c[0] === k) || null; },
+  $(n){ return "$" + Number(n || 0).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+  n(n){ return Number(n || 0).toLocaleString("en-CA"); },
+  cap(s){ s = String(s || ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; },
+  visible(){ try { return !!(document.getElementById("view-materials") || {}).offsetParent; } catch(e){ return false; } },
+  _race(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("The tile catalogue took too long to answer. Check the connection and try again.")), ms))]); },
+  /* the name on a card: without the words every tile in the list shares, so the part that tells them apart is not cut off */
+  _short(n, fin){
+    let s = String(n);
+    if(fin){ const i = s.toLowerCase().indexOf(String(fin).toLowerCase()); if(i > 0 && /\s/.test(s[i - 1]) && (i + fin.length === s.length || /\s/.test(s[i + fin.length]))) s = s.slice(0, i) + s.slice(i + fin.length); }   // the finish has its own line on the card
+    return s.replace(/\b(glazed|unglazed|rectified|colorsync|colou?r body|full body)\b/gi, " ").replace(/\b(porcelain|ceramic|natural stone)\b/gi, " ").replace(/\b(wall tiles?|floor tiles?|tiles?)\b/gi, " ").replace(/\s+/g, " ").trim() || String(n);
+  },
+  /* one row of the list, as the server sends it */
+  _obj(a){
+    // a few of the supplier's titles carry a note or a thickness in front ("(Expect Breakage) 6x24 …", "9mmx32x63 …"): tidy them for reading
+    let name = String(a[1] || "").replace(/\s+(final sale|clearance)$/i, "").replace(/^\(expect breakage\)\s*/i, "").replace(/^\d+(?:\.\d+)?\s*mm\s*x\s*/i, ""), size = a[2] || "";
+    const lead = /^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s+(?=\S)/.exec(name); if(lead){ if(!size) size = (+lead[1]) + "x" + (+lead[2]); name = name.slice(lead[0].length); }
+    const t = { ref: String(a[0]), name, size, series: a[3] || "", cat: a[4] || "", mat: a[5] || "", look: a[6] || "", fin: a[7] || "", shape: a[8] || "",
+      col: a[9] || "", shade: a[10] || "", use: a[11] || "", psf: a[12] == null ? null : +a[12], pp: a[13] == null ? null : +a[13], unit: a[14] || "each", stock: !!a[15], status: a[16] || "", img: a[17] || "", iv: +a[18] || 0,
+      sku: a[19] || "", hex: /^#[0-9a-f]{6}$/i.test(a[20] || "") ? a[20] : "#1c1c22", own: !!a[21] };
+    t.short = MATT._short(t.name, t.fin);
+    t.q = [t.name, t.series, t.size, t.col, t.look, t.fin, t.shape, t.mat, t.sku, t.cat].join(" ").toLowerCase();
+    return t;
+  },
+  /* in stock first; then a collection's tiles together (those without one after the rest), by name and size */
+  _order(list){
+    const num = (z) => { const m = /^(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?/.exec(z || ""); return m ? +m[1] * (m[2] ? +m[2] : 1) : 0; };
+    return list.sort((a, b) => (b.stock - a.stock) || ((!a.series) - (!b.series)) || a.series.localeCompare(b.series) || a.name.localeCompare(b.name) || num(a.size) - num(b.size));
+  },
+  /* The list: asked for once, kept on the device with its version, so the next visit only asks "anything new?". */
+  async load(force){
+    const S = MATT.state;
+    if(S.loading) return S.loading;
+    if(S.items && !force && Date.now() - S.at < 15 * 60000) return S.items;
+    S.loading = (async () => {
+      const idb = typeof stIdb === "function" ? stIdb : null;
+      let cache = null; try { if(idb) cache = await idb("get", "mat_tiles"); } catch(e){}
+      try {
+        let r = await MATT._race(restFetch("rpc/materials_tiles", { method: "POST", body: { have: (cache && cache.v) || null } }), 25000);
+        let items = r && r.items;
+        if(!items && cache && Array.isArray(cache.items) && r && r.v === cache.v) items = cache.items;
+        if(!items){ r = await MATT._race(restFetch("rpc/materials_tiles", { method: "POST", body: { have: null } }), 25000); items = (r && r.items) || []; }
+        if(r && r.items && idb) idb("put", "mat_tiles", { v: r.v, items: r.items }).catch(() => {});
+        S.items = MATT._order(items.map(MATT._obj)); S.v = (r && r.v) || null; S.error = null; S.stale = false; S.at = Date.now(); S.subsFor = null;
+      } catch(e){
+        if(cache && Array.isArray(cache.items) && cache.items.length){ S.items = MATT._order(cache.items.map(MATT._obj)); S.v = cache.v; S.stale = true; S.error = null; S.at = Date.now() - 14 * 60000; S.subsFor = null; }   // no signal: the saved list beats no list
+        else if(!S.items) S.error = (e && e.message) || String(e);
+        console.warn("[MATT] load:", e);
+      }
+      MATT._syncInfo();
+      return S.items;
+    })();
+    try { return await S.loading; } finally { S.loading = null; }
+  },
+  /* make sure the list is there, then draw the page again if it is still the one on screen */
+  ensure(){
+    const S = MATT.state, had = S.v, hadItems = !!S.items;
+    return MATT.load().then(() => { if(MATT.visible() && (MAT.state.view === "tiles" || MAT.state.searchTerm) && (!hadItems || S.v !== had)) MAT._render(); });
+  },
+  retry(){ MATT.state.error = null; MATT.state.items = null; MAT._render(); },
+  async _syncInfo(){
+    try { const r = await restFetch("company_settings?key=eq.supplier_sync&select=value"); MATT.state.sync = (Array.isArray(r) && r[0] && r[0].value) || null; } catch(e){ if(MATT.state.sync === undefined) MATT.state.sync = null; }
+    MATT._paintNote();
+  },
+
+  /* ---------- where am I ---------- */
+  subLabel(by, k){ return by === "look" ? ({ pattern: "Patterned", subway: "Subway" }[k] || MATT.cap(k) + " look") : ({ "random strip": "Strip" }[k] || MATT.cap(k)); },
+  subSym(by, k){ return by === "look" && k === "stone" ? "stonelook" : k; },
+  inCat(cat, sub){
+    const def = MATT.cat(cat), by = def && def[3];
+    let list = (MATT.state.items || []).filter(t => t.cat === cat);
+    if(sub && sub !== "*" && by){
+      const own = new Set(MATT.subsOf(cat).filter(s => s.key !== "*" && s.key !== "~").map(s => s.key)), val = (t) => (by === "look" ? t.look : t.shape) || "";
+      list = sub === "~" ? list.filter(t => !own.has(val(t))) : list.filter(t => val(t) === sub);
+    }
+    return list;
+  },
+  /* the third level of a category: a block for every look (or pattern) with enough tiles, "All" first, the rest under "Other" */
+  subsOf(cat){
+    const S = MATT.state; if(!S.subsFor) S.subsFor = {};
+    if(S.subsFor[cat]) return S.subsFor[cat];
+    const def = MATT.cat(cat), by = def && def[3]; let out = [];
+    if(by){
+      const list = (S.items || []).filter(t => t.cat === cat), cnt = new Map();
+      list.forEach(t => { const k = (by === "look" ? t.look : t.shape) || ""; cnt.set(k, (cnt.get(k) || 0) + 1); });
+      const own = Array.from(cnt.entries()).filter(e => e[0] && e[1] >= 15).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      if(own.length >= 2){
+        const rest = list.length - own.reduce((a, e) => a + e[1], 0);
+        out = [{ key: "*", label: "All", sym: "all", n: list.length }].concat(own.map(e => ({ key: e[0], label: MATT.subLabel(by, e[0]), sym: MATT.subSym(by, e[0]), n: e[1] })));
+        if(rest > 0) out.push({ key: "~", label: "Other", sym: "other", n: rest });
+      }
+    }
+    return (S.subsFor[cat] = out);
+  },
+  go(cat, sub){
+    const S = MATT.state; MAT._clearSearch(); MAT.state.view = "tiles"; MAT.state.group = "tile";
+    S.cat = cat || null; S.sub = sub || null; MATT.resetF(); MAT._render(); MAT._top();
+    if(S.items && Date.now() - S.at > 15 * 60000) MATT.ensure();
+  },
+  heading(){
+    const S = MATT.state, c = MATT.cat(S.cat);
+    if(!c) return ["Tile", "Tiles, mosaics, slabs and trim from The Tile Shoppe."];
+    if(!S.items) return [c[1], MATT.SUPPLIER];
+    const subs = MATT.subsOf(S.cat);
+    if(subs.length && !S.sub) return [c[1], c[3] === "shape" ? "Pick a pattern." : "Pick a look."];
+    const s = S.sub && subs.find(x => x.key === S.sub);
+    return [s && s.key !== "*" ? s.label : c[1], (s ? c[1] + " · " : "") + MATT.SUPPLIER];
+  },
+
+  /* ---------- the pages ---------- */
+  render(){
+    const body = document.getElementById("matBody"); if(!body) return; const S = MATT.state;
+    if(!S.items){
+      if(S.error){ body.innerHTML = '<div class="mat-empty"><h3>The tile catalogue could not be loaded</h3><p>' + escapeHtml(S.error) + '</p><button class="primary" onclick="MATT.retry()">Try again</button></div>'; return; }
+      body.innerHTML = '<div class="mt-wait">Loading the tile catalogue…</div>'; MATT.ensure(); return;
+    }
+    if(!S.cat) return MATT._renderCats(body);
+    const subs = MATT.subsOf(S.cat);
+    if(subs.length && !S.sub) return MATT._renderSubs(body, subs);
+    MATT._renderList(body);
+  },
+  _renderCats(body){
+    const S = MATT.state, cnt = {}; S.items.forEach(t => { cnt[t.cat] = (cnt[t.cat] || 0) + 1; });
+    const blocks = MATT.CATS.filter(c => cnt[c[0]]).map(c => ({ label: MATT.SHORT[c[0]] || c[1], sym: c[2], on: "MATT.go('" + c[0] + "')", title: c[1] + ": " + MATT.n(cnt[c[0]]) + (cnt[c[0]] === 1 ? " product" : " products") }));
+    body.innerHTML = (blocks.length ? matBlocksHtml(blocks) : '<div class="mat-empty"><h3>No tiles on file yet</h3><p>The supplier\'s list is read every night. You can also start a check now.</p></div>') + MATT.noteHtml();
+  },
+  _renderSubs(body, subs){
+    const c = MATT.cat(MATT.state.cat);
+    body.innerHTML = matBlocksHtml(subs.map(s => ({ label: s.label, sym: s.sym, on: "MATT.go('" + c[0] + "','" + _matAttrJs(s.key) + "')", title: (s.key === "*" ? "All " + c[1].toLowerCase() : s.label) + ": " + MATT.n(s.n) + (s.n === 1 ? " product" : " products") })));
+  },
+  optLabel(k, v){ return k === "size" ? String(v) : MATT.cap(v); },
+  filtered(all){
+    const F = MATT.state.f; let list = all;
+    if(F.stock) list = list.filter(t => t.stock);
+    if(F.size) list = list.filter(t => t.size === F.size);
+    if(F.col) list = list.filter(t => t.col === F.col);
+    if(F.fin) list = list.filter(t => t.fin === F.fin);
+    if(F.sort === "name") list = list.slice().sort((a, b) => a.name.localeCompare(b.name) || a.size.localeCompare(b.size));
+    else if(F.sort === "low" || F.sort === "high"){
+      const d = F.sort === "low" ? 1 : -1, val = (t) => t.unit === "each" ? null : t.psf;       // a price each cannot be ranked against a price a square foot: those go last
+      list = list.slice().sort((a, b) => { const x = val(a), y = val(b); return x == null ? (y == null ? (a.pp - b.pp) * d : 1) : y == null ? -1 : (x - y) * d; });
+    }
+    return list;
+  },
+  _renderList(body){
+    const S = MATT.state, F = S.f, all = MATT.inCat(S.cat, S.sub), list = MATT.filtered(all);
+    const opt = (k) => { const m = new Map(); all.forEach(t => { const v = t[k]; if(v) m.set(v, (m.get(v) || 0) + 1); }); return Array.from(m.entries()).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))); };
+    const fbtn = (k, label, val) => '<button type="button" class="mt-f' + (val ? " on" : "") + (S.open === k ? " open" : "") + '" data-f="' + k + '" onclick="MATT.openF(\'' + k + '\')" aria-expanded="' + (S.open === k) + '">' + escapeHtml(val || label) + '<i class="car" aria-hidden="true"></i></button>';
+    let opts = "";
+    if(S.open === "size" || S.open === "col" || S.open === "fin"){
+      const k = S.open;
+      opts = '<div class="mt-opts" role="group"><button type="button" class="mt-o' + (!F[k] ? " on" : "") + '" onclick="MATT.setF(\'' + k + '\',\'\')">Any</button>'
+        + opt(k).map(e => '<button type="button" class="mt-o' + (F[k] === e[0] ? " on" : "") + '" onclick="MATT.setF(\'' + k + '\',\'' + _matAttrJs(e[0]) + '\')">' + (k === "col" ? '<i class="sw" style="background:' + (MATT.COLS[e[0]] || "#777") + '"></i>' : "")
+          + escapeHtml(MATT.optLabel(k, e[0])) + '<small>' + e[1] + '</small></button>').join("") + '</div>';
+    } else if(S.open === "sort"){
+      opts = '<div class="mt-opts" role="group">' + MATT.SORTS.map(o => '<button type="button" class="mt-o' + (F.sort === o[0] ? " on" : "") + '" onclick="MATT.setF(\'sort\',\'' + o[0] + '\')">' + o[1] + '</button>').join("") + '</div>';
+    }
+    const any = F.stock || F.size || F.col || F.fin || F.sort, inStock = list.filter(t => t.stock).length;
+    body.innerHTML = '<div class="mt-bar">'
+      + '<button type="button" class="mt-f' + (F.stock ? " on" : "") + '" data-f="stock" onclick="MATT.setF(\'stock\')" aria-pressed="' + !!F.stock + '">In stock</button>'
+      + fbtn("size", "Size", F.size) + fbtn("col", "Colour", MATT.cap(F.col)) + fbtn("fin", "Finish", MATT.cap(F.fin)) + fbtn("sort", "Sort", F.sort ? (MATT.SORTS.find(o => o[0] === F.sort) || [])[1] : "")
+      + (any ? '<button type="button" class="mt-f clr" onclick="MATT.resetF(true)">Clear</button>' : "") + '</div>' + opts
+      + '<div class="mt-count" id="mtCount"><span>' + MATT.n(list.length) + (list.length === 1 ? " product" : " products") + (F.stock ? "" : " · " + MATT.n(inStock) + " in stock") + '</span><span class="k"><i></i>in stock at the supplier</span></div>'
+      + (list.length ? MATT.gridHtml(list) : '<div class="mat-empty"><h3>Nothing matches those filters</h3><p>Take one off, or clear them all.</p><button class="primary" onclick="MATT.resetF(true)">Clear filters</button></div>');
+    MATT._watchMore();
+  },
+  /* filters: one open at a time; picking a value closes it */
+  openF(k){ const S = MATT.state; S.open = S.open === k ? "" : k; MATT._again(); },
+  setF(k, v){ const S = MATT.state; if(k === "stock") S.f.stock = !S.f.stock; else { S.f[k] = S.f[k] === v ? "" : v; S.open = ""; } MATT._again(); },
+  resetF(draw){ const S = MATT.state; S.f = { stock: false, size: "", col: "", fin: "", sort: "" }; S.open = ""; if(draw) MATT._again(); },
+  _again(){ const body = document.getElementById("matBody"); if(body && MAT.state.view === "tiles" && !MAT.state.searchTerm && MATT.state.items && MATT.state.cat) MATT._renderList(body); },
+
+  /* ---------- cards ---------- */
+  cdn(u, w){ return /cdn\.shopify\.com|\/cdn\/shop\//.test(u) ? u + (u.includes("?") ? "&" : "?") + "width=" + w : u; },
+  ownUrl(t){ return SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/public/material-photos/tiles/" + encodeURIComponent(t.ref) + ".jpg?v=" + (t.iv || 1); },
+  /* the supplier's picture first; if it will not load, our own stored copy; if that fails too, the tile's colour */
+  imgHtml(t, w){
+    const own = t.own ? MATT.ownUrl(t) : "", src = t.img ? MATT.cdn(t.img, w) : own; if(!src) return "";
+    return '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="' + escapeHtmlAttr(src) + '"' + (own && own !== src ? ' data-own="' + escapeHtmlAttr(own) + '"' : "") + ' onerror="MATT.imgFail(this)">';
+  },
+  imgFail(im){ const own = im.getAttribute("data-own"); if(own && im.getAttribute("src") !== own){ im.removeAttribute("data-own"); im.src = own; } else im.remove(); },
+  priceHtml(t){ return t.unit === "each" || t.psf == null ? "<b>" + MATT.$(t.pp) + "</b> each" : "<b>" + (t.unit === "sf~" ? "≈ " : "") + MATT.$(t.psf) + "</b>/sf"; },
+  cardHtml(t){
+    const label = t.name + (t.size ? ", " + t.size : "") + (t.stock ? ", in stock" : "");
+    return '<button type="button" class="mt-card" data-ref="' + escapeHtmlAttr(t.ref) + '" onclick="MATT.open(\'' + _matAttrJs(t.ref) + '\')" title="' + escapeHtmlAttr(label) + '" aria-label="' + escapeHtmlAttr(label) + '">'
+      + '<span class="mt-im" style="background:' + t.hex + '">' + MATT.imgHtml(t, 320) + '</span>' + (t.stock ? '<i class="mt-dot" aria-hidden="true"></i>' : "")
+      + '<span class="mt-nm">' + escapeHtml(t.short) + '</span><span class="mt-sp">' + escapeHtml([t.size, MATT.cap(t.fin)].filter(Boolean).join(" · ") || MATT.cap(t.shape) || "\u00a0") + '</span>'
+      + '<span class="mt-sub">' + MATT.priceHtml(t) + '</span></button>';
+  },
+  moreLabel(){ const S = MATT.state, left = S.cur.length - S.shown; return "Show " + Math.min(left, MATT.PAGE * 2) + " more (" + MATT.n(left) + " left)"; },
+  gridHtml(list){
+    const S = MATT.state; S.cur = list; S.shown = Math.min(MATT.PAGE, list.length);
+    return '<div class="mt-grid" id="mtGrid">' + list.slice(0, S.shown).map(MATT.cardHtml).join("") + '</div>'
+      + (list.length > S.shown ? '<button type="button" class="mt-more" id="mtMore" onclick="MATT.more()">' + MATT.moreLabel() + '</button>' : "");
+  },
+  more(){
+    const S = MATT.state, g = document.getElementById("mtGrid"), b = document.getElementById("mtMore"); if(!g) return;
+    const next = S.cur.slice(S.shown, S.shown + MATT.PAGE * 2); if(!next.length){ if(b) b.remove(); return; }
+    g.insertAdjacentHTML("beforeend", next.map(MATT.cardHtml).join("")); S.shown += next.length;
+    if(b){ if(S.shown >= S.cur.length) b.remove(); else b.textContent = MATT.moreLabel(); }
+  },
+  /* more cards arrive by themselves when the button scrolls into view (the button stays, for browsers without this) */
+  _watchMore(){
+    try {
+      if(MATT._io){ MATT._io.disconnect(); MATT._io = null; }
+      const b = document.getElementById("mtMore"); if(!b || typeof IntersectionObserver === "undefined") return;
+      MATT._io = new IntersectionObserver((es) => { if(es.some(e => e.isIntersecting)){ MATT.more(); if(!document.getElementById("mtMore") && MATT._io){ MATT._io.disconnect(); MATT._io = null; } } }, { rootMargin: "500px 0px" });
+      MATT._io.observe(b);
+    } catch(e){}
+  },
+
+  /* ---------- one tile, in a window ---------- */
+  open(ref){
+    const S = MATT.state, t = (S.items || []).find(x => x.ref === String(ref)); if(!t) return;
+    let m = document.getElementById("matTileModal");
+    if(!m){ m = document.createElement("div"); m.className = "modal-bg"; m.id = "matTileModal"; m.addEventListener("click", (e) => { if(e.target === m) MATT.close(); }); document.body.appendChild(m); }
+    const o = S.one = { t, full: null, sf: "", fail: false };
+    MATT._paintOne(); m.classList.add("show");
+    restFetch("supplier_products?source=eq.tileshoppe&source_ref=eq." + encodeURIComponent(t.ref) + "&select=title,cov_sf,pcs_box,sf_box,thick_mm,len_in,wid_in,edge,origin,url,compare_piece,price_piece,price_sf,unit,available,status,updated_at,last_seen_at")
+      .then(r => { if(S.one !== o) return; if(Array.isArray(r) && r[0]) o.full = r[0]; else o.fail = true; MATT._paintOne(); })
+      .catch(() => { if(S.one === o){ o.fail = true; MATT._paintOne(); } });
+  },
+  close(){ const m = document.getElementById("matTileModal"); if(m) m.classList.remove("show"); MATT.state.one = null; },
+  zoom(){ const o = MATT.state.one; if(!o) return; o.big = !o.big; const d = document.querySelector("#matTileModal .mt-d"), b = d && d.querySelector(".mt-d-im"); if(d) d.classList.toggle("big", o.big);
+    if(b){ const l = o.big ? "Make the photo smaller" : "See the photo larger"; b.setAttribute("aria-label", l); b.title = l; } },
+  _nums(o){
+    const t = o.t, f = o.full || {}, pp = f.price_piece != null ? +f.price_piece : +t.pp, unit = f.unit || t.unit, psf = f.price_sf != null ? +f.price_sf : t.psf;
+    const cov = +f.cov_sf > 0 ? +f.cov_sf : (unit !== "each" && psf > 0 && pp > 0 ? pp / psf : 0);
+    return { pp, psf, unit, cov, pcs: +f.pcs_box > 0 ? +f.pcs_box : 0, stock: o.full ? !!f.available : t.stock, status: (o.full ? f.status : t.status) || "" };
+  },
+  _paintOne(){
+    const m = document.getElementById("matTileModal"), o = MATT.state.one; if(!m || !o) return;
+    const t = o.t, f = o.full || {}, d = MATT._nums(o), c = MATT.cat(t.cat), fix = (n) => (Math.round(n * 100) / 100).toLocaleString("en-CA");
+    const act = document.activeElement, typing = act && act.id === "mtCalcIn";
+    const tags = [d.stock ? '<span class="mt-tag in"><i></i>In stock</span>' : '<span class="mt-tag">Not in stock</span>'];
+    if(d.status === "special order") tags.push('<span class="mt-tag">Special order</span>');
+    else if(d.status === "final sale") tags.push('<span class="mt-tag sale">Final sale</span>');
+    else if(d.status === "clearance") tags.push('<span class="mt-tag sale">Clearance</span>');
+    else if(d.status === "discontinued") tags.push('<span class="mt-tag">Discontinued, while it lasts</span>');
+    const price = d.unit === "each" || d.psf == null ? "<b>" + MATT.$(d.pp) + "</b> each"
+      : "<b>" + (d.unit === "sf~" ? "≈ " : "") + MATT.$(d.psf) + "</b> a sq ft · " + MATT.$(d.pp) + " a piece";
+    const was = +f.compare_piece > d.pp ? ' <s>' + MATT.$(+f.compare_piece) + '</s>' : "";
+    const size = !t.size ? "" : /"$/.test(t.size) ? t.size : t.size.replace("x", " x ") + " in";
+    const use = { "floor+wall": "Floor and wall", wall: "Wall only", floor: "Floor" }[t.use] || "";
+    const rows = [["Size", size], ["Finish", MATT.cap(t.fin)], [t.mat === "stone" ? "Stone" : "Look", MATT.cap(t.look)], [t.cat === "trim" ? "Kind" : "Pattern", t.cat === "mosaic" || t.cat === "trim" ? MATT.cap(t.shape) : ""],
+      ["Colour", MATT.cap(t.col)], ["Use", use], ["Thickness", +f.thick_mm > 0 ? fix(+f.thick_mm) + " mm" : ""], ["Edge", MATT.cap(f.edge)],
+      ["Coverage", d.unit !== "each" && d.cov > 0 && o.full ? fix(d.cov) + " sq ft a piece" + (d.unit === "sf~" ? " (worked out from the size)" : "") : ""],
+      ["Box", d.pcs ? d.pcs + (d.pcs === 1 ? " piece" : " pieces") + (d.cov > 0 && d.unit !== "each" ? ", " + fix(d.cov * d.pcs) + " sq ft" : "") + ", " + MATT.$(d.pp * d.pcs) : ""],
+      ["Made in", f.origin || ""], ["Series", t.series], ["Code", t.sku]].filter(r => r[1]);
+    const calc = d.unit !== "each" && d.cov > 0
+      ? '<div class="mt-calc"><label for="mtCalcIn">How much do you need?</label><div class="row"><input id="mtCalcIn" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtmlAttr(o.sf) + '" oninput="MATT.calc(this.value)" aria-describedby="mtCalcOut"><span class="u">sq ft of floor or wall</span></div><div class="out" id="mtCalcOut" role="status"></div></div>' : "";
+    const seen = f.last_seen_at ? new Date(f.last_seen_at) : null, okDate = seen && !isNaN(seen.getTime());
+    const big = !!o.big, inStudio = t.cat !== "trim" && typeof stCanUse === "function" && stCanUse() && typeof ST !== "undefined";
+    m.innerHTML = '<div class="modal mt-modal"><h3><span>' + escapeHtml(c ? c[1] : "Tile") + '</span><span class="small-stack"><button class="ghost" onclick="MATT.close()">Close</button></span></h3><div class="modal-body"><div class="mt-d' + (big ? " big" : "") + '">'
+      + '<button type="button" class="mt-d-im" style="background:' + t.hex + '" onclick="MATT.zoom()" aria-label="' + (big ? "Make the photo smaller" : "See the photo larger") + '" title="' + (big ? "Make the photo smaller" : "See the photo larger") + '">' + MATT.imgHtml(t, 900) + '</button>'
+      + '<div class="mt-d-head"><div class="mt-d-cat">' + escapeHtml(MATT.SUPPLIER) + '</div><h4 class="mt-d-name">' + escapeHtml(t.name) + '</h4>'
+      + '<div class="mt-d-tags">' + tags.join("") + '</div><div class="mt-d-price">' + price + was + '</div></div>'
+      + '<div class="mt-d-rest"><div class="mat-spec-grid">' + rows.map(r => '<div><div class="mat-spec-label">' + escapeHtml(r[0]) + '</div><div class="mat-spec-value">' + escapeHtml(String(r[1])) + '</div></div>').join("") + '</div>'
+      + calc
+      + '<div class="mt-d-acts">' + (inStudio ? '<button type="button" class="mat-supplier-link" id="mtToStudio" onclick="MATT.toStudio()"><i class="ti ti-photo" aria-hidden="true"></i> Use in Studio</button>' : "")
+      + (f.url ? '<a href="' + escapeHtmlAttr(f.url) + '" target="_blank" rel="noopener" class="mat-supplier-link"><i class="ti ti-external-link" aria-hidden="true"></i> View on The Tile Shoppe</a>' : "") + '</div>'
+      + '<div class="mt-d-foot">' + (o.fail ? "The full details could not be loaded just now. What you see is from the list. " : "") + "The Tile Shoppe's list price" + (okDate ? ", checked " + MATT.when(seen) : "") + ". Price and stock can change during the day.</div>"
+      + '</div></div></div></div>';
+    if(o.sf) MATT.calc(o.sf);
+    if(typing){ const i = document.getElementById("mtCalcIn"); if(i){ try { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } catch(e){} } }
+  },
+  /* Over to Studio with this tile: its code waits in the tile search box, so it is the one offered when a tile area is tapped */
+  toStudio(){
+    const o = MATT.state.one; if(!o || typeof ST === "undefined") return;
+    ST.f.tq = o.t.sku || o.t.name; ST.f.tstd = false; ST.f.ttype = ""; ST.f.tlook = ""; ST.f.tshade = ""; ST.f.tn = 60;
+    MATT.close(); navigateTo("studio");
+    try { flash("Open a design and tap a tile area: this tile is waiting in the search box."); } catch(e){}
+  },
+  /* square feet in, pieces and money out (10% extra for cuts; the supplier sells by the piece) */
+  calc(v){
+    const o = MATT.state.one, out = document.getElementById("mtCalcOut"); if(!o) return; o.sf = String(v == null ? "" : v);
+    if(!out) return;
+    const sf = parseFloat(o.sf.replace(/,/g, ".").replace(/[^0-9.]/g, "")), d = MATT._nums(o), fix = (n) => (Math.round(n * 100) / 100).toLocaleString("en-CA");
+    if(!(sf > 0) || !(d.cov > 0)){ out.innerHTML = ""; return; }
+    const pieces = Math.max(1, Math.ceil(sf * 1.1 / d.cov - 1e-9)), boxes = d.pcs ? Math.ceil(pieces / d.pcs - 1e-9) : 0;
+    out.innerHTML = "<b>" + MATT.n(pieces) + (pieces === 1 ? " piece" : " pieces") + "</b> · covers " + fix(pieces * d.cov) + " sq ft · <b>" + MATT.$(pieces * d.pp) + "</b> before tax"
+      + "<small>Includes 10% extra for cuts." + (boxes ? " That is " + MATT.n(boxes) + (boxes === 1 ? " box" : " boxes") + " of " + d.pcs + (boxes * d.pcs > pieces ? " (" + MATT.n(boxes * d.pcs) + " pieces, " + MATT.$(boxes * d.pcs * d.pp) + " in full boxes)" : "") + "." : "") + "</small>";
+  },
+
+  /* ---------- the supplier line: how many, when it was checked, and "Check now" ---------- */
+  when(dt){
+    const d = dt instanceof Date ? dt : new Date(dt); if(isNaN(d.getTime())) return "";
+    const day0 = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day0(new Date()) - day0(d)) / 864e5);
+    const time = d.toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" }).replace(/\./g, "").replace(/\s+/g, " ").toLowerCase();
+    return (diff === 0 ? "today" : diff === 1 ? "yesterday" : d.toLocaleDateString("en-CA", { month: "short", day: "numeric" })) + " at " + time;
+  },
+  noteHtml(){
+    const S = MATT.state, items = S.items || [], L = S.sync && S.sync.last, can = isAdmin() || isStaff();
+    const warn = S.stale ? "This is the list saved on this device. It refreshes when the connection is back." : (S.sync && S.sync.warn) ? S.sync.warn : "";
+    const text = S.msg ? escapeHtml(S.msg)
+      : "<b>" + escapeHtml(MATT.SUPPLIER) + "</b> · " + MATT.n(items.length) + " products, " + MATT.n(items.filter(t => t.stock).length) + " in stock" + (L && L.finished ? " · checked " + escapeHtml(MATT.when(L.finished)) : "")
+        + ". Prices and stock are read from the supplier every night." + (warn ? " " + escapeHtml(warn) : "");
+    return '<div class="mt-note' + (warn && !S.msg ? " warn" : "") + '" id="mtNote"><span class="mt-note-tx" role="status">' + text + '</span>'
+      + (can ? '<button type="button" id="mtCheck" onclick="MATT.checkNow()"' + (S.syncing ? " disabled" : "") + '>' + (S.syncing ? "Checking…" : "Check now") + '</button>' : "") + '</div>';
+  },
+  _paintNote(){ const el = document.getElementById("mtNote"); if(el) el.outerHTML = MATT.noteHtml(); },
+  async checkNow(){
+    const S = MATT.state; if(S.syncing) return;
+    S.syncing = true; S.msg = "Asking the supplier for the latest list…"; MATT._paintNote();
+    let done = "";
+    try {
+      const first = await invokeFunctionViaRest("supplier-sync", { action: "sync", force: true, max_pages: 2 });
+      if(first && first.recent) done = "Checked a few minutes ago: nothing new to fetch yet.";
+      else {
+        for(let i = 0; i < 120 && !done; i++){
+          await new Promise(r => setTimeout(r, i < 3 ? 2500 : 4000));
+          let s = null; try { s = await invokeFunctionViaRest("supplier-sync", { action: "status" }); } catch(e){ continue; }
+          const st = s && s.state; if(!st) continue;
+          if(st.error && st.phase !== "idle") throw new Error(st.error);
+          if(st.phase === "idle"){ const L = st.last || {}; done = "Up to date: " + MATT.n(L.active) + " products" + (L.added ? ", " + MATT.n(L.added) + " new" : "") + (L.changed ? ", " + MATT.n(L.changed) + " changed" : "") + (L.retired ? ", " + MATT.n(L.retired) + " no longer sold" : "") + "."; }
+          else { S.msg = st.phase === "list" ? "Reading the supplier's list… page " + (((st.pass || {}).pages || 0) + 1) : "Fetching new photos… " + MATT.n(s.photos_waiting || 0) + " to go"; MATT._paintNote(); }
+        }
+        if(!done) done = "The check is still running. It finishes by itself; look again in a few minutes.";
+      }
+    } catch(e){ done = "The check could not be run just now (" + String((e && e.message) || e).slice(0, 90) + "). It runs by itself every night."; }
+    S.syncing = false; S.msg = done; MATT._paintNote();
+    try { await MATT.load(true); } catch(e){}
+    if(MATT.visible() && MAT.state.view === "tiles" && !MAT.state.searchTerm && !S.cat) MAT._render();
+    setTimeout(() => { if(S.msg === done){ S.msg = ""; MATT._paintNote(); } }, 9000);
+  },
+  /* System check: was the supplier read lately, and did it go well */
+  async health(){
+    let rec = null;
+    try { const r = await restFetch("company_settings?key=eq.supplier_sync&select=value"); rec = Array.isArray(r) && r[0] ? r[0].value : null; }
+    catch(e){ throw new Error("the supplier record could not be read (" + String((e && e.message) || e).slice(0, 80) + ")"); }
+    if(!rec || !rec.last || !rec.last.finished) return "no check of the tile supplier on record yet";
+    const L = rec.last, when = new Date(L.finished), days = (Date.now() - when.getTime()) / 864e5, day = isNaN(when.getTime()) ? "an unknown day" : when.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    if(rec.error && (!rec.error_at || Date.parse(rec.error_at) > when.getTime())) throw new Error("the last check of the tile supplier stopped (" + String(rec.error).slice(0, 80) + "). It is tried again by itself.");
+    if(!(days < 3)) throw new Error("tiles were last checked " + (isNaN(days) ? "on an unknown day" : Math.round(days) + " days ago") + "; it should happen every night");
+    return MATT.n(L.active) + " tiles, " + MATT.n(L.in_stock) + " in stock, " + (L.with_photo === L.active ? "all with a photo" : MATT.n(L.with_photo) + " with a photo") + " · checked " + day + (rec.warn ? " · " + String(rec.warn).slice(0, 90) : "");
+  },
+};
+
+/* --------------------------------------------------------------------------------------------------------------------
+   Materials: the new screens, placed over the v40 ones (which stay as they were for collections and details)
+   -------------------------------------------------------------------------------------------------------------------- */
+(function(){
+  const old = { header: MAT._renderHeader, goHome: MAT.goHome, goToCategory: MAT.goToCategory, goToFamily: MAT.goToFamily, goToCollection: MAT.goToCollection };
+  MAT.state.group = null;
+  MAT._top = function(){ try { window.scrollTo(0, 0); } catch(e){} };
+  MAT._clearSearch = function(){ MAT.state.searchTerm = ""; const s = document.getElementById("matSearch"); if(s) s.value = ""; };
+
+  MAT._render = function(){
+    if(MAT.state.loading){ MAT._renderLoading(); return; }
+    MAT._renderBreadcrumb();
+    MAT._renderHeader();
+    if(MAT.state.loadError && MAT.state.view !== "tiles"){ MAT._renderError(); return; }
+    if(MAT.state.searchTerm){ MAT._renderSearchResults(); return; }
+    const v = MAT.state.view;
+    if(v === "tiles") MATT.render();
+    else if(v === "group") MAT._renderGroup();
+    else if(v === "detail") MAT._renderDetail();
+    else if(v === "family") MAT._renderFamily();
+    else if(v === "collections") MAT._renderCollectionGrid();
+    else MAT._renderCategoryGrid();
+  };
+
+  /* Level 1: the groups */
+  MAT._renderCategoryGrid = function(){
+    const body = document.getElementById("matBody"); if(!body) return;
+    const blocks = matGroups().map(g => {
+      const n = g.tile ? 0 : g.cats.reduce((a, c) => a + MAT._familiesInCategory(c[0]).length, 0);
+      return { label: g.short || g.label, sym: g.sym, on: "MAT.goToGroup('" + g.key + "')", title: g.tile ? "Tile: tiles, mosaics, slabs and trim from The Tile Shoppe" : g.label + ": " + n + (n === 1 ? " collection" : " collections") };
+    });
+    body.innerHTML = matBlocksHtml(blocks) + MAT._addFabHtml();
+  };
+  /* Level 2: the categories of a group */
+  MAT._renderGroup = function(){
+    const body = document.getElementById("matBody"); if(!body) return;
+    const g = matGroup(MAT.state.group); if(!g || g.tile){ MAT.goHome(); return; }
+    body.innerHTML = matBlocksHtml(g.cats.map(c => { const n = MAT._familiesInCategory(c[0]).length;
+      return { label: c[1], sym: c[2], on: "MAT.goToCategory('" + _matAttrJs(c[0]) + "')", title: (MAT._categoryLabel(c[0]) || c[1]) + ": " + n + (n === 1 ? " collection" : " collections") }; })) + MAT._addFabHtml();
+  };
+
+  MAT.goToGroup = function(key){
+    const g = matGroup(key); if(!g){ MAT.goHome(); return; }
+    if(g.tile){ MATT.go(null); return; }
+    if(g.cats.length === 1){ MAT.goToCategory(g.cats[0][0]); return; }
+    MAT._clearSearch();
+    MAT.state.view = "group"; MAT.state.group = key; MAT.state.activeCategoryKey = null; MAT.state.activeFamilyKey = null; MAT.state.activeCollectionId = null;
+    MAT._render(); MAT._top();
+  };
+  MAT.goHome = function(){ MAT.state.group = null; old.goHome(); MAT._top(); };
+  MAT.goToCategory = function(key){ MAT.state.group = (matGroupOf(key) || {}).key || null; old.goToCategory(key); MAT._top(); };
+  MAT.goToFamily = function(catKey, family){ MAT.state.group = (matGroupOf(catKey) || {}).key || null; old.goToFamily(catKey, family); MAT._top(); };
+  MAT.goToCollection = function(id){ old.goToCollection(id); MAT.state.group = (matGroupOf(MAT.state.activeCategoryKey) || {}).key || null; MAT._top(); };
+
+  MAT._renderHeader = function(){
+    const t = document.getElementById("matHeaderTitle"), s = document.getElementById("matHeaderSub"); if(!t || !s) return;
+    const v = MAT.state.view;
+    if(MAT.state.searchTerm){ t.textContent = "Search"; s.textContent = "Everything in Materials that matches."; return; }
+    if(v === "group"){ const g = matGroup(MAT.state.group); t.textContent = g ? g.label : "Materials"; s.textContent = "Pick a category."; return; }
+    if(v === "tiles"){ const h = MATT.heading(); t.textContent = h[0]; s.textContent = h[1]; return; }
+    old.header();
+    if(v !== "detail" && v !== "family" && v !== "collections") s.textContent = "Pick a category, or search everything.";
+  };
+
+  MAT._renderBreadcrumb = function(){
+    const el = document.getElementById("matBreadcrumb"); if(!el) return;
+    const v = MAT.state.view, out = [], sep = '<span class="sep">›</span>';
+    const link = (js, label) => '<a onclick="' + js + '">' + escapeHtml(label) + '</a>', cur = (label) => '<span class="current">' + escapeHtml(label) + '</span>';
+    if(MAT.state.searchTerm){ el.innerHTML = link("MAT.goHome()", "All materials") + sep + cur("Search"); return; }
+    if(v !== "group" && v !== "tiles" && v !== "collections" && v !== "family" && v !== "detail"){ el.innerHTML = cur("All materials"); return; }
+    out.push(link("MAT.goHome()", "All materials"));
+    if(v === "group"){ const g = matGroup(MAT.state.group); out.push(sep, cur(g ? g.label : "")); }
+    else if(v === "tiles"){
+      const S = MATT.state, c = MATT.cat(S.cat);
+      if(!c) out.push(sep, cur("Tile"));
+      else {
+        out.push(sep, link("MAT.goToGroup('tile')", "Tile"));
+        const s = S.sub && S.items ? MATT.subsOf(S.cat).find(x => x.key === S.sub) : null;
+        if(s) out.push(sep, link("MATT.go('" + c[0] + "')", c[1]), sep, cur(s.key === "*" ? "All" : s.label)); else out.push(sep, cur(c[1]));
+      }
+    } else {
+      const cat = MAT._activeCategory(), g = cat && matGroupOf(cat.key);
+      if(g && g.cats.length > 1) out.push(sep, link("MAT.goToGroup('" + g.key + "')", g.label));
+      if(cat){
+        out.push(sep);
+        out.push(v === "collections" ? cur(cat.label) : link("MAT.goToCategory('" + escapeHtmlAttr(cat.key) + "')", cat.label));
+      }
+      if(v === "family" || v === "detail"){
+        const c = v === "detail" ? MAT._activeCollection() : null;
+        const famName = v === "family" ? MAT.state.activeFamilyKey : (c ? c.product_family : null);
+        const multi = famName ? (MAT._familyVariantCount(cat ? cat.key : null, famName) > 1) : false;
+        if(famName && (v === "family" || multi)){
+          out.push(sep);
+          out.push(v === "family" ? cur(famName) : link("MAT.goToFamily('" + escapeHtmlAttr(cat.key) + "', '" + _matAttrJs(famName) + "')", famName));
+        }
+        if(v === "detail" && c){ out.push(sep, cur(multi ? (c.size_spec || "Details") : c.product_family)); }
+      }
+    }
+    el.innerHTML = out.join("");
+  };
+
+  /* Search: one box for everything, the price-list catalogue and the tiles together */
+  MAT._renderSearchResults = function(){
+    const body = document.getElementById("matBody"); if(!body) return;
+    const words = MAT.state.searchTerm.split(/\s+/).filter(Boolean), S = MATT.state;
+    const hay = (c) => [c.product_family, c.size_spec, (MAT._categoryByKey(c.category) || {}).label, Array.isArray(c.colors) ? c.colors.join(" ") : ""].join(" ").toLowerCase();
+    const cats = MAT.state.loadError ? [] : MAT.state.collections.filter(c => { const h = hay(c); return words.every(w => h.includes(w)); });
+    const tiles = S.items ? S.items.filter(t => words.every(w => t.q.includes(w))) : null;
+    if(!S.items && !S.error) MATT.ensure();                       // the tiles load, then this page is drawn again
+    let h = "";
+    if(cats.length){
+      h += '<div class="mat-sec">Price-list catalogue · ' + cats.length + '</div><div class="mat-grid">' + cats.map(c => {
+        const cat = MAT._categoryByKey(c.category), unit = c.unit || "sf", styleText = _matStyleBadgeText(c);
+        return '<div class="mat-tile" onclick="MAT.goToCollection(\'' + escapeHtmlAttr(c.id) + '\')"><div class="mat-tile-img-wrap">' + MATP.tileHtml(c)
+          + (styleText ? '<div class="mat-tile-style-badge">' + escapeHtml(styleText) + '</div>' : "") + (unit !== "sf" && c.size_spec ? '<div class="mat-tile-size-badge">' + escapeHtml(c.size_spec) + '</div>' : "") + '</div>'
+          + '<div class="mat-tile-body"><div class="mat-tile-eyebrow">' + escapeHtml(cat ? cat.label : c.category) + '</div><div class="mat-tile-name">' + escapeHtml(c.product_family) + '</div><div class="mat-tile-sub">' + escapeHtml(_matPrimaryPriceLabel(c) || c.size_spec || "") + '</div></div></div>';
+      }).join("") + '</div>';
+    }
+    if(tiles && tiles.length) h += '<div class="mat-sec">Tiles · ' + MATT.n(tiles.length) + '</div>' + MATT.gridHtml(tiles);
+    else if(!tiles && !S.error) h += '<div class="mt-wait">Looking through the tiles…</div>';
+    if(!cats.length && tiles && !tiles.length) h = '<div class="mat-empty"><h3>No matches for "' + escapeHtml(MAT.state.searchTerm) + '"</h3><p>Try a name, a size such as 24x48, a colour or a finish.</p></div>';
+    body.innerHTML = h;
+    MATT._watchMore();
+  };
+})();
 </script>
 <script id="v41-frame">
 /* ===== v41 — touch screens: no stuck highlight, and windows that follow the visible screen =====
