@@ -6342,6 +6342,10 @@ html.dev-fold-cover .app{ padding-top:10px; }
 .dash-welcome.dw-two .dw-g{ padding:0 12px; min-width:0; }
 .dash-welcome.dw-two .dw-g:nth-child(odd){ border-left:0; padding-left:0; }
 .dash-welcome.dw-two .dw-g:last-child:nth-child(odd){ grid-column:1 / -1; }
+/* v40: the figures are buttons, and the app's buttons ease every change (size included) over 0.15s. When the phone was
+   folded, the figures were still as wide as on the unfolded screen at the instant the app checked whether they fit, so
+   it set them two by two; a refresh on the same screen showed one line. They take their new size at once now. */
+.dash-welcome .dw-g, .dash-welcome .dw-g *{ transition:none !important; }
 
 /* The section blocks: a symbol with a short name under it. How many sit in a row follows the width of the page and
    how many blocks this person has (dashGridFit sets --dg-cols and --dg-h); the values here are the stand-ins. */
@@ -6386,6 +6390,64 @@ body.show-contractor .dash-foot, body.show-internal .dash-foot{ display:none; }
 
 /* the file viewer's Print button (a computer only) */
 .rts-vw-ib[hidden]{ display:none !important; }
+</style>
+<style id="matph-css">
+/* ====================================================================================================
+   v40 — Materials photos. A picture frame (.mat-ph) always holds a drawn symbol on black; the photo is laid
+   over it once it has loaded. So a frame shows the symbol while loading and when no photo exists or loads,
+   and can never be a blank white box. Floor colours fill their frame; product pictures are shown whole on a
+   light card.
+   ==================================================================================================== */
+.mat-ph{ position:relative; overflow:hidden; background:var(--ph-bg, #0b0b0d); }
+.mat-ph-none{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--gold);
+  background:radial-gradient(120% 95% at 50% 0%, rgba(212,175,106,.13) 0%, rgba(212,175,106,0) 62%), #0b0b0d; }
+.mat-ph[style*="--ph-bg"] .mat-ph-none{ background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.42)), var(--ph-bg); color:rgba(255,255,255,.72); }
+.mat-ph-none svg{ width:34px; height:34px; opacity:.9; }
+.mat-ph-img{ position:absolute; inset:0; width:100%; height:100%; display:block; border:0; opacity:0; transition:opacity .28s ease; }
+.mat-ph[data-fit="cover"] .mat-ph-img{ object-fit:cover; }
+.mat-ph[data-fit="contain"] .mat-ph-img{ object-fit:contain; box-sizing:border-box; padding:7%; }
+.mat-ph.is-on .mat-ph-img{ opacity:1; }
+.mat-ph.is-on .mat-ph-none{ visibility:hidden; }
+.mat-ph.is-on[data-fit="contain"]{ background:radial-gradient(circle at 50% 44%, #ffffff 0%, #f8f7f4 58%, #e9e6df 100%); }
+@media (prefers-reduced-motion:reduce){ .mat-ph-img{ transition:none; } }
+
+/* tiles */
+.mat-tile-img.mat-ph{ background:var(--ph-bg, #0b0b0d); }
+.mat-tile-img.mat-mosaic{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; background:#0b0b0d; }
+.mat-mosaic-cell{ min-width:0; min-height:0; }
+.mat-mosaic-cell .mat-ph-none svg{ width:20px; height:20px; }
+
+/* a collection's page */
+.mat-detail-image.mat-ph{ background:var(--ph-bg, #0b0b0d); }
+.mat-detail-image .mat-ph-none svg{ width:52px; height:52px; }
+.mat-ph-cap{ position:absolute; left:12px; bottom:12px; z-index:2; max-width:calc(100% - 24px); padding:6px 11px; border-radius:999px;
+  background:rgba(0,0,0,.72); color:var(--gold-bright); border:1px solid rgba(212,175,106,.45); font-size:11.5px; font-weight:700; letter-spacing:.06em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+.mat-ph-cap:empty{ display:none; }
+.mat-ph:not(.is-on) .mat-ph-cap{ display:none; }
+button.mat-color-chip{ -webkit-appearance:none; appearance:none; font-family:inherit; cursor:pointer; margin:0; line-height:1.2; min-height:0; }
+button.mat-color-chip:hover{ background:rgba(212,175,106,.16); border-color:rgba(212,175,106,.5); color:var(--gold-bright); }
+button.mat-color-chip[aria-pressed="true"]{ background:var(--gold); border-color:var(--gold); color:#0a0a0a; }
+button.mat-color-chip:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+.mat-color-swatch.mat-ph{ width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.25); flex:0 0 auto; background:var(--ph-bg, #2a2a30); }
+.mat-color-swatch .mat-ph-none{ display:none; }
+html.dev-touch .mat-color-chip.has-swatch{ padding-top:7px; padding-bottom:7px; }
+html.dev-touch .mat-color-swatch.mat-ph{ width:24px; height:24px; }
+
+/* "Photo" on a collection's edit form */
+.mat-form-photo{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.mat-form-ph{ flex:0 0 132px; width:132px; aspect-ratio:4/3; border-radius:10px; border:1px solid var(--line); }
+.mat-form-photo-side{ flex:1 1 200px; min-width:0; }
+.mat-form-photo-acts{ display:flex; gap:8px; flex-wrap:wrap; }
+.mat-form-photo-acts button{ white-space:nowrap; }
+.mat-form-photo-acts button[hidden]{ display:none; }
+.mat-form-photo .us-hint{ margin-top:8px; }
+
+/* the quiet line under the page title while photos are being looked for */
+.mat-photo-note{ margin-top:6px; font-size:11.5px; letter-spacing:.04em; color:var(--gold); }
+.mat-photo-note[hidden]{ display:none; }
+
+@media print{ .mat-ph-none{ display:none; } }
 </style>
 </head>
 <body>
@@ -6866,6 +6928,7 @@ body.show-contractor .dash-foot, body.show-internal .dash-foot{ display:none; }
             <div class="mat-header-eyebrow">Internal supplier catalog</div>
             <h2 class="mat-header-title" id="matHeaderTitle">Materials</h2>
             <div class="mat-header-sub" id="matHeaderSub">Browse pricing from your suppliers. Push results to Internal Mode.</div>
+            <div class="mat-photo-note" id="matPhotoNote" role="status" hidden></div>
           </div>
           <div class="mat-header-actions">
             <!-- Import PDF — admin-only. Opens the hidden file picker.
@@ -13888,6 +13951,7 @@ async function rtsSystemCheck(){
       if(typeof currentUser === "undefined" || !currentUser) throw new Error("not signed in");
       return navigator.onLine ? "online · signed in" : "offline — will sync when back online";
     });
+    if(typeof MATP !== "undefined" && (isAdmin() || isStaff())) await check("Material photos", () => MATP.health());   // v40
   } finally { if(sample) swapOut(); }
   paint(true);
 }
@@ -19515,7 +19579,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-19-v39-home-symbols-black";
+window.RTS_BUILD = "2026-12-19-v40-material-photos";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -26209,22 +26273,59 @@ function renderDashGlance(){
       '<b><i class="ti ' + it.icon + '" aria-hidden="true"></i>' + escapeHtml(it.val) + '</b><span>' + escapeHtml(it.label) + '</span></button>').join("");
   items.forEach(it => { const b = el.querySelector('[data-g="' + it.key + '"]'); if(b) b.addEventListener("click", it.go); });
   dashGlanceFit();
-  try { dashWatch(); } catch(e){}                                              // v39: re-check when the page gets wider or narrower (turning the phone, opening the menu)
+  try { dashWatch(); rtsRefitSoon(); } catch(e){}                              // v40: and again while the screen settles (fonts arriving, a phone being folded)
 }
-/* Do the figures fit beside the greeting? If the browser had to move them to a second line, give them the whole row. */
+/* Do the figures fit beside the greeting? If the browser had to move them to a second line, give them the whole row
+   ("dw-wrapped"). On that row: one line as they are; else one line with the labels on two lines ("dw-tight"); else two
+   by two ("dw-two").
+   v40 — why Mo's phone showed two by two after it was folded shut and one line after a refresh, on the same screen:
+   the figures are buttons, and every button in the app eases its size and colours over 0.15s. At the instant the app
+   checked whether the figures fit the folded screen they were still as wide as on the unfolded one, so "one line"
+   looked too wide, two by two was chosen, and nothing looked again. A refresh has no easing, so it measured right.
+   Three things changed: (1) the figures no longer ease their size (see ".dw-g" in the styles), so what is measured is
+   what is shown; (2) each step is worked out from the widths of the words themselves and then confirmed against what
+   the browser actually laid out; (3) rtsRefitSoon() runs the fit again while the screen settles. The answer now
+   depends only on the screen and the figures, never on how the phone got there. */
+function dashGlanceNeed(kids, wrapLabels){
+  let need = 0;
+  const range = document.createRange();
+  kids.forEach(k => {
+    const cs = getComputedStyle(k);
+    const edge = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+    const b = k.querySelector("b"), sp = k.querySelector("span");
+    let w = b ? b.getBoundingClientRect().width : 0;
+    const tn = sp && sp.firstChild && sp.firstChild.nodeType === 3 ? sp.firstChild : null;
+    if(tn){
+      const txt = tn.nodeValue || "";
+      if(wrapLabels){                                                          // the widest single word
+        const re = /\S+/g; let m;
+        while((m = re.exec(txt)) !== null){ range.setStart(tn, m.index); range.setEnd(tn, m.index + m[0].length); w = Math.max(w, range.getBoundingClientRect().width); }
+      } else {                                                                 // the whole label on one line: its words and the spaces between them
+        let lw = 0, n = 0; const re = /\S+/g; let m, sw = 0;
+        const sm = /\s/.exec(txt); if(sm){ range.setStart(tn, sm.index); range.setEnd(tn, sm.index + 1); sw = range.getBoundingClientRect().width || (parseFloat(getComputedStyle(sp).fontSize) || 9) * 0.4; }
+        while((m = re.exec(txt)) !== null){ range.setStart(tn, m.index); range.setEnd(tn, m.index + m[0].length); lw += range.getBoundingClientRect().width; n++; }
+        w = Math.max(w, lw + Math.max(0, n - 1) * sw);
+      }
+    }
+    need += edge + Math.ceil(w * 100) / 100;
+  });
+  return need;
+}
 function dashGlanceFit(){
   const card = document.getElementById("dashWelcome"), g = document.getElementById("dwGlance"); if(!card || !g) return;
   card.classList.remove("dw-wrapped", "dw-tight", "dw-two");
   const first = card.firstElementChild;
   if(!g.children.length || !first || first === g || !card.clientWidth) return;
-  if(g.offsetTop >= first.offsetTop + first.offsetHeight - 2) card.classList.add("dw-wrapped");
-  /* v39: on a row of their own and still too wide for one line (a narrow phone, large numbers): first let the labels
-     take two lines ("dw-tight"); if that is not enough either, set the figures two by two ("dw-two") */
-  const twoLines = () => g.children.length > 1 && g.lastElementChild.offsetTop > g.firstElementChild.offsetTop + 4;
-  if(card.classList.contains("dw-wrapped") && twoLines()){
-    card.classList.add("dw-tight");
-    if(twoLines()){ card.classList.remove("dw-tight"); if(g.children.length > 2) card.classList.add("dw-two"); }
-  }
+  if(g.offsetTop < first.offsetTop + first.offsetHeight - 2) return;            // they sit beside the greeting
+  card.classList.add("dw-wrapped");
+  const kids = Array.from(g.children); if(kids.length < 2) return;
+  const SPARE = 1.5;                                                            // never a fit by a hair: a line that only just fits is not kept
+  const fits = (wrapLabels) => dashGlanceNeed(kids, wrapLabels) <= g.clientWidth - SPARE && kids.every(k => Math.abs(k.offsetTop - kids[0].offsetTop) <= 4);
+  if(fits(false)) return;                                                       // one line, labels as they are
+  card.classList.add("dw-tight");
+  if(fits(true)) return;                                                        // one line, labels on two lines
+  card.classList.remove("dw-tight");
+  if(kids.length > 2) card.classList.add("dw-two");                             // two by two
 }
 
 /* ====================================================================================================
@@ -26328,14 +26429,39 @@ function dashGridFit(){
   const put = () => g.style.setProperty("--dg-name", fs + "px"); put();
   for(let i = 0; i < 8 && fs > 9 && names.some(x => x.scrollWidth > x.clientWidth); i++){ fs -= 0.25; put(); }
 }
-/* When the home page gets wider or narrower (turning the phone, unfolding it, opening or closing the menu on a computer),
-   fit the welcome card's figures and the blocks again. It watches a line with no height, so the fitting it starts
-   cannot set it off again. */
+/* v40 — WHEN the home page and the header measure themselves again.
+   Anything that can change the room on screen calls rtsRefitSoon(): turning or folding the phone, the window being
+   resized, the app coming back to the front, the fonts arriving. It measures at once and then again while things
+   settle (a folding phone reports its new size in steps, and not always in order), so the page ends up the same
+   whichever way it got to this screen. Every fit starts from nothing and reads only what is on screen, so running
+   it again is harmless. It watches a line with no height (#dashRuler), so the fitting cannot set itself off.
+   (Before v40 the home page measured once per change of width and skipped the check when the width, rounded, was
+   what it had seen last: one wrong measurement stayed on screen until the page was loaded again.) */
+function rtsRefit(){
+  try { if(typeof window.rtsHeaderFit === "function") window.rtsHeaderFit(); } catch(e){}
+  try { if(typeof window.rtsTaglineFit === "function") window.rtsTaglineFit(); } catch(e){}
+  try { dashGlanceFit(); } catch(e){}
+  try { dashGridFit(); } catch(e){}
+}
+const RTS_REFIT_AT = [120, 400, 1000, 2000, 4000];                              // ms after the change: again, while the screen settles
+function rtsRefitSoon(){
+  const me = rtsRefitSoon; me.gen = (me.gen || 0) + 1; const gen = me.gen;
+  (me.timers || []).forEach(clearTimeout);
+  me.timers = RTS_REFIT_AT.map(ms => setTimeout(() => { if(gen === me.gen) rtsRefit(); }, ms));
+  if(typeof requestAnimationFrame === "function") requestAnimationFrame(() => { if(gen === me.gen) rtsRefit(); });
+}
 function dashWatch(){
-  if(dashWatch.on || typeof ResizeObserver !== "function") return;
-  const r = document.getElementById("dashRuler"); if(!r) return;
-  dashWatch.on = true; let lastW = r.offsetWidth;
-  new ResizeObserver(() => { const w = r.offsetWidth; if(!w || w === lastW) return; lastW = w; try { dashGlanceFit(); } catch(e){} try { dashGridFit(); } catch(e){} }).observe(r);
+  if(dashWatch.on) return; dashWatch.on = true;
+  const soon = () => { try { rtsRefitSoon(); } catch(e){} };
+  const now = () => { rtsRefit(); soon(); };                               // a size change: fit in the same frame (nothing wrong is ever painted), then again as it settles
+  const r = document.getElementById("dashRuler");
+  if(r && typeof ResizeObserver === "function"){ try { new ResizeObserver(now).observe(r); } catch(e){} }
+  ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, soon));
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) soon(); });
+  try { if(window.visualViewport && visualViewport.addEventListener) visualViewport.addEventListener("resize", soon); } catch(e){}
+  try { if(screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", soon); } catch(e){}
+  try { if(window.viewport && window.viewport.addEventListener) window.viewport.addEventListener("segmentschange", soon); } catch(e){}
+  try { if(document.fonts){ if(document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(soon); if(document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", soon); } } catch(e){}
 }
 /* Internal mode's lock, for the admin: under the blocks on the home page (the floating one would sit on top of a block). */
 function dashFoot(){
@@ -27275,49 +27401,27 @@ const MAT = {
   // "hotlink vs re-host" decision.
   CATEGORIES: [
     { key:"LAMINATE",           label:"Laminate",
-      description:"12mm and 14mm waterproof laminates with click systems.",
-      supplier_url:"https://floorsatwork.com/laminate.html",
-      image_url:"https://floorsatwork.com/uploads/categories/12mm-waterproof-laminate311405.jpg" },
+      description:"12mm and 14mm waterproof laminates with click systems." },
     { key:"VINYL",              label:"Vinyl",
-      description:"SPC + WPC vinyl planks in commercial and residential grades.",
-      supplier_url:"https://floorsatwork.com/vinyl.html",
-      image_url:"https://floorsatwork.com/uploads/categories/9mm-naf-aqua-platinum.jpg" },
+      description:"SPC + WPC vinyl planks in commercial and residential grades." },
     { key:"ENGINEERED_HARDWOOD", label:"Engineered Hardwood",
-      description:"18mm engineered oak, maple, hickory, walnut and designer series.",
-      supplier_url:"https://floorsatwork.com/engineered-hardwood.html",
-      image_url:"https://floorsatwork.com/uploads/categories/18mm-eng-oak-hardwood.jpg" },
+      description:"18mm engineered oak, maple, hickory, walnut and designer series." },
     { key:"SOLID_HARDWOOD",     label:"Solid Hardwood",
-      description:"Handscraped solid hardwood and unfinished oak steps.",
-      supplier_url:"https://floorsatwork.com/hardwood.html",
-      image_url:"https://floorsatwork.com/uploads/categories/naf-handscraped-solid-hardwood.jpg" },
+      description:"Handscraped solid hardwood and unfinished oak steps." },
     { key:"ACCESSORIES",        label:"Accessories",
-      description:"Transitions, underlay (Husssh series), steps, and risers.",
-      supplier_url:"https://floorsatwork.com/accessories.html",
-      image_url:"https://floorsatwork.com/uploads/categories/husssh-superior-acoustic-pad.jpg" },
+      description:"Transitions, underlay (Husssh series), steps, and risers." },
     { key:"NAF_BASEBOARDS",     label:"NAF Baseboards",
-      description:"MDF primed baseboards in Colonial, Bevel Step, Modern Edge & Flat Stock profiles.",
-      supplier_url:"https://floorsatwork.com/baseboards.html",
-      image_url:"https://floorsatwork.com/uploads/products/5-colonial-baseboard972863.jpg" },
+      description:"MDF primed baseboards in Colonial, Bevel Step, Modern Edge & Flat Stock profiles." },
     { key:"NAF_SHOEBASE",       label:"Shoe Base",
-      description:"MDF primed shoe base / quarter round in four matching profiles.",
-      supplier_url:"https://floorsatwork.com/baseboards.html",
-      image_url:"https://floorsatwork.com/uploads/products/colonial-baseshoe.jpg" },
+      description:"MDF primed shoe base / quarter round in four matching profiles." },
     { key:"NAF_CASING",         label:"Casing",
-      description:"MDF primed door & window casing in four matching profiles.",
-      supplier_url:"https://floorsatwork.com/baseboards.html",
-      image_url:"https://floorsatwork.com/uploads/products/5-colonial-baseboard972863.jpg" },
+      description:"MDF primed door & window casing in four matching profiles." },
     { key:"NAF_INTERIOR_DOORS", label:"NAF Interior Doors",
-      description:"Hollow MDF primed door slabs — cost-effective and versatile.",
-      supplier_url:"https://floorsatwork.com/doors.html",
-      image_url:"https://floorsatwork.com/uploads/categories/interior-hollow-doors772426.jpg" },
+      description:"Hollow MDF primed door slabs — cost-effective and versatile." },
     { key:"NAF_HDF_VANITY",     label:"NAF HDF Vanity",
-      description:"Minimalist HDF bathroom vanity series.",
-      supplier_url:"https://floorsatwork.com/naf-hdf-vanity.html",
-      image_url:"https://floorsatwork.com/uploads/categories/naf-hdf-vanity-collection127517.jpg" },
+      description:"Minimalist HDF bathroom vanity series." },
     { key:"TOILETS",            label:"Toilets",
-      description:"Premium one-piece and dual-piece toilets.",
-      supplier_url:"https://floorsatwork.com/naf-toilets.html",
-      image_url:"https://floorsatwork.com/uploads/categories/naf-toilets663304.jpg" },
+      description:"Premium one-piece and dual-piece toilets." },
   ],
 
   state: {
@@ -27371,6 +27475,7 @@ const MAT = {
     try {
       const path = "supplier_materials?select=*&active=eq.true&order=category.asc,product_family.asc";
       const fetchPromise = restFetch(path);
+      const photosPromise = MATP.load();                                        // v40: which stored photo belongs to which row and colour
       const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() =>
           reject(new Error("Timed out waiting for Supabase (" + (LOAD_TIMEOUT_MS/1000) + "s). Check your network / Supabase status.")),
@@ -27378,6 +27483,10 @@ const MAT = {
       );
       const data = await Promise.race([fetchPromise, timeoutPromise]);
       MAT.state.collections   = Array.isArray(data) ? data : [];
+      /* wait a little for the photos; if they are slow the page opens without them and is drawn again when they arrive */
+      let photosIn = false; photosPromise.then(() => { photosIn = true; });
+      await Promise.race([photosPromise, new Promise(r => setTimeout(r, 5000))]);
+      if(!photosIn) photosPromise.then(() => { try { if((document.getElementById("view-materials") || {}).offsetParent && !MAT.state.loading) MAT._render(); } catch(e){} });
       MAT.state._loaded       = true;
       MAT.state.lastLoadedAt  = Date.now();
       console.log("[MAT] loadCollections: got " + MAT.state.collections.length + " rows");
@@ -27516,7 +27625,7 @@ const MAT = {
         : (count === 1 ? "1 collection" : count + " collections");
       return `
         <div class="mat-tile" onclick="MAT.goToCategory('${escapeHtmlAttr(cat.key)}')">
-          <div class="mat-tile-img" style="background-image:url('${escapeHtmlAttr(cat.image_url)}');"></div>
+          ${MATP.catHtml(cat.key)}
           <div class="mat-tile-body">
             <div class="mat-tile-eyebrow">${escapeHtml(cat.label)}</div>
             <div class="mat-tile-name">${escapeHtml(cat.description)}</div>
@@ -27557,10 +27666,7 @@ const MAT = {
       const rep = rows[0];
       const variantCount = rows.length;
       const unit = rep.unit || "sf";
-      const imgUrl = _matImageUrlFor(rep);
-      const img = imgUrl
-        ? `<div class="mat-tile-img" style="background-image:url('${escapeHtmlAttr(imgUrl)}');"></div>`
-        : `<div class="mat-tile-img no-image"><i class="ti ti-package" aria-hidden="true"></i></div>`;
+      const img = MATP.tileHtml(rep, rows);                                     // v40: from our own photo store, never a link
       /* Only single-variant families get a style badge (e.g. door panel
          count). Multi-variant families show a variant-count badge instead. */
       const styleText = variantCount === 1 ? _matStyleBadgeText(rep) : null;
@@ -27625,10 +27731,7 @@ const MAT = {
       const bits = unit === "sf"
         ? [priceLabel, colorLabel, sizeLabel].filter(Boolean).join(" · ")
         : [priceLabel, c.unit_qty_label].filter(Boolean).join(" · ");
-      const imgUrl = _matImageUrlFor(c);
-      const img = imgUrl
-        ? `<div class="mat-tile-img" style="background-image:url('${escapeHtmlAttr(imgUrl)}');"></div>`
-        : `<div class="mat-tile-img no-image"><i class="ti ti-package" aria-hidden="true"></i></div>`;
+      const img = MATP.tileHtml(c);
       const sizeOverlay = (c.size_spec)
         ? `<div class="mat-tile-size-badge">${escapeHtml(c.size_spec)}</div>`
         : "";
@@ -27663,7 +27766,6 @@ const MAT = {
       return;
     }
     const cat = MAT._categoryByKey(c.category);
-    const detailImgUrl = _matImageUrlFor(c);
     /* Detail-view style badge overlay (Push 9.4.5) — mirrors the tile
        badge so doors show "1-PANEL SMOOTH" / "6-PANEL TEXTURED" etc.
        on the hero image. Falls through to null on tiles without a
@@ -27672,9 +27774,7 @@ const MAT = {
     const detailStyleBadge = detailStyleText
       ? `<div class="mat-detail-style-badge">${escapeHtml(detailStyleText)}</div>`
       : "";
-    const img = detailImgUrl
-      ? `<div class="mat-detail-image" style="background-image:url('${escapeHtmlAttr(detailImgUrl)}');">${detailStyleBadge}</div>`
-      : `<div class="mat-detail-image no-image">${detailStyleBadge}<i class="ti ti-package" aria-hidden="true"></i></div>`;
+    const img = MATP.detailHtml(c, detailStyleBadge);                          // v40: the photo, with the colour it shows named on it
     const specRows = [];
     if(c.size_spec)       specRows.push(["Size", c.size_spec]);
     if(c.width_inches)    specRows.push(["Width", c.width_inches + '"']);
@@ -27683,13 +27783,7 @@ const MAT = {
     const specHtml = specRows.map(([k,v]) =>
       `<div><div class="mat-spec-label">${escapeHtml(k)}</div><div class="mat-spec-value">${escapeHtml(String(v))}</div></div>`
     ).join("");
-    const colorsHtml = (Array.isArray(c.colors) && c.colors.length)
-      ? c.colors.map(col => {
-          const _u = _matColorPhotoUrl(col);
-          const _sw = _u ? `<span class="mat-color-swatch" style="background-image:url('${escapeHtmlAttr(_u)}');"></span>` : "";
-          return `<span class="mat-color-chip${_u ? ' has-swatch' : ''}">${_sw}${escapeHtml(col)}</span>`;
-        }).join("")
-      : `<span style="color:var(--muted);font-size:12px;">No colors on record.</span>`;
+    const colorsHtml = MATP.chipsHtml(c);                                      // v40: tap a colour to see it large
     /* Price table adapts to the unit. Flooring rows (unit='sf') show
        pallet/box tiers; non-flooring shows per-unit price + optional
        secondary tier (doors have cut vs pallet pricing). */
@@ -27770,10 +27864,7 @@ const MAT = {
       const cat = MAT._categoryByKey(c.category);
       const catLabel = cat ? cat.label : c.category;
       const priceLabel = _matPrimaryPriceLabel(c);
-      const imgUrl = _matImageUrlFor(c);
-      const img = imgUrl
-        ? `<div class="mat-tile-img" style="background-image:url('${escapeHtmlAttr(imgUrl)}');"></div>`
-        : `<div class="mat-tile-img no-image"><i class="ti ti-package" aria-hidden="true"></i></div>`;
+      const img = MATP.tileHtml(c);
       /* Same badge treatment as the tile grid so search results match
          browse visually — style badge (doors), size badge (non-sf). */
       const unit = c.unit || "sf";
@@ -27967,12 +28058,9 @@ const MAT = {
 
             <div style="grid-column:1 / -1;">
               <label class="us-label">Supplier page URL</label>
-              <input type="url" id="mat_form_supplier_url" value="${escapeHtmlAttr(c.supplier_url || "")}" placeholder="https://floorsatwork.com/..." style="width:100%;padding:9px 11px;">
+              <input type="url" id="mat_form_supplier_url" value="${escapeHtmlAttr(c.supplier_url || "")}" placeholder="https://…" style="width:100%;padding:9px 11px;">
             </div>
-            <div style="grid-column:1 / -1;">
-              <label class="us-label">Image URL (hotlink from supplier or Supabase)</label>
-              <input type="url" id="mat_form_image_url" value="${escapeHtmlAttr(c.image_url || "")}" placeholder="https://floorsatwork.com/uploads/categories/..." style="width:100%;padding:9px 11px;">
-            </div>
+            ${MATP.formHtml(c)}
             <div style="grid-column:1 / -1;">
               <label class="us-label">Notes (internal)</label>
               <textarea id="mat_form_notes" rows="2" placeholder="Optional — customer favorite, discontinued Q3, etc." style="width:100%;padding:9px 11px;font-family:inherit;">${escapeHtml(c.notes || "")}</textarea>
@@ -28072,6 +28160,11 @@ const MAT = {
       payload.boxes_per_pallet    = null;
     }
     statusEl.style.color = "var(--gold-bright)";
+    if(MATP.pending){                                                           // v40: a photo of your own goes into our storage first
+      statusEl.textContent = "Saving the photo…";
+      try { payload.image_url = await MATP.upload(MATP.pending); MATP.pending = null; }
+      catch(e){ statusEl.style.color = "#ff7676"; statusEl.textContent = "The photo could not be saved (" + (e.message || String(e)) + "). Nothing was changed."; return; }
+    }
     statusEl.textContent = existingId ? "Saving changes…" : "Adding collection…";
     try {
       /* Use dbUpdate / dbInsert from the shared CRUD helpers instead of
@@ -28087,6 +28180,7 @@ const MAT = {
       statusEl.textContent = existingId ? "✓ Saved." : "✓ Added.";
       // Refetch, close, re-render
       await MAT.loadCollections();
+      MATP.find();                                                              // v40: new colours get their photos without anyone asking
       setTimeout(() => {
         MAT._closeFormModal();
         MAT._render();
@@ -28152,7 +28246,13 @@ const MAT = {
       const stamp = new Date().toISOString().slice(0,10);
       const rand  = Math.random().toString(36).slice(2, 8);
       const safeName = file.name.replace(/[^a-z0-9._-]+/gi, "-").slice(0, 60);
-      const path = stamp + "-" + rand + "-" + safeName;
+      /* v40: the stored copy is named after what is IN the file, so the same price list uploaded again is not kept twice
+         (78 copies of one list had piled up). If the browser cannot work that out, the old dated name is used. */
+      let path = stamp + "-" + rand + "-" + safeName;
+      try {
+        const sum = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+        path = "list-" + Array.from(new Uint8Array(sum)).slice(0, 10).map(b => b.toString(16).padStart(2, "0")).join("") + "-" + safeName;
+      } catch(e){}
 
       const token = getStoredAuthToken();
       if(!token) throw new Error("Not signed in — reload the page.");
@@ -28169,6 +28269,7 @@ const MAT = {
       });
       if(!resp.ok){
         const txt = await resp.text().catch(() => "");
+        if(!(resp.status === 409 || /already exists|duplicate/i.test(txt)))      // v40: this very file is already stored: carry on with it
         throw new Error("Storage upload failed: " + (txt || "HTTP " + resp.status) + ". Have you completed MATERIALS_PDFS_STORAGE_SETUP.md?");
       }
       const publicUrl = SUPABASE_URL.replace(/\/$/, "") + "/storage/v1/object/public/materials-pdfs/" + encodeURIComponent(path);
@@ -28920,6 +29021,7 @@ const MAT = {
     statusEl.textContent = "✓ " + inserted + " inserted · " + updated + " updated" + (failed ? " · " + failed + " failed (see console)" : "");
     // Refresh browse view + close modal after a beat
     await MAT.loadCollections();
+    MATP.find(true);                                                            // v40: photos for anything new in this price list (and say so)
     setTimeout(() => {
       MAT._closePreviewModal();
       MAT._render();
@@ -29053,391 +29155,292 @@ function _matNumOrNull(v){
   return isNaN(n) ? null : n;
 }
 
-/* Fallback image lookup for non-flooring rows where the parser doesn't
-   know a specific image URL. Uses family name + category to pick a
-   real Floors@Work product photo when possible; falls back to null (in
-   which case the tile shows the generic package icon).
+/* ====================================================================================================
+   v40 — MATERIAL PHOTOS
+   Until v39 every picture in Materials was a link to the supplier's website (lists of addresses typed into this
+   file). In December 2026 the supplier rebuilt their site, every one of those addresses answered "not found", and
+   every tile showed its white backing with nothing on it. Now:
+     · the photos live in OUR storage (bucket "material-photos"). The table material_photos says which photo belongs
+       to which catalogue row and colour. The server function "material-photos" fills it: after every price-list
+       upload, after a collection is added or changed here, and once a week by itself;
+     · a tile knows every photo it could show, best first. If one fails to load the next is tried; when none is left
+       the tile shows a drawn symbol on black. A blank white box cannot happen again, whatever the cause;
+     · a collection can carry a photo of your own ("Add photo" on its edit form), which always wins.
+   No supplier address is written in this file any more (the build fails if one comes back), and a link to anybody
+   else's website is never shown as a photo.
+   ==================================================================================================== */
+const MATP = {
+  by: new Map(),                 // catalogue row id → { family: {u,t,hex} | null, colors: Map(colour key → {u,t,hex}) }
+  bad: new Map(),                // address → when it failed to load (not tried again for two minutes)
+  pending: null,                 // a photo chosen on the edit form, not saved yet
+  state: { loaded: false, error: null, finding: false, again: false, tell: false, last: null },
+  FLOOR: { LAMINATE: 1, VINYL: 1, ENGINEERED_HARDWOOD: 1, SOLID_HARDWOOD: 1 },
+  NOT_NOW: "New photos could not be checked just now. The ones you have still show.",
+  SYM: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3h-4a2 2 0 0 0 -2 2v12a4 4 0 0 0 8 0v-12a2 2 0 0 0 -2 -2"/><path d="M13 7.35l-2 -2a2 2 0 0 0 -2.828 0l-2.828 2.828a2 2 0 0 0 0 2.828l9 9"/><path d="M7.3 13h-2.3a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h12"/><path d="M17 17l0 .01"/></svg>',
+  /* the same key the server files a colour under: "Bora Bora" → "borabora" */
+  key(s){ return String(s == null ? "" : s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, ""); },
+  /* where our own copies live */
+  ours(){ return String(SUPABASE_URL).replace(/\/$/, "") + "/storage/v1/object/public/material-photos/"; },
+  /* An address worth trying: https, and not one that failed to load a moment ago. */
+  usable(u){
+    u = String(u || "");
+    if(!/^https:\/\//i.test(u)) return false;
+    const t = MATP.bad.get(u); if(t && Date.now() - t < 120000) return false;
+    return true;
+  },
+  /* A row's own picture counts only when it is one we hold ourselves (older rows may still carry a link to somebody
+     else's website: those are never shown, which is the whole point of v40). */
+  own(c){ const u = c && c.image_url ? String(c.image_url) : ""; return u.indexOf(MATP.ours()) === 0 && MATP.usable(u) ? u : ""; },
+  set(rows){
+    const by = new Map();
+    (Array.isArray(rows) ? rows : []).forEach(r => {
+      if(!r || !r.material_id || !r.url) return;
+      let e = by.get(r.material_id); if(!e){ e = { family: null, colors: new Map() }; by.set(r.material_id, e); }
+      const p = { u: String(r.url), t: String(r.thumb_url || r.url), hex: /^#[0-9a-f]{6}$/i.test(r.hex || "") ? r.hex : "" };
+      if(r.kind === "family") e.family = p; else if(r.kind === "color") e.colors.set(String(r.color_key || ""), p);
+    });
+    MATP.by = by;
+  },
+  async load(){
+    try {
+      MATP.set(await restFetch("material_photos?select=material_id,kind,color_key,url,thumb_url,hex&ok=eq.true"));
+      MATP.state.loaded = true; MATP.state.error = null;
+    } catch(e){ MATP.state.error = String(e && e.message || e); console.warn("[MAT] photos could not be read:", e); }   // the catalogue still works; tiles show the drawn symbol
+  },
+  /* one colour's photo, or null */
+  color(c, name){ const e = c && MATP.by.get(c.id), p = e && e.colors.get(MATP.key(name)); return p && MATP.usable(p.u) ? p : null; },
+  /* Every photo a catalogue row could show, best first: its own picture, each colour in the row's order, the
+     collection's picture. Floor colours are full photos of the boards and fill the frame; everything else is shown whole. */
+  list(c){
+    const out = []; if(!c) return out;
+    const floor = !!MATP.FLOOR[c.category];
+    const mine = MATP.own(c); if(mine) out.push({ u: mine, t: mine, fit: "contain", hex: "", own: true });
+    const e = MATP.by.get(c.id);
+    if(e){
+      (Array.isArray(c.colors) ? c.colors : []).forEach(n => {
+        const p = e.colors.get(MATP.key(n));
+        if(p && MATP.usable(p.u) && !out.some(o => o.u === p.u)) out.push({ u: p.u, t: p.t, fit: floor ? "cover" : "contain", hex: p.hex, name: String(n) });
+      });
+      if(e.family && MATP.usable(e.family.u) && !out.some(o => o.u === e.family.u)) out.push({ u: e.family.u, t: e.family.t, fit: "contain", hex: "" });
+    }
+    return out;
+  },
+  /* The picture frame. The drawn symbol is always in it, under the photo: it shows while the photo loads and stays
+     if every photo fails. opts: cls, small (use the small copies), max, eager, attr, inner. */
+  html(list, opts){
+    opts = opts || {};
+    const use = (list || []).slice(0, opts.max || 4), first = use[0], pick = (p) => opts.small ? p.t : p.u;
+    const data = use.map(p => (p.fit === "cover" ? "c" : "n") + pick(p)).join(" ");
+    return '<div class="' + (opts.cls || "mat-tile-img") + ' mat-ph' + (first ? "" : " is-empty") + '"' +
+      (first ? ' data-fit="' + first.fit + '" data-i="0" data-ph="' + escapeHtmlAttr(data) + '"' : "") +
+      (first && first.hex ? ' style="--ph-bg:' + first.hex + '"' : "") + (opts.attr || "") + '>' +
+      '<span class="mat-ph-none" aria-hidden="true">' + MATP.SYM + '</span>' +
+      (first ? '<img class="mat-ph-img" alt="" decoding="async"' + (opts.eager ? "" : ' loading="lazy"') + ' src="' + escapeHtmlAttr(pick(first)) + '">' : "") +
+      (opts.inner || "") + '</div>';
+  },
+  /* point a frame that is already on the page at another list of photos */
+  swap(box, list, raw){
+    if(!box) return;
+    let im = box.querySelector("img.mat-ph-img");
+    const use = (list || []).slice(0, 6), first = use[0];
+    box.classList.remove("is-on", "is-empty");
+    if(!first && !raw){ box.classList.add("is-empty"); box.removeAttribute("data-fit"); box.removeAttribute("data-ph"); if(im) im.remove(); return; }
+    if(!im){ im = document.createElement("img"); im.className = "mat-ph-img"; im.alt = ""; im.decoding = "async"; const none = box.querySelector(".mat-ph-none"); box.insertBefore(im, none ? none.nextSibling : box.firstChild); }
+    box.setAttribute("data-i", "0");
+    if(raw){ box.setAttribute("data-fit", "contain"); box.setAttribute("data-ph", ""); box.style.removeProperty("--ph-bg"); im.src = raw; return; }
+    box.setAttribute("data-fit", first.fit); box.setAttribute("data-ph", use.map(p => (p.fit === "cover" ? "c" : "n") + p.u).join(" "));
+    if(first.hex) box.style.setProperty("--ph-bg", first.hex); else box.style.removeProperty("--ph-bg");
+    im.src = first.u;
+  },
+  _onError(im){
+    const box = im.parentNode; if(!box || !box.classList || !box.classList.contains("mat-ph")) return;
+    const tried = im.getAttribute("src") || ""; if(/^https:/i.test(tried)) MATP.bad.set(tried, Date.now());
+    const all = String(box.getAttribute("data-ph") || "").split(" ").filter(Boolean);
+    let i = (+box.getAttribute("data-i") || 0) + 1;
+    while(i < all.length && !MATP.usable(all[i].slice(1))) i++;
+    box.classList.remove("is-on");
+    if(i < all.length){ box.setAttribute("data-i", String(i)); box.setAttribute("data-fit", all[i][0] === "c" ? "cover" : "contain"); im.setAttribute("src", all[i].slice(1)); }
+    else { box.classList.add("is-empty"); box.removeAttribute("data-fit"); im.remove(); }
+  },
+  _onLoad(im){
+    const box = im.parentNode; if(!box || !box.classList || !box.classList.contains("mat-ph")) return;
+    if(im.naturalWidth > 1 && im.naturalHeight > 1) box.classList.add("is-on"); else MATP._onError(im);
+  },
+  /* a collection tile (one row, or the rows of one family: the first of them that has a photo) */
+  tileHtml(c, rows){
+    let list = MATP.list(c);
+    if(!list.length && Array.isArray(rows)){ for(const r of rows){ list = MATP.list(r); if(list.length) break; } }
+    return MATP.html(list);
+  },
+  /* a category tile: four samples from different collections for the floors, the first product picture otherwise */
+  catHtml(catKey){
+    const rows = (MAT.state.collections || []).filter(c => c.category === catKey);
+    if(MATP.FLOOR[catKey]){
+      const per = rows.map(c => MATP.list(c).filter(p => p.fit === "cover")), picks = [], seen = new Set();
+      for(let k = 0; k < 8 && picks.length < 4; k++){
+        for(const l of per){ if(picks.length >= 4) break; const p = l[k]; if(p && !seen.has(p.u)){ seen.add(p.u); picks.push(p); } }
+      }
+      if(picks.length >= 4){
+        const spare = []; per.forEach(l => l.forEach(p => { if(!seen.has(p.u) && spare.length < 8){ seen.add(p.u); spare.push(p); } }));
+        return '<div class="mat-tile-img mat-mosaic">' + picks.map((p, i) => MATP.html([p].concat(spare.slice(i * 2, i * 2 + 2)), { cls: "mat-mosaic-cell" })).join("") + '</div>';
+      }
+      if(picks.length) return MATP.html(picks);
+    }
+    for(const c of rows){ const l = MATP.list(c); if(l.length) return MATP.html(l); }
+    return MATP.html([]);
+  },
+  /* the large picture on a collection's page, and its colours as small samples to tap */
+  detailHtml(c, badge){
+    const l = MATP.list(c), first = l[0];
+    return MATP.html(l, { cls: "mat-detail-image", eager: true, max: 6, attr: ' id="matDetailPh"',
+      inner: (badge || "") + '<span class="mat-ph-cap" id="matDetailCap">' + escapeHtml(first && first.name ? first.name : "") + '</span>' });
+  },
+  chipsHtml(c){
+    const cols = Array.isArray(c.colors) ? c.colors : [];
+    if(!cols.length) return '<span style="color:var(--muted);font-size:12px;">No colors on record.</span>';
+    const shown = (MATP.list(c)[0] || {}).name;
+    return cols.map(n => {
+      const p = MATP.color(c, n);
+      if(!p) return '<span class="mat-color-chip">' + escapeHtml(n) + '</span>';
+      return '<button type="button" class="mat-color-chip has-swatch" aria-pressed="' + (shown === String(n) ? "true" : "false") + '" data-col="' + escapeHtmlAttr(String(n)) + '" onclick="MATP.pick(this)">' +
+        MATP.html([{ u: p.u, t: p.t, fit: "cover", hex: p.hex }], { cls: "mat-color-swatch", small: true, max: 1 }) + '<span>' + escapeHtml(n) + '</span></button>';
+    }).join("");
+  },
+  /* tap a colour: its photo fills the large frame; tap it again to go back to the collection's first picture */
+  pick(btn){
+    const c = MAT._activeCollection(), box = document.getElementById("matDetailPh"), cap = document.getElementById("matDetailCap"); if(!c || !box || !btn) return;
+    const was = btn.getAttribute("aria-pressed") === "true", name = btn.getAttribute("data-col") || "";
+    document.querySelectorAll("#matBody .mat-color-chip[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", "false"));
+    const all = MATP.list(c), p = MATP.color(c, name);
+    if(was || !p){ MATP.swap(box, all); if(cap) cap.textContent = (all[0] && all[0].name) || ""; const again = all[0] && all[0].name; if(again && again !== name){ const b = Array.from(document.querySelectorAll("#matBody .mat-color-chip[data-col]")).find(x => x.getAttribute("data-col") === again); if(b) b.setAttribute("aria-pressed", "true"); } return; }
+    btn.setAttribute("aria-pressed", "true");
+    MATP.swap(box, [{ u: p.u, t: p.t, fit: MATP.FLOOR[c.category] ? "cover" : "contain", hex: p.hex, name }].concat(all.filter(x => x.u !== p.u)));
+    if(cap) cap.textContent = name;
+  },
 
-   Since baseboards and moldings only have one supplier photo each (the
-   supplier doesn't provide per-size images), tiles of the same family
-   share the same image — the SIZE text below the image is the actual
-   distinguisher. */
-/* Two known-good door images from floorsatwork.com. We rotate them
-   across door variants so tiles don't look identical, and pair with
-   the top-left style badge for immediate scan-ability. */
-const _MAT_DOOR_SLAB_IMG = "https://floorsatwork.com/uploads/categories/interior-hollow-mdf-primed-door-slab.jpg";
-const _MAT_DOOR_HOLLOW_IMG = "https://floorsatwork.com/uploads/categories/interior-hollow-doors772426.jpg";
+  /* ---- a photo of your own, on the collection's edit form ---- */
+  formHtml(c){
+    MATP.pending = null; MATP._formRow = c || null;
+    const own = MATP.own(c), mine = own.indexOf(MATP.ours() + "own/") === 0;       // "own/": added by hand on this form. Anything else we hold was cut from a price list
+    return '<div style="grid-column:1 / -1;"><label class="us-label">Photo</label><div class="mat-form-photo">' +
+      MATP.html(own ? [{ u: own, t: own, fit: "contain" }] : MATP.list(c), { cls: "mat-form-ph", eager: true, attr: ' id="matFormPh"' }) +
+      '<div class="mat-form-photo-side"><div class="mat-form-photo-acts">' +
+        (rtsIsTouchDevice() ? '<button type="button" class="ghost" onclick="MATP.formPick(true)"><i class="ti rts-g rts-gn rts-g-photo rts-gl" aria-hidden="true"></i>Take photo</button>' : "") +
+        '<button type="button" class="ghost" onclick="MATP.formPick(false)"><i class="ti rts-g rts-gn rts-g-up rts-gl" aria-hidden="true"></i>Choose photo</button>' +
+        '<button type="button" class="ghost" id="matFormPhClear" onclick="MATP.formClear()"' + (own ? "" : " hidden") + '>Remove photo</button></div>' +
+        '<div class="us-hint" id="matFormPhHint">' + (own ? (mine ? "Your own photo." : "From the price list.") + " It stays until you change it." : "The supplier's photos arrive by themselves. Add your own to use it instead.") + '</div></div>' +
+      '<input type="hidden" id="mat_form_image_url" value="' + escapeHtmlAttr(own) + '">' +
+      '<input type="file" id="matFormPhFile" accept="image/*" style="display:none" onchange="MATP.formChosen(this)">' +
+      '<input type="file" id="matFormPhCam" accept="image/*" capture="environment" style="display:none" onchange="MATP.formChosen(this)">' +
+      '</div></div>';
+  },
+  formPick(camera){ const el = document.getElementById(camera ? "matFormPhCam" : "matFormPhFile"); if(el){ el.value = ""; el.click(); } },
+  async formChosen(input){
+    const file = input && input.files && input.files[0], hint = document.getElementById("matFormPhHint"); if(!file) return;
+    try {
+      const blob = await MATP.shrink(file);
+      if(MATP._preview) URL.revokeObjectURL(MATP._preview);
+      MATP.pending = blob; MATP._preview = URL.createObjectURL(blob);
+      MATP.swap(document.getElementById("matFormPh"), null, MATP._preview);
+      const clr = document.getElementById("matFormPhClear"); if(clr) clr.hidden = false;
+      if(hint){ hint.style.color = ""; hint.textContent = "Your photo is ready. It is saved with the collection."; }
+    } catch(e){ if(hint){ hint.style.color = "#ff8a80"; hint.textContent = (e && e.message) || "That photo could not be used."; } }
+  },
+  formClear(){
+    MATP.pending = null;
+    const f = document.getElementById("mat_form_image_url"); if(f) f.value = "";
+    const c = MATP._formRow, rest = c ? MATP.list(Object.assign({}, c, { image_url: null })) : [];
+    MATP.swap(document.getElementById("matFormPh"), rest);
+    const clr = document.getElementById("matFormPhClear"); if(clr) clr.hidden = true;
+    const hint = document.getElementById("matFormPhHint"); if(hint){ hint.style.color = ""; hint.textContent = rest.length ? "The supplier's photo is used again once you save." : "No photo once you save. The supplier's is used if one arrives."; }
+  },
+  /* a photo from the camera or the library, made small enough to keep (longest side 1400) */
+  async shrink(file){
+    if(file.size > 40 * 1024 * 1024) throw new Error("That photo is too large.");
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file isn't a photo this browser can read.")); i.src = url; });
+      const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight, 1));
+      const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const cx = cv.getContext("2d"); cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.86));
+      if(!blob || blob.size < 200) throw new Error("That photo could not be prepared.");
+      return blob;
+    } finally { URL.revokeObjectURL(url); }
+  },
+  /* keep the photo in our storage; returns its address */
+  async upload(blob){
+    const base = String(SUPABASE_URL).replace(/\/$/, "");
+    const name = "own/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + ".jpg";
+    const send = () => fetch(base + "/storage/v1/object/material-photos/" + name, { method: "POST",
+      headers: { "Authorization": "Bearer " + (getStoredAuthToken() || ""), "apikey": SUPABASE_ANON_KEY, "Content-Type": "image/jpeg", "x-upsert": "false", "cache-control": "max-age=31536000" }, body: blob });
+    if(!getStoredAuthToken()) throw new Error("You are signed out. Sign in and try again.");
+    let r = await send();
+    if(r.status === 401 || r.status === 403){ try { await refreshStoredAuthToken(true); } catch(e){} r = await send(); }
+    if(!r.ok){ let t = ""; try { t = await r.text(); } catch(e){} throw new Error(/row-level|policy|Unauthorized/i.test(t) ? "Only the Reno to Sold team can add photos." : (t ? t.slice(0, 140) : "the server answered " + r.status)); }
+    return base + "/storage/v1/object/public/material-photos/" + name;
+  },
 
-/* ===== Real product photos scraped from floorsatwork.com (Push 9.5) =====
-   These are actual plank/product photos (uploads/products/*), not the
-   category brand banners. _MAT_FAMILY_PHOTO gives a hero photo per family;
-   _MAT_COLOR_PHOTO maps a normalized color name -> its swatch photo. */
-const _MAT_PRODUCT_BASE = "https://floorsatwork.com/uploads/products/";
-const _MAT_FAMILY_PHOTO = {
-  "12mm Waterproof Laminate": "erie056684.jpg",
-  "7mm NAF Aquaplus Gold with Underpad": "bayview.jpg",
-  "3mm NAF Aqua Commercial": "chevron.jpg",
-  "5mm NAF Aqua Commercial": "pluto.jpg",
-  "5mm NAF Aqua Luuuz": "barcelona.jpg",
-  "7mm AQUAPLUS GOLD with CORK VINYL": "siberia609343.jpg",
-  "7mm NAF AquaSelect": "collingwood.jpg",
-  "9mm NAF AQUA PLATINUM": "gemini850895.jpg",
-  "NAF HandScraped Solid Hardwood": "tan621601.jpg",
-  "NAF 18mm Designer Collection": "da-vinci.jpg",
-  "NAF 18mm Eng. Exotic Walnut": "tan655737.jpg",
-  "NAF 18mm Eng. Wirebrushed Hickory Hardwood": "bronze989154.jpg",
-  "NAF 18mm Eng. Maple Hardwood": "natural833418.jpg",
-  "NAF 18mm Eng. Oak Hardwood": "country-brown.jpg",
-  "NAF 18mm Regal Collection": "st-maarten.jpg",
-  "NAF Aquaplus Steps & Risers": "amazon-lighthouse.jpg",
-  "Husssh! Superior Acoustic Pad": "husssh-superior-acoustic-pad546738.jpg",
-  "MDF Primed Shoe Base": "colonial-baseshoe.jpg",
-  "MDF Primed Baseboard": "5-colonial-baseboard972863.jpg",
-  "NAF 18mm Elegant Collection": "montana496219.jpg",
-  "5mm Aqua Commercial Luxury Vinyl Tiles": "cobalt.jpg",
-  "NAF Oak Hardwood Unfinished Steps & Risers": "36-oak-square-edge-tread.jpg",
-  "8mm Royal Flooring Solutions": "buckingham.jpg",
-  "NAF Interior Doors": "6-panel-textured-hollow-door.jpg",
-  "1 PANEL HOLLOW SMOOTH DOOR": "1-panel-smooth-hollow-door-slab.jpg",
-  "1 PANEL HOLLOW SHAKER DOOR": "1-panel-smooth-hollow-door-slab.jpg",
-  "2 PANEL HOLLOW SMOOTH DOOR": "2-panel-smooth-hollow-door.jpg",
-  "2 PANEL HOLLOW SHAKER DOOR": "2-panel-smooth-hollow-door.jpg",
-  "6 PANEL HOLLOW TEXTURED DOOR": "6-panel-textured-hollow-door.jpg",
-  "6 PANEL HOLLOW SMOOTH DOOR": "6-panel-textured-hollow-door.jpg",
-  "NAF DOOR JAMB - PINE KIT": "naf-door-jamb-pine-kit781656.jpg",
-  "NAF DOOR JAMB PINE KIT": "naf-door-jamb-pine-kit781656.jpg",
-  "7mm NAF Aquatile": "gold.jpg",
-  "NAF HDF Vanity Collection": "naf-hdf-vanity-24.jpg",
-  "12mm Waterproof Laminate PLUS": "electra.jpg",
-  "10mm NAF AquaWood WPC Vinyl": "volga600039.jpg",
-  "NAF 12mm Engineered Click": "cedar.jpg",
-  "NAF Toilets": "naf-toilet-1916314549.jpg",
-  "7mm NAF Classic": "bali.jpg",
-  "14mm Waterproof Laminate PRO": "horizon.jpg",
-  "12 mm NAF HANDSCRAPED/REGISTERED EMBOSSED LAMINATES (Drop Clic)": "aphrodite.jpg",
-  "5mm NAF Aqua Tile with 1 mm Underpad": "sand-stone.jpg",
-  "NAF Shoebase": "colonial-baseshoe.jpg",
-  "T&G ENGINEERED EUROPEAN WHITE OAK ( Designer Collection )": "da-vinci.jpg",
-  /* Baseboard / shoebase / casing broken out by PROFILE (Push 9.5b) — matches
-     the profile-based collections created by parse_missing_materials.sql, so
-     each profile family resolves to its own real product photo even without a
-     row-level image_url. */
-  "NAF MDF Primed Colonial Baseboard": "5-colonial-baseboard972863.jpg",
-  "NAF MDF Primed Bevel Step Baseboard": "bevel-step-baseboard-5.jpg",
-  "NAF MDF Primed Modern Edge Bevel Baseboard": "modern-edge-bevel-5.jpg",
-  "NAF MDF Primed Flat Stock Baseboard": "flat-stock-5.jpg",
-  "NAF MDF Primed Colonial Shoebase": "colonial-baseshoe.jpg",
-  "NAF MDF Primed Bevel Step Shoebase": "bevel-shoe-base235514.jpg",
-  "NAF MDF Primed Modern Edge Bevel Shoebase": "modern-edge-baseshoe.jpg",
-  "NAF MDF Primed Flat Stock Shoebase": "flat-stock-baseshoe.jpg",
-  "NAF MDF Primed Colonial Casing": "5-colonial-baseboard972863.jpg",
-  "NAF MDF Primed Bevel Step Casing": "bevel-step-baseboard-5.jpg",
-  "NAF MDF Primed Modern Edge Bevel Casing": "modern-edge-bevel-5.jpg",
-  "NAF MDF Primed Flat Stock Casing": "flat-stock-5.jpg",
-  "NAF MDF Primed Colonial Back Bending Casing": "5-colonial-baseboard972863.jpg",
-  "NAF MDF Primed Bevel Step Back Bending Casing": "bevel-step-baseboard-5.jpg",
+  /* ---- ask the server to look for photos of anything new (after an upload, after a collection changes) ---- */
+  note(text, ms){
+    const el = document.getElementById("matPhotoNote"); if(!el) return;
+    clearTimeout(MATP._noteT); el.textContent = text || ""; el.hidden = !text;
+    if(text && ms) MATP._noteT = setTimeout(() => { el.textContent = ""; el.hidden = true; }, ms);
+  },
+  /* tell = say so on the page (after a price-list upload). Otherwise it works quietly and speaks only when it found
+     something. A long list is done in rounds of about 25 seconds; the tiles fill in after each round. */
+  async find(tell){
+    if(typeof navigator !== "undefined" && navigator.onLine === false) return;   // no signal: the next save, the next upload and the weekly check catch up
+    if(MATP.state.finding){ MATP.state.again = true; if(tell) MATP.state.tell = true; return; }
+    MATP.state.finding = true; if(tell) MATP.note("Looking for photos…");
+    let added = 0;
+    try {
+      for(let round = 0; round < 8; round++){
+        const j = await invokeFunctionViaRest("material-photos", { action: "sync", budget_ms: 25000 });
+        MATP.state.last = j || null;
+        const got = j ? (+j.stored || 0) : 0;
+        if(j && (got > 0 || j.dropped > 0)){
+          added += got;
+          await MATP.load();
+          if((document.getElementById("view-materials") || {}).offsetParent && MAT.state._loaded && !MAT.state.loading){ const y = window.scrollY; MAT._render(); window.scrollTo(0, y); }
+        }
+        if(!(j && j.more && got > 0)) break;                                     // finished, or a round that got nowhere
+        if(tell) MATP.note("Looking for photos… " + added + " so far");
+      }
+      const last = MATP.state.last, down = !last || last.ok === false || (Array.isArray(last.suppliers) && last.suppliers.some(x => x && x.ok === false));
+      if(added) MATP.note(added + " new photo" + (added === 1 ? "" : "s") + " added", 4500);
+      else if(tell) MATP.note(down ? MATP.NOT_NOW : "Photos are up to date", down ? 8000 : 4500);   // never "up to date" when the supplier's site could not be read
+      else MATP.note("");
+    } catch(e){
+      if(!/failed to fetch|networkerror|load failed|network connection|timed? ?out/i.test(String(e && e.message || e))){ try { rtsLogError("material photos", e); } catch(_){} }
+      if(added) MATP.note(added + " new photo" + (added === 1 ? "" : "s") + " added", 4500);
+      else if(tell) MATP.note(MATP.NOT_NOW, 8000);
+      else MATP.note("");
+    }
+    finally { MATP.state.finding = false; if(MATP.state.again){ const t = !!MATP.state.tell; MATP.state.again = false; MATP.state.tell = false; MATP.find(t); } }
+  },
+  /* System check: when were the photos last checked, and did it go well */
+  async health(){
+    let rec = null;
+    try { const r = await restFetch("company_settings?key=eq.material_photos&select=value"); rec = Array.isArray(r) && r[0] ? r[0].value : null; }
+    catch(e){ throw new Error("the photo record could not be read (" + String(e && e.message || e).slice(0, 80) + ")"); }
+    if(!rec) return "no photo check on record yet";
+    const when = rec.at ? new Date(rec.at) : null, okDate = when && !isNaN(when.getTime());
+    const day = okDate ? when.toLocaleDateString("en-CA", { month: "short", day: "numeric" }) : "an unknown day";
+    const sup = (Array.isArray(rec.suppliers) ? rec.suppliers : []).find(s => s && s.ok === false);
+    if(sup) throw new Error("on " + day + " " + (sup.error || "the supplier's site could not be read") + ". The stored photos still show; new ones wait.");
+    if(rec.ok === false) throw new Error("on " + day + (rec.failed ? " " + rec.failed + " photo" + (rec.failed === 1 ? "" : "s") + " could not be copied" : " the check failed" + (rec.error ? " (" + String(rec.error).slice(0, 70) + ")" : "")) + ". It is tried again by itself.");
+    const days = okDate ? (Date.now() - when.getTime()) / 864e5 : 99;
+    if(days > 10) throw new Error("photos were last checked " + Math.round(days) + " days ago; it should happen every week");
+    return rec.colours_with_photo + " of " + rec.colours + " colours and " + rec.rows_with_photo + " of " + rec.rows + " collections have a photo · checked " + day;
+  },
 };
-const _MAT_COLOR_PHOTO = {
-  "erie":"erie056684.jpg", "harrison":"harrison.jpg", "rainbow":"rainbow-2.jpg", "sandy":"sandy.jpg",
-  "simcoe":"simcoe.jpg", "stjoseph":"st-joseph.jpg", "superior":"superior.jpg", "molson":"molson.jpg",
-  "ontario":"ontario.jpg", "bayview":"bayview.jpg", "rosedale":"rosedale248493.jpg", "yorkville":"yorkville138409.jpg",
-  "leslie":"leslie053091.jpg", "dupont":"dupont801557.jpg", "summerhill":"summerhill985987.jpg", "lismore":"lismore.jpg",
-  "russellhill":"russell-hill.jpg", "lakeshore":"lakeshore.jpg", "chevron":"chevron.jpg", "graham":"graham.jpg",
-  "aecon":"aecon.jpg", "duca":"duca.jpg", "landmark":"landmark502761.jpg", "lego":"lego.jpg",
-  "nordstrom":"nordstrom.jpg", "pluto":"pluto.jpg", "saturn":"saturn.jpg", "mercury":"mercury.jpg",
-  "mars":"mars.jpg", "earth":"earth.jpg", "venus":"venus.jpg", "jupiter":"jupiter.jpg",
-  "barcelona":"barcelona.jpg", "prague":"prague.jpg", "newyork":"new-york.jpg", "shanghai":"shanghai.jpg",
-  "beijing":"beijing589559.jpg", "copenhagen":"copenhagen.jpg", "istanbul":"istanbul.jpg", "zurich":"zurich.jpg",
-  "frankfurt":"frankfurt.jpg", "siberia":"siberia609343.jpg", "amazon":"amazon.jpg", "shangrila":"shangri-la.jpg",
-  "collingwood":"collingwood.jpg", "tobermory":"tobermory.jpg", "bracebridge":"bracebridge292137.jpg", "davisville":"davisville.jpg",
-  "deerhurst":"deerhurst888410.jpg", "chaplin":"chaplin.jpg", "bay":"bay.jpg", "muskoka":"muskoka803922.jpg",
-  "wasaga":"wasaga.jpg", "saublebeach":"sauble-beach205019.jpg", "gemini":"gemini850895.jpg", "leo":"leo027610.jpg",
-  "capricorn":"capricorn.jpg", "pisces":"pisces822140.jpg", "virgo":"virgo123767.jpg", "libra":"libra.jpg",
-  "london":"london839077.jpg", "chelsea":"chelsea433527.jpg", "westminster":"westminster887668.jpg", "fulham":"fulham732623.jpg",
-  "mayfair":"mayfair.jpg", "soho":"soho.jpg", "tan":"tan621601.jpg", "natural":"natural095379.jpg",
-  "davinci":"da-vinci.jpg", "monet":"monet472905.jpg", "dali":"dali.jpg", "picasso":"picasso.jpg",
-  "bronze":"bronze989154.jpg", "coffee":"coffee.jpg", "greystone":"grey-stone103794.jpg", "purenatural":"pure-natural038080.jpg",
-  "cafehouse":"cafehouse.jpg", "downtowngrey":"downtown-grey008397.jpg", "meyerside":"meyerside.jpg", "timberwolf":"timberwolf.jpg",
-  "millstone":"millstone.jpg", "chestnut":"chestnut.jpg", "cappuccino":"cappuccino.jpg", "capri":"capri.jpg",
-  "originalmaple":"original-maple095675.jpg", "latte":"latte278659.jpg", "macchiato":"macchiato737438.jpg", "countrybrown":"country-brown.jpg",
-  "iron":"iron.jpg", "cascade":"cascade.jpg", "milan":"milan.jpg", "rome":"rome.jpg",
-  "purdy":"purdy419362.jpg", "dune":"dune.jpg", "sunlight":"sunlight.jpg", "oregonoak":"oregon-oak.jpg",
-  "florence":"florence802255.jpg", "naples":"naples.jpg", "stmaarten":"st-maarten.jpg", "jamaica":"jamaica.jpg",
-  "aruba":"aruba.jpg", "bermuda":"bermuda.jpg", "cancun":"cancun.jpg", "haiti":"haiti.jpg",
-  "hawaii":"hawaii.jpg", "stlucia":"st-lucia.jpg", "bahamas":"bahamas.jpg", "cuba":"cuba.jpg",
-  "dominica":"dominica.jpg", "stkitts":"st-kitts106981.jpg", "lisbon":"lisbon.jpg", "torino":"torino.jpg",
-  "venice":"venice.jpg", "guyana":"guyana.jpg", "puertorico":"puerto-rico.jpg", "suriname":"suriname.jpg",
-  "trinidad":"trinidad.jpg", "amazonlighthouse":"amazon-lighthouse.jpg", "americanwalnut":"american-walnut.jpg", "bloor":"bloor.jpg",
-  "foresthill":"forest-hill.jpg", "frenchoak":"french-oak.jpg", "icebergaquarius":"iceberg526177.jpg", "jordantulip":"jordan.jpg",
-  "leoelmwood":"leo-elmwood.jpg", "midland":"midland545621.jpg", "siberiabeijing":"siberia-beijing.jpg", "taurus":"taurus.jpg",
-  "yorkvillewilson":"yorkville.jpg", "hussshsuperioracousticpad":"husssh-superior-acoustic-pad546738.jpg", "colonialbaseshoe":"colonial-baseshoe.jpg", "bevelstepbaseshoe":"bevel-shoe-base235514.jpg",
-  "modernedgebaseshoe":"modern-edge-baseshoe.jpg", "flatstockbaseshoe":"flat-stock-baseshoe.jpg", "colonialbaseboard5":"5-colonial-baseboard972863.jpg", "bevelstepbaseboard5":"bevel-step-baseboard-5.jpg",
-  "modernedgebevel5":"modern-edge-bevel-5.jpg", "flatstock5":"flat-stock-5.jpg", "bevelstepbaseboard7":"bevel-step-baseboard-7.jpg", "modernedgebevel7":"modern-edge-bevel-7.jpg",
-  "flatstock7":"flat-stock-7.jpg", "montana":"montana496219.jpg", "georgia":"georgia.jpg", "florida":"florida.jpg",
-  "nevada":"nevada.jpg", "ohio":"ohio448511.jpg", "arizona":"arizona.jpg", "alaska":"alaska.jpg",
-  "colorado":"colorado207660.jpg", "kansas":"kansas.jpg", "cobalt":"cobalt.jpg", "graphite":"graphite726279.jpg",
-  "magnetite":"magnetite.jpg", "moonstone":"moonstone961958.jpg", "flint":"flint.jpg", "ivory":"ivory.jpg",
-  "36oaksquareedgetreadstandard":"36-oak-square-edge-tread.jpg", "42oaksquareedgetreadstandard":"42-oak-square-edge-tread.jpg", "48oaksquareedgetreadstandard":"48-oak-square-edge-tread.jpg", "42oaksquareedgerightsidefinished":"42-oak-square-edge-right-side-finished.jpg",
-  "48oaksquareedgerightsidefinished":"48-oak-square-edge-right-side-finished.jpg", "42oaksquareedgeleftsidefinished":"42-oak-square-edge-left-side-finished.jpg", "48oaksquareedgeleftsidefinished":"48-oak-square-edge-left-side-finished.jpg", "oaksquareedgepietreadrightsidefinished":"red-oak-square-edge-pie-tread-right.jpg",
-  "oaksquareedgepietreadleftsidefinished":"red-oak-square-edge-pie-tread-left.jpg", "oakriser8x48":"oak-riser-8-x-48.jpg", "buckingham":"buckingham.jpg", "whitehall":"whitehall.jpg",
-  "hampton":"hampton.jpg", "pavilion":"pavilion.jpg", "windsor":"windsor.jpg", "kensington":"kensington677447.jpg",
-  "leedscastle":"leeds-castle258734.jpg", "stjames":"st-james.jpg", "cornwall":"cornwall.jpg", "durham":"durham.jpg",
-  "rochester":"rochester.jpg", "edinburgh":"edinburgh.jpg", "6paneltexturedhollowdoorslab":"6-panel-textured-hollow-door.jpg", "2panelsmoothhollowdoorslab":"2-panel-smooth-hollow-door.jpg",
-  "1panelsmoothhollowdoorslab":"1-panel-smooth-hollow-door-slab.jpg", "nafdoorjambpinekit":"naf-door-jamb-pine-kit781656.jpg", "gold":"gold.jpg", "mica":"mica.png",
-  "onyx":"onyx.jpg", "chrome":"chrome.jpg", "carbon":"carbon.jpg", "oxide":"oxide.jpg",
-  "marble":"marble.jpg", "selenite":"selenite.jpg", "oakwood":"oakwood.jpg", "burnish":"burnish.jpg",
-  "antique":"antique.jpg", "tuscan":"tuscan.jpg", "knightwood":"knightwood.jpg", "santiago":"santiago.jpg",
-  "slate":"slate.jpg", "palermo":"palermo.jpg", "metropolitan":"metropolitan338796.jpg", "grecian":"grecian.jpg",
-  "bark":"bark.jpg", "lava":"lava.jpg", "orissa":"orissa.jpg", "celeste":"celeste.jpg",
-  "vita":"vita.jpg", "mulberrysilk":"mulberry-silk.jpg", "tweed":"tweed.jpg", "segmentsegmentlinen":"segment-segment-linen.jpg",
-  "karakash":"karakash.jpg", "andamansilk":"andaman-silk.jpg", "khotan":"khotan.jpg", "atlantatalis":"atlanta-talis.jpg",
-  "osaka":"osaka.jpg", "canton":"canton.jpg", "nagoya":"nagoya.jpg", "rohan":"rohan.jpg",
-  "waterbloom":"water-bloom.jpg", "insignia":"insignia.jpg", "symmetry":"symmetry.jpg", "trilogy":"trilogy.jpg",
-  "gilded":"gilded.jpg", "cosmia":"cosmia.jpg", "peru":"peru.jpg", "herringbone":"herringbone.jpg",
-  "novaro":"novaro.jpg", "jewel":"union-jewel.jpg", "karakashstripe":"karakash-stripe.jpg", "frequency":"frequency.jpg",
-  "accord":"accord.jpg", "jacana":"jacana.jpg", "nafhdfvanity24":"naf-hdf-vanity-24.jpg", "nafhdfvanity30":"naf-hdf-vanity-30640521.jpg",
-  "nafhdfvanity36":"naf-hdf-vanity-36620703.jpg", "nafhdfvanity42":"naf-hdf-vanity-42.jpg", "nafhdfvanity48":"naf-hdf-vanity-48.jpg", "nafhdfvanity60":"naf-hdf-vanity-60.jpg",
-  "electra":"electra.jpg", "aurora":"aurora726724.jpg", "ariel":"ariel201018.jpg", "luna":"luna250652.jpg",
-  "bianca":"bianca.jpg", "estella":"estella859459.jpg", "nova":"nova319699.jpg", "astra":"astra378039.jpg",
-  "equinox":"equinox.jpg", "halo":"halo.jpg", "volga":"volga600039.jpg", "thames":"thames971132.jpg",
-  "cedar":"cedar.jpg", "golden":"golden.jpg", "autumn":"autumn.jpg", "whiskey":"whiskey.jpg",
-  "toilet1916":"naf-toilet-1916314549.jpg", "toilet1938":"naf-toilet-1938.jpg", "toilet1981":"naf-toilet-1981.jpg", "toilet1994":"naf-toilet-1994.jpg",
-  "bali":"bali.jpg", "borabora":"bora-bora.jpg", "fiji":"fiji.jpg", "madagascar":"madagascar.jpg",
-  "maldives":"maldives554853.jpg", "malta":"malta088050.jpg", "santamaria":"santa-maria934880.jpg", "santorini":"santorini.jpg",
-  "puntacana":"punta-cana.jpg", "mykonos":"mykonos.jpg", "horizon":"horizon.jpg", "canyonmist":"canyon-mist.png",
-  "harbourmist":"harbour-mist.jpg", "palisade":"palisade.jpg", "mesataupe":"mesa-taupe.jpg", "silverdune":"silver-dune.jpg",
-  "summitoak":"summit-oak.jpg", "ravenwood":"ravenwood.jpg", "heritagemaple":"heritage-maple.jpg", "urbanwalnut":"urban-walnut.jpg",
-  "aphrodite":"aphrodite.jpg", "apollo":"apollo.jpg", "artemis":"artemis.jpg", "poseidon":"poseidon.jpg", "zeus":"zeus.jpg", "silk":"silk.jpg", "rusticsage":"rustic-sage.jpg", "mistygrey":"misty-grey048490.jpg", "spacegrey":"space-grey.jpg", "antiquemaple":"antique-maple093865.jpg", "rubato":"rubato.jpg", "sahara":"sahara.jpg", "countrygrey":"country-grey975631.jpg", "smokeoyster":"smoke-oyster.jpg", "vesselgrey":"vessel-grey.jpg", "sandstone":"sand-stone.jpg", "agate":"agate.jpg", "tundra":"tundra.jpg",
-};
-
-/* Color-name normalization matching the scrape keys (lowercase, alnum only). */
-function _matColorKey(s){ return String(s==null?"":s).toLowerCase().replace(/[^a-z0-9]/g,""); }
-function _matColorPhotoUrl(colorName){
-  const slug = _MAT_COLOR_PHOTO[_matColorKey(colorName)];
-  return slug ? _MAT_PRODUCT_BASE + slug : null;
-}
-/* Prefer a REAL product photo over the brand banner: first a per-color swatch
-   (color names are shared between our catalog and the supplier site), then a
-   family hero photo. Returns null so the caller can fall back to the banner. */
-function _matRealPhotoFor(c){
-  if(c && Array.isArray(c.colors)){
-    for(const col of c.colors){ const u = _matColorPhotoUrl(col); if(u) return u; }
-  }
-  if(c && c.product_family){
-    const slug = _MAT_FAMILY_PHOTO[c.product_family];
-    if(slug) return _MAT_PRODUCT_BASE + slug;
-  }
-  return null;
-}
-
-/* Comprehensive family → image map (Push 9.4.6).
-   Scraped systematically from every category page on floorsatwork.com.
-   Keys use the site's friendly-case form (e.g. "7mm NAF Aquaplus Gold
-   with Underpad"). The lookup pipeline normalizes both keys and query
-   strings so parser-cased names (e.g. "AQUA PLUS GOLD WITH UNDERPAD")
-   still match via keyword-overlap scoring. */
-const _MAT_FAMILY_IMAGES = {
-  /* ===== Laminate collections ===== */
-  "12mm Waterproof Laminate":                       "https://floorsatwork.com/uploads/categories/12mm-waterproof-laminate311405.jpg",
-  "12mm Waterproof Laminate PLUS":                  "https://floorsatwork.com/uploads/categories/12mm-waterproof-laminate-plus579079.jpg",
-  "14mm Waterproof Laminate PRO":                   "https://floorsatwork.com/uploads/categories/14mm-waterproof-laminate-pro.png",
-
-  /* ===== Vinyl collections ===== */
-  "10mm NAF AquaWood WPC Vinyl":                    "https://floorsatwork.com/uploads/categories/10mm-naf-aquawood-wpc-vinyl.jpg",
-  "9mm NAF AQUA PLATINUM":                          "https://floorsatwork.com/uploads/categories/9mm-naf-aqua-platinum.jpg",
-  "8mm Royal Flooring Solutions":                   "https://floorsatwork.com/uploads/categories/8mm-royal-flooring-solutions.jpg",
-  "7mm NAF AquaSelect":                             "https://floorsatwork.com/uploads/categories/7mm-naf-aquaselect.jpg",
-  "7mm NAF Aquaplus Gold with Underpad":            "https://floorsatwork.com/uploads/categories/7mm-naf-aquaplus-gold-with-underpad990019.jpg",
-  "7mm AQUAPLUS GOLD with CORK VINYL":              "https://floorsatwork.com/uploads/categories/7mm-aquaplus-gold-with-cork-vinyl.jpg",
-  "7mm NAF Classic":                                "https://floorsatwork.com/uploads/categories/7mm-naf-classic.jpg",
-  "5mm NAF Aqua Luuuz":                             "https://floorsatwork.com/uploads/categories/naf-aqua-luuz.jpg",
-  "5mm Aqua Commercial Luxury Vinyl Tiles":         "https://floorsatwork.com/uploads/categories/5mm-aqua-commercial-luxury-vinyl-tiles938098.jpg",
-  "5mm NAF Aqua Commercial":                        "https://floorsatwork.com/uploads/categories/5mm-naf-aqua-commercial.jpg",
-  "3mm NAF Aqua Commercial":                        "https://floorsatwork.com/uploads/categories/3mm-naf-aqua-commercial986347.jpg",
-  "7mm NAF Aquatile":                               "https://floorsatwork.com/uploads/categories/7mm-naf-aquatile.png",
-
-  /* ===== Engineered Hardwood collections ===== */
-  "NAF 18mm Eng. Wirebrushed Hickory Hardwood":     "https://floorsatwork.com/uploads/categories/naf-18mm-eng-wirebrushed-hickory-hardwood213147.jpg",
-  "NAF 18mm Eng. Oak Hardwood":                     "https://floorsatwork.com/uploads/categories/18mm-eng-oak-hardwood.jpg",
-  "NAF 18mm Regal Collection":                      "https://floorsatwork.com/uploads/categories/18mm-regal-collection.jpg",
-  "NAF 18mm Designer Collection":                   "https://floorsatwork.com/uploads/categories/naf-18mm-designer-collection.jpg",
-  "NAF 18mm Eng. Exotic Walnut":                    "https://floorsatwork.com/uploads/categories/naf-18mm-eng-exotic-walnut.jpg",
-  "NAF 18mm Eng. Maple Hardwood":                   "https://floorsatwork.com/uploads/categories/18mm-eng-maple-hardwood.jpg",
-  "NAF 18mm Elegant Collection":                    "https://floorsatwork.com/uploads/categories/naf-18mm-elegant-collection577202.png",
-  "NAF 12mm Engineered Click":                      "https://floorsatwork.com/uploads/categories/naf-12mm-engineered-click.jpg",
-
-  /* ===== Solid Hardwood collections ===== */
-  "NAF HandScraped Solid Hardwood":                 "https://floorsatwork.com/uploads/categories/naf-handscraped-solid-hardwood907076.jpg",
-
-  /* ===== Accessories / Moldings ===== */
-  "NAF Aquaplus Steps & Risers":                    "https://floorsatwork.com/uploads/categories/naf-aquaplus-steps-risers833617.jpg",
-  "NAF Oak Hardwood Unfinished Steps & Risers":     "https://floorsatwork.com/uploads/categories/naf-unfinished-oak-hardwood-steps-risers525438.jpg",
-  "Husssh! Superior Acoustic Pad":                  "https://floorsatwork.com/uploads/categories/husssh-superior-acoustic-pad519138.jpg",
-  "Husssh! II Premium High Density Acoustic Pad":   "https://floorsatwork.com/uploads/categories/husssh-ii-premium-hight-density-acoustic-pad453436.jpg",
-  "Moldings":                                       "https://floorsatwork.com/uploads/categories/moldings.jpg",
-  "LAMINATE MOLDINGS":                              "https://floorsatwork.com/uploads/categories/moldings.jpg",
-  "AQUA PLUS, AQUALUUUZ & AQUATILES MOLDINGS":      "https://floorsatwork.com/uploads/categories/moldings.jpg",
-
-  /* ===== Baseboards ===== */
-  "MDF Primed Baseboard":                           "https://floorsatwork.com/uploads/categories/mdf-primed-baseboard106986.jpg",
-  "MDF Primed Shoe Base":                           "https://floorsatwork.com/uploads/categories/mdf-primed-shoe-base056382.jpg",
-  "NAF Shoebase":                                   "https://floorsatwork.com/uploads/categories/mdf-primed-shoe-base056382.jpg",
-  "MDF Primed Casing":                              "https://floorsatwork.com/uploads/categories/mdf-primed-casing.jpg",
-
-  /* ===== Interior Doors ===== */
-  "Interior Hollow MDF Primed Door Slab":           _MAT_DOOR_SLAB_IMG,
-  "1 PANEL HOLLOW SMOOTH DOOR":                     _MAT_DOOR_SLAB_IMG,
-  "2 PANEL HOLLOW SMOOTH DOOR":                     _MAT_DOOR_SLAB_IMG,
-  "6 PANEL HOLLOW TEXTURED DOOR":                   _MAT_DOOR_SLAB_IMG,
-  "6 PANEL HOLLOW SMOOTH DOOR":                     _MAT_DOOR_SLAB_IMG,
-  "1 PANEL HOLLOW SHAKER DOOR":                     _MAT_DOOR_SLAB_IMG,
-  "2 PANEL HOLLOW SHAKER DOOR":                     _MAT_DOOR_SLAB_IMG,
-  "NAF DOOR JAMB - PINE KIT":                       _MAT_DOOR_HOLLOW_IMG,
-  "NAF DOOR JAMB PINE KIT":                         _MAT_DOOR_HOLLOW_IMG,
-
-  /* ===== HDF Vanity ===== */
-  "NAF HDF Vanity Collection":                      "https://floorsatwork.com/uploads/categories/naf-hdf-vanity-collection127517.jpg",
-
-};
-const _MAT_CATEGORY_IMAGES = {
-  NAF_BASEBOARDS:     "https://floorsatwork.com/uploads/products/5-colonial-baseboard972863.jpg",
-  NAF_SHOEBASE:       "https://floorsatwork.com/uploads/products/colonial-baseshoe.jpg",
-  NAF_CASING:         "https://floorsatwork.com/uploads/products/5-colonial-baseboard972863.jpg",
-  ACCESSORIES:        "https://floorsatwork.com/uploads/categories/naf-aquaplus-steps-risers833617.jpg",
-  NAF_INTERIOR_DOORS: _MAT_DOOR_HOLLOW_IMG,
-  NAF_HDF_VANITY:     "https://floorsatwork.com/uploads/categories/naf-hdf-vanity-collection127517.jpg",
-  TOILETS:            "https://floorsatwork.com/uploads/categories/naf-toilets663304.jpg",
-};
-
-/* Normalize a family name for fuzzy matching.
-   - Uppercase, drop punctuation, collapse whitespace
-   - KEEP size tokens ("3mm", "5mm", "12mm") — they discriminate between
-     otherwise-identical family lines (3mm Aqua Commercial vs 5mm Aqua
-     Commercial share every other token).
-   - Drop brand prefix "NAF" (present on the site but not in PDF text).
-   - Drop noise tokens (WITH, AND, FOR, THE) that don't add identity.
-   - Split concatenated names: "AQUAPLUS" -> "AQUA PLUS", "AQUAWOOD" ->
-     "AQUA WOOD" so PDF-caps form ("AQUAPLUS") shares tokens with site
-     form ("Aqua Plus").
-   - Collapse 3+ letter repetitions (LUUUZ -> LUUZ) so typo variations
-     between PDF caps and site casing don't cause misses.
-   Returns a sorted, deduped keyword set as a space-joined string. */
-function _matNormalizeFamily(s){
-  if(!s) return "";
-  let t = s.toUpperCase()
-           .replace(/[^A-Z0-9 ]/g, " ")
-           // Split concatenated brand tokens (site's "Aquaplus" vs PDF's "AQUA PLUS")
-           .replace(/AQUAPLUS/g, "AQUA PLUS")
-           .replace(/AQUAWOOD/g, "AQUA WOOD")
-           .replace(/AQUATILE/g, "AQUA TILE")
-           .replace(/AQUALU+Z/g, "AQUA LUZ")
-           .replace(/AQUASELECT/g, "AQUA SELECT")
-           // Collapse 3+ consecutive letter repetitions to 2 (LUUUZ -> LUUZ, HUSSSH -> HUSSH)
-           .replace(/([A-Z])\1{2,}/g, "$1$1")
-           .replace(/\bNAF\b/g, " ")
-           .replace(/\b(WITH|AND|FOR|THE|A|AN)\b/g, " ")
-           .replace(/\s+/g, " ")
-           .trim();
-  const stop = new Set(["","&","-"]);
-  const tokens = Array.from(new Set(t.split(" ").filter(x => x && !stop.has(x))));
-  tokens.sort();
-  return tokens.join(" ");
-}
-
-/* Pre-computed normalized index of every mapped family. Built once at
-   module init so each lookup is O(N) instead of O(N²). Also computes
-   IDF (inverse document frequency) weights so rare tokens like "LUUZ"
-   outweigh common tokens like "7MM" during fuzzy scoring. */
-const _MAT_FAMILY_INDEX = (() => {
-  const entries = [];
-  const docFreq = {};   // token -> # of families it appears in
-  for(const key of Object.keys(_MAT_FAMILY_IMAGES)){
-    const tokens = _matNormalizeFamily(key).split(" ").filter(Boolean);
-    entries.push({ key, url: _MAT_FAMILY_IMAGES[key], tokens });
-    const seen = new Set();
-    for(const t of tokens){
-      if(seen.has(t)) continue;
-      seen.add(t);
-      docFreq[t] = (docFreq[t] || 0) + 1;
-    }
-  }
-  return { entries, docFreq, N: entries.length };
-})();
-
-/* IDF-weighted token score — rarer = higher weight. Common tokens like
-   MM, NAF, WOOD score low; unique brand names like LUUZ, WIREBRUSHED,
-   REGAL score high. This breaks ties in favor of the family that
-   shares the most identifying keywords, not the most common ones. */
-function _matTokenWeight(token){
-  const df = _MAT_FAMILY_INDEX.docFreq[token] || 0;
-  if(df === 0) return 0;
-  // log(N/df) — classic IDF. +1 smoothing so tokens in every family
-  // still contribute something (but far less than unique tokens).
-  return Math.log((_MAT_FAMILY_INDEX.N + 1) / (df + 1)) + 0.1;
-}
-
-/* Fuzzy family lookup — returns the URL whose family-key shares the
-   highest IDF-weighted token overlap with the query. Requires at least
-   one shared token AND a minimum weighted score to prevent false
-   matches on generic tokens (e.g. "COMMERCIAL", "COLLECTION"). */
-function _matFuzzyFamilyUrl(query){
-  const qTokens = _matNormalizeFamily(query).split(" ").filter(Boolean);
-  if(qTokens.length === 0) return null;
-  const qSet = new Set(qTokens);
-  let best = null, bestScore = 0, bestSharedCount = 0;
-  for(const entry of _MAT_FAMILY_INDEX.entries){
-    let score = 0, shared = 0;
-    for(const t of entry.tokens){
-      if(qSet.has(t)){ score += _matTokenWeight(t); shared++; }
-    }
-    if(score > bestScore){
-      bestScore = score;
-      bestSharedCount = shared;
-      best = entry;
-    }
-  }
-  if(!best) return null;
-  // Require at least 1 shared token AND a meaningful weighted score.
-  // Threshold 0.4 filters out lone generic-token matches (weight ~0.1
-  // for very common tokens) while accepting any rare-token hit.
-  if(bestSharedCount < 1 || bestScore < 0.4) return null;
-  return best.url;
-}
-
-function _matImageUrlFor(c){
-  if(c.image_url) return c.image_url;
-  // Push 9.5 — prefer a real product photo (per-color swatch or family hero);
-  // fall through to the brand-banner map only when no real photo is known.
-  const _real = _matRealPhotoFor(c);
-  if(_real) return _real;
-  if(c.product_family){
-    // Fast path: exact match on the map
-    const exact = _MAT_FAMILY_IMAGES[c.product_family];
-    if(exact) return exact;
-    /* Priority overrides — these must beat the fuzzy matcher because
-       family names like "MATCHING MOLDINGS FOR HANDSCRAPED" contain a
-       rare token ("HANDSCRAPED") that would otherwise pull them into
-       the solid-hardwood bucket. */
-    if(/MATCHING\s+MOLDINGS/i.test(c.product_family)){
-      return _MAT_FAMILY_IMAGES["LAMINATE MOLDINGS"];
-    }
-    // Fuzzy path: IDF-weighted shared-token scoring across the whole map
-    const fuzzy = _matFuzzyFamilyUrl(c.product_family);
-    if(fuzzy) return fuzzy;
-    /* Door-family safety net — even if fuzzy match somehow misses,
-       any family with PANEL + HOLLOW + DOOR tokens falls back to a
-       door image (rotated by panel count). */
-    const pf = c.product_family.toUpperCase();
-    if(/\bPANEL\b/.test(pf) && /HOLLOW/.test(pf) && /DOOR/.test(pf)){
-      // All door slabs (incl. 6-panel) use the real door photo; the
-      // style badge (1/2/6-PANEL) is what differentiates the tiles.
-      return _MAT_DOOR_SLAB_IMG;
-    }
-    if(/DOOR\s*JAMB/i.test(pf)) return _MAT_DOOR_HOLLOW_IMG;
-  }
-  if(c.category && _MAT_CATEGORY_IMAGES[c.category]) return _MAT_CATEGORY_IMAGES[c.category];
-  return null;
-}
+/* Photos that load or fail anywhere in Materials are handled in one place (these two events do not bubble, so they
+   are caught on the way down). */
+document.addEventListener("error", (e) => { const t = e.target; if(t && t.tagName === "IMG" && t.classList.contains("mat-ph-img")) MATP._onError(t); }, true);
+document.addEventListener("load", (e) => { const t = e.target; if(t && t.tagName === "IMG" && t.classList.contains("mat-ph-img")) MATP._onLoad(t); }, true);
+/* back online: photos that failed while there was no signal are worth another try */
+window.addEventListener("online", () => { MATP.bad.clear(); try { if((document.getElementById("view-materials") || {}).offsetParent && MAT.state._loaded) MAT._render(); } catch(e){} });
 
 /* Returns a short label to show as a top-left badge on the tile image
    when the family name itself is the primary differentiator (doors:
@@ -29550,6 +29553,27 @@ function _matExtractNumerics(txt){
   /* Extract ALL other numbers (with decimals). */
   const numTokens = stripped.match(/\d+(?:\.\d+)?/g) || [];
   const nums = numTokens.map(Number).filter(n => !isNaN(n));
+
+  /* v40: a line that carries both prices is laid out  size | $ pallet | $ box | S.F. per box | boxes per pallet.
+     So the box sizes are read from what follows the prices, and a width from what comes before them. Until now
+     every number on the line was a candidate, and a tile's size was filed as its box size: 12" x 24" became
+     "24 sf per box" (the list says 19.99), 7.36" x 48.3" became 48.3 (34.58), 18" x 36" became 18 and 36 (22.50, 32). */
+  if(dollarPrices.length >= 2){
+    const numsOf = (s) => (s.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => !isNaN(n));
+    let firstAt = -1, lastEnd = -1, pm; const pre = /\$\s*\d+(?:\.\d{1,2})?/g;
+    while((pm = pre.exec(txt)) !== null){ if(firstAt < 0) firstAt = pm.index; lastEnd = pm.index + pm[0].length; }
+    for(const n of numsOf(txt.slice(0, firstAt))){ if(n >= 3 && n <= 15){ out.width = n; break; } }
+    let gotSf = false, gotBoxes = false;
+    for(const n of numsOf(txt.slice(lastEnd))){
+      if(!gotSf && n >= 10 && n <= 50){ out.sfPerBox = n; gotSf = true; continue; }
+      if(!gotBoxes && n >= 20 && n <= 200 && Number.isInteger(n)){ out.boxesPerPallet = n; gotBoxes = true; continue; }
+    }
+    if(out.width === undefined){
+      const xm = txt.slice(0, firstAt).match(/(\d+(?:\.\d+)?)\s*[^A-Za-z\d]{0,3}x\s*\d/i);
+      if(xm){ const w = Number(xm[1]); if(w >= 3 && w <= 24) out.width = w; }
+    }
+    return out;
+  }
 
   /* Assign by value range. Iterate through numbers in order (which
      usually matches the PDF's column order: width first, then SF/box,
