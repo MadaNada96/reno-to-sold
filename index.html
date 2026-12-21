@@ -343,7 +343,6 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   .logo-img-print{display:none;}  /* shown only on print/PDF — see @media print */
 
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;}
-  .toolbar-row-2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:0 0 18px;padding:0;position:relative;}
   .autosave-status{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap;margin-top:4px;min-height:16px;font-weight:500;letter-spacing:.02em;}
   .autosave-status.saved{color:#5fce86;} .autosave-status.pending{color:var(--gold-bright);} .autosave-status.blocked{color:var(--muted);} .autosave-status.offline{color:#ff9966;}
   .import-pdf-link{
@@ -851,7 +850,6 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   #view-estimator.est-blocks.blk-starting #blkSum,
   #view-estimator.est-blocks.blk-starting #blkGrid{display:none !important}
   #view-estimator.est-blocks:not(.blk-starting) #blkStart{display:none !important}
-  .blk-mode-btn{border-style:dashed !important}
 
   #blkSum{position:sticky;top:8px;z-index:20;background:linear-gradient(180deg,#050506,#0b0b0d);border:1px solid var(--gold-deep);border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45);margin:12px 0 4px}
   .blk-sum-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
@@ -3221,7 +3219,7 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     }
     /* Hide the HTML slogan in print — slogan is baked into the transparent logo image */
     .brand-tagline{display:none !important;}
-    .toolbar,.panel-body .add-btn,.no-print,.modal-bg,.cat-head .switch,header .toolbar,.toolbar-row-2{display:none !important;}
+    .toolbar,.panel-body .add-btn,.no-print,.modal-bg,.cat-head .switch,header .toolbar{display:none !important;}
     /* Hide unselected tier options, emphasize selected */
     .tier-row label:has(input:not(:checked)){display:none !important;}
     .tier-row{border:none !important;background:transparent !important;padding:0 !important;margin-bottom:10px !important;}
@@ -4768,26 +4766,6 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     .tc-item .tc-del{grid-column:3;grid-row:1;}
   }
 
-  /* Submit-for-Review CTA — agent's primary action. Visually
-     elevated above the other toolbar buttons so it's obvious. */
-  .submit-review-cta{
-    background:linear-gradient(180deg,#d4af6a,#a8853f) !important;
-    color:#1a1405 !important;
-    border:1px solid #d4af6a !important;
-    padding:11px 22px !important;
-    font-size:13.5px !important;
-    font-weight:800 !important;
-    letter-spacing:.06em !important;
-    box-shadow:0 4px 14px rgba(212,175,106,.28) !important;
-    transition:transform .12s ease,box-shadow .12s ease !important;
-  }
-  .submit-review-cta:hover{
-    transform:translateY(-1px) !important;
-    box-shadow:0 6px 18px rgba(212,175,106,.40) !important;
-    filter:brightness(1.05);
-  }
-  .submit-review-cta:active{transform:translateY(0) !important;}
-
   /* ===== Cleaning & Decluttering category ===== */
   .cln-details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px;background:var(--panel-2);}
   .cln-details summary{cursor:pointer;color:var(--gold-bright);font-size:12px;font-weight:600;letter-spacing:.04em;}
@@ -5160,14 +5138,6 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
   html.dev-fold-open.dev-landscape body.blk-panel-open #blkGrid .blk-grid,
   html.dev-fold-open.dev-landscape body.tk-panel-open .tk-bgrid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; max-width:calc(50vw - 40px); }
 
-  /* Phones + Duo cover: the estimate toolbar becomes one swipeable row instead of
-     three wrapped rows, so the estimate itself is on screen straight away. */
-  @media (max-width:700px){
-    html.dev-touch .toolbar-row-2{ flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden;
-      -webkit-overflow-scrolling:touch; scrollbar-width:none; margin-left:-4px; margin-right:-4px; padding:2px 4px 6px; scroll-snap-type:x proximity; }
-    html.dev-touch .toolbar-row-2::-webkit-scrollbar{ display:none; }
-    html.dev-touch .toolbar-row-2 > button{ flex:0 0 auto; white-space:nowrap; scroll-snap-align:start; }
-  }
   /* Short screens (Duo cover, phones sideways): slimmer header. */
   /* (v39: the short-screen header rule moved to the "home-css" block.) */
 
@@ -6099,8 +6069,6 @@ button:disabled i.rts-g.rts-gn, button[disabled] i.rts-g.rts-gn{ color:inherit; 
 html.dev-touch .tc-add-wrap .tc-btn-gold{ min-height:41px; }
 
 /* ---- estimate, tasks, invoicing, submissions, materials ---- */
-.toolbar-row-2 > button > i.rts-gn{ font-size:15px; margin:0 .2em 0 -3px; }
-.toolbar-row-2 > button > i.rts-gn.rts-g-plus{ font-size:13px; margin:0 3.5px 0 -5px; }
 .tk-back i.rts-gn{ font-size:14px; margin:0 .15em 0 -2px; }
 .tk-btn i.rts-gn{ font-size:14px; margin:0 -4px 0 -6px; }
 .tk-btn i.rts-gn.rts-gr{ margin:0 -3px 0 -2px; }
@@ -6666,6 +6634,99 @@ html.dev-touch .inv-actions button{ min-height:40px; }
 /* the same for the menu, which waits off screen on the left on a phone (its shadow reached about 12px into the screen) */
 @media (max-width:900px){ .app-sidebar:not(.show-mobile){ box-shadow:none; } }
 </style>
+<style id="v43-css">
+/* ====================================================================================================
+   v43 — the estimate bar. One black bar with the gold rim of the header and the home page's blocks:
+   back on the left; the project's tools, Share and More on the right. It never scrolls sideways and
+   never wraps: etbFit() moves Contractor bid into More, then turns the buttons into small tiles
+   (symbol over a short name), whichever is needed for everything to fit.
+   ==================================================================================================== */
+.etb{ position:relative; margin:0 0 14px; }
+.etb.open{ z-index:70; }                              /* over the page, the summary that follows the page and the round lock button; under every window */
+.etb-row{ display:flex; align-items:center; gap:4px; padding:5px; border-radius:16px; border:1px solid transparent;
+  background:var(--lux-fill), var(--lux-rim); box-shadow:var(--lux-glow); overflow:hidden; }
+.etb-gap{ flex:1 1 auto; min-width:10px; }
+.etb-sep{ flex:none; width:1px; height:22px; margin:0 4px; background:var(--lux-rule); }
+.etb-b{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:0; height:42px; margin:0; padding:0 12px;
+  border:1px solid transparent; border-radius:11px; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:500; letter-spacing:.02em; line-height:1.1;
+  white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+html.dev-touch .etb-b{ height:44px; }
+.etb-b svg{ flex:none; width:18px; height:18px; color:var(--gold); pointer-events:none; }
+.etb-b .etb-s{ display:none; }
+.etb-b .etb-chev{ width:13px; height:13px; margin-left:-3px; opacity:.85; transition:transform .18s ease; }
+.etb-b[aria-expanded="true"] .etb-chev{ transform:rotate(180deg); }
+.etb-b:hover{ background:none; border-color:transparent; color:var(--ink); }
+@media (hover:hover){ .etb-b:hover{ background:rgba(212,175,106,.09); color:var(--gold-bright); } }
+.etb-b:active, .etb-b[aria-expanded="true"]{ background:rgba(212,175,106,.15); color:var(--gold-bright); }
+.etb-b:focus-visible, .etb-mi:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:-2px; }
+/* the one action that matters most: Share (for agents: Submit for Review) */
+.etb-b.etb-pri{ padding:0 11px 0 12px; border-color:var(--lux-edge-hi); color:var(--gold-bright); font-weight:600; box-shadow:0 0 16px rgba(212,175,106,.14); }
+.etb-b.etb-pri svg{ color:var(--gold-bright); }
+.etb-b.etb-pri:hover{ border-color:var(--lux-edge-hi); color:var(--gold-bright); }
+@media (hover:hover){ .etb-b.etb-pri:hover{ background:rgba(212,175,106,.14); box-shadow:var(--lux-glow-hi); } }
+.etb-b.etb-submit{ background:var(--gold-grad); border-color:transparent; color:#0a0a0a; font-weight:700; }
+.etb-b.etb-submit svg{ color:#0a0a0a; }
+.etb-b.etb-submit:hover{ background:var(--gold-grad); border-color:transparent; color:#0a0a0a; }
+@media (hover:hover){ .etb-b.etb-submit:hover{ filter:brightness(1.08); } }
+.etb.has-submit .etb-b.etb-pri:not(.etb-submit){ border-color:transparent; box-shadow:none; color:var(--ink); font-weight:500; }
+.etb.has-submit .etb-b.etb-pri:not(.etb-submit) svg{ color:var(--gold); }
+.etb-more{ padding:0 12px; }
+/* Contractor bid: a button while there is room, otherwise the first line of More */
+.etb.etb-nobid .etb-bid-in{ display:none; }
+
+/* A new estimate's first screen (name, address, sqft): nothing to invoice, plan or share yet, so only Back and More. */
+#view-estimator.est-blocks.blk-starting .etb-row > .etb-b:not(.etb-back):not(.etb-more),
+#view-estimator.est-blocks.blk-starting .etb-row > .etb-sep{ display:none !important; }
+
+/* ---- small tiles: phones, the Duo's cover screen ---- */
+.etb.etb-c .etb-row{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:4px; }
+.etb.etb-c .etb-gap, .etb.etb-c .etb-sep, .etb.etb-c .etb-chev{ display:none; }
+.etb.etb-c .etb-b{ flex-direction:column; gap:5px; height:54px; padding:6px 2px 5px; border-radius:12px; font-size:10.5px; font-weight:600; letter-spacing:.03em; }
+html.dev-touch .etb.etb-c .etb-b{ height:54px; }
+.etb.etb-c .etb-b svg{ width:21px; height:21px; }
+.etb.etb-c .etb-b .etb-l{ display:none; }
+.etb.etb-c .etb-b .etb-s{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.etb.etb-c .etb-b.etb-pri{ padding:6px 2px 5px; }
+.etb.etb-c.etb-xs .etb-row{ gap:0; padding:4px 2px; }
+.etb.etb-c.etb-xs .etb-b{ font-size:var(--etb-fs, 10px); letter-spacing:0; padding-left:0; padding-right:0; }
+
+/* ---- the two menus ---- */
+/* While a menu is open on a touch screen, a tap anywhere else only closes it: it never lands on a switch or a card underneath. */
+.etb-scrim{ display:none; position:fixed; left:0; top:0; right:0; bottom:0; z-index:1; background:transparent; -webkit-tap-highlight-color:transparent; }
+.etb.open .etb-scrim{ display:block; }
+.etb.etb-c .etb-scrim{ background:rgba(0,0,0,.34); }
+@media (hover:hover) and (pointer:fine){ .etb-scrim{ pointer-events:none; } }   /* with a mouse a click elsewhere closes the menu and still counts, as on any web page */
+.etb.open .etb-row{ position:relative; z-index:2; }
+.etb-menu{ display:none; position:absolute; top:calc(100% + 8px); right:0; z-index:3; width:340px; max-width:100%; padding:7px; border-radius:16px; border:1px solid transparent;
+  background:var(--lux-fill), var(--lux-rim-hi); box-shadow:0 24px 48px rgba(0,0,0,.78), 0 0 0 1px rgba(0,0,0,.6), var(--lux-glow); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+.etb-menu.show{ display:block; }
+@media (prefers-reduced-motion:no-preference){ .etb-menu.show{ animation:etbIn .14s ease-out; } }
+@keyframes etbIn{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+.etb.etb-c .etb-menu{ left:0; right:0; width:auto; }
+.etb-mh{ padding:7px 10px 8px; font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+.etb-mi{ display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:8px 10px; border:0; border-radius:11px; background:none; color:var(--ink); font:inherit; letter-spacing:0; text-align:left; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:background .12s ease; }
+.etb-mi + .etb-mi{ margin-top:2px; }
+.etb-menu .etb-mi.etb-bid-mi{ display:none; }
+.etb.etb-nobid .etb-menu .etb-mi.etb-bid-mi{ display:flex; }
+.etb-mi:hover{ background:none; border:0; color:var(--ink); }
+@media (hover:hover){ .etb-mi:hover{ background:rgba(212,175,106,.1); } }
+.etb-mi:active{ background:rgba(212,175,106,.16); }
+.etb-ic{ flex:none; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:11px; border:1px solid var(--lux-edge); background:#000; color:var(--gold-bright); }
+.etb-ic svg{ display:block; width:19px; height:19px; pointer-events:none; }
+.etb-mt{ flex:1 1 auto; min-width:0; }
+.etb-mt b{ display:block; font-size:13.5px; font-weight:600; line-height:1.25; color:var(--ink); }
+.etb-mt small{ display:block; margin-top:2px; font-size:11.5px; font-weight:400; line-height:1.35; color:var(--muted); }
+.etb-v-grid{ display:none; }
+.etb.is-classic .etb-v-list{ display:none; }
+.etb.is-classic .etb-v-grid{ display:block; }
+@media (max-height:480px){ .etb-mi{ padding:6px 10px; } .etb-ic{ width:34px; height:34px; } .etb-mt small{ display:none; } .etb-mh{ padding:4px 10px 5px; } }
+
+/* ---- v43: the kitchen's older "proposed price", shown only on an estimate that already has one ---- */
+.ps-old{ display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; border:1px solid var(--lux-edge); font-size:9.5px; font-weight:700; letter-spacing:.1em; color:var(--muted); vertical-align:1px; white-space:nowrap; }
+.ps-row.off{ opacity:.62; }
+.ps-row.off .ps-input-wrap input{ text-decoration:line-through; }
+</style>
 </head>
 <body>
 <!-- Site Access Gate — only visible when html.site-gate-locked is set.
@@ -7194,33 +7255,34 @@ html.dev-touch .inv-actions button{ min-height:40px; }
           <div class="ep-grid" id="epGrid"></div>
         </div>
 
-        <!-- Workflow toolbar (was Row 2 of the old brand bar). -->
-        <div class="toolbar-row-2 no-print">
-          <button onclick="openEstimatorHome()" title="Back to your saved estimates"><i class="ti rts-g rts-gn rts-g-back rts-gs rts-gl" aria-hidden="true"></i>All estimates</button>
-          <button onclick="newEstimate()"><i class="ti rts-g rts-gn rts-g-plus rts-gs rts-gl" aria-hidden="true"></i>New</button>
-          <button onclick="saveEstimate()">Save</button>
-          <button onclick="openSavedModal()">Saved</button>
-          <button class="import-pdf-link" data-feature="invoicing" onclick="openInvoicingForEstimate()" title="Invoices, payments and change orders for this project">
-            <i class="ti ti-receipt" aria-hidden="true" style="font-size:15px;"></i>
-            <span>Invoicing</span>
-          </button>
-          <button class="import-pdf-link" data-team-only="true" onclick="tkFromEstimate()" title="This project's task plan and timeline">
-            <i class="ti ti-list-check" aria-hidden="true" style="font-size:15px;"></i>
-            <span>Tasks</span>
-          </button>
-          <button onclick="openClientEstimate()">Print / PDF</button>
-          <button onclick="openEmailEstimateModal()">Email to Client</button>
-          <button class="import-pdf-link" data-team-only="true" onclick="cpManageCurrent()" title="Invite the client to their portal, share the estimate, manage access">
-            <i class="ti ti-users-group" aria-hidden="true" style="font-size:15px;"></i>
-            <span>Client portal</span>
-          </button>
-          <button data-admin-only="true" onclick="openContractorBid()" title="Send this estimate's scope to subcontractors and collect their pricing">
-            <i class="ti ti-briefcase" style="font-size:14px;vertical-align:-2px;margin-right:5px;" aria-hidden="true"></i>Contractor Bid
-          </button>
-          <button data-feature="submit_for_review" id="submitForReviewBtn" onclick="openSubmitForReviewModal()" title="Submit this estimate to Reno to Sold for final review and approval" class="primary submit-review-cta">
-            <i class="ti ti-send" style="font-size:16px;vertical-align:-2px;margin-right:6px;" aria-hidden="true"></i>Submit for Review
-          </button>
-          <button id="blkModeBtn" class="blk-mode-btn" onclick="blkSetMode(blkOn() ? 'classic' : 'blocks')" title="Switch between the block view and the classic long page"></button>
+        <!-- Estimate bar (v43). One row that never scrolls sideways: back, the project's tools, Share, More.
+             etbFit() picks the layout that fits: every button / Contractor bid inside More / five small tiles.
+             Who sees what is still decided by applyFeatureGates() (data-feature, data-team-only, data-admin-only). -->
+        <div class="etb no-print" id="estBar">
+          <div class="etb-row" role="toolbar" aria-label="Estimate">
+            <button type="button" class="etb-b etb-back" data-k="back" onclick="openEstimatorHome()" title="Back to all your estimates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg><span class="etb-l">All estimates</span><span class="etb-s">Estimates</span></button>
+            <span class="etb-gap" aria-hidden="true"></span>
+            <button type="button" class="etb-b" data-k="invoicing" data-feature="invoicing" onclick="openInvoicingForEstimate()" title="Invoices, payments and change orders for this project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M14 11h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5"/><path d="M12 17v1m0 -8v1"/></svg><span class="etb-l">Invoicing</span><span class="etb-s">Invoicing</span></button>
+            <button type="button" class="etb-b" data-k="tasks" data-team-only="true" onclick="tkFromEstimate()" title="This project's task plan and timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5"/><path d="M3.5 11.5l1.5 1.5l2.5 -2.5"/><path d="M3.5 17.5l1.5 1.5l2.5 -2.5"/><path d="M11 6l9 0"/><path d="M11 12l9 0"/><path d="M11 18l9 0"/></svg><span class="etb-l">Tasks</span><span class="etb-s">Tasks</span></button>
+            <button type="button" class="etb-b etb-bid-in" data-k="bid" data-admin-only="true" onclick="openContractorBid()" title="Send this estimate's scope to subcontractors and collect their pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385"/><path d="M6 9l4 4"/><path d="M13 10l-4 -4"/><path d="M3 21h7"/><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0z"/></svg><span class="etb-l">Contractor bid</span><span class="etb-s">Bid</span></button>
+            <span class="etb-sep" aria-hidden="true"></span>
+            <button type="button" class="etb-b etb-pri" data-k="share" data-etb="share" aria-haspopup="menu" aria-expanded="false" aria-controls="etbMenu-share" onclick="etbToggle('share')" title="Print, PDF, email or the client portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1"/><path d="M12 14v-11"/><path d="M9 6l3 -3l3 3"/></svg><span class="etb-l">Share</span><span class="etb-s">Share</span><svg class="etb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6"/></svg></button>
+            <button type="button" class="etb-b etb-pri etb-submit" data-k="submit" id="submitForReviewBtn" style="display:none" onclick="openSubmitForReviewModal()" title="Submit this estimate to Reno to Sold for final review and approval"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/></svg><span class="etb-l">Submit for Review</span><span class="etb-s">Submit</span></button>
+            <button type="button" class="etb-b etb-more" data-k="more" data-etb="more" aria-haspopup="menu" aria-expanded="false" aria-controls="etbMenu-more" onclick="etbToggle('more')" title="New estimate, save now, change the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg><span class="etb-l">More</span><span class="etb-s">More</span></button>
+          </div>
+          <div class="etb-scrim" onclick="etbClose()" aria-hidden="true"></div>
+          <div class="etb-menu" id="etbMenu-share" role="menu" aria-label="Share with the client">
+            <div class="etb-mh" aria-hidden="true">Share with the client</div>
+            <button type="button" class="etb-mi" role="menuitem" data-k="print" onclick="etbRun(openClientEstimate)"><span class="etb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/></svg></span><span class="etb-mt"><b>Print / PDF</b><small>Open the client's copy, then print it or download the PDF</small></span></button>
+            <button type="button" class="etb-mi" role="menuitem" data-k="email" onclick="etbRun(openEmailEstimateModal)"><span class="etb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/><path d="M3 7l9 6l9 -6"/></svg></span><span class="etb-mt"><b>Email to client</b><small>Send the estimate from here as a PDF</small></span></button>
+            <button type="button" class="etb-mi" role="menuitem" data-k="portal" data-team-only="true" onclick="etbRun(cpManageCurrent)"><span class="etb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/></svg></span><span class="etb-mt"><b>Client portal</b><small>Invite the client, share the estimate online, manage access</small></span></button>
+          </div>
+          <div class="etb-menu" id="etbMenu-more" role="menu" aria-label="More">
+            <button type="button" class="etb-mi etb-bid-mi" role="menuitem" data-k="bid" data-admin-only="true" onclick="etbRun(openContractorBid)"><span class="etb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385"/><path d="M6 9l4 4"/><path d="M13 10l-4 -4"/><path d="M3 21h7"/><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0z"/></svg></span><span class="etb-mt"><b>Contractor bid</b><small>Send the scope to your trades and collect their prices</small></span></button>
+            <button type="button" class="etb-mi" role="menuitem" data-k="new" onclick="etbRun(newEstimate)"><span class="etb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></span><span class="etb-mt"><b>New estimate</b><small>Start a blank estimate</small></span></button>
+            <button type="button" class="etb-mi" role="menuitem" data-k="save" onclick="etbRun(etbSaveNow)"><span class="etb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg></span><span class="etb-mt"><b>Save now</b><small>Your changes save by themselves. This saves right away.</small></span></button>
+            <button type="button" class="etb-mi" role="menuitem" data-k="view" id="blkModeBtn" onclick="etbRun(etbSwitchView)"><span class="etb-ic"><span class="etb-v-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></svg></span><span class="etb-v-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/></svg></span></span><span class="etb-mt"><b id="blkModeName">Classic view</b><small id="blkModeNote">Every section on one long page</small></span></button>
+          </div>
         </div>
 
   <!-- Block estimator (v25): summary bar, new-estimate start card, section grid -->
@@ -9580,6 +9642,7 @@ function applyEstimatorView(){
   const showPicker = (estimatorView !== "editor");
   view.classList.toggle("show-picker", showPicker);
   if(showPicker) renderEstimatorPicker();
+  else { try { etbFit(true); } catch(e){} }                                    // v43: the bar takes the layout that fits
 }
 
 /* Open the Estimator "home" (picker). Wired to the sidebar Estimator item. */
@@ -9587,6 +9650,7 @@ function openEstimatorHome(){
   try { autosaveNow(); } catch(e){}
   estimatorView = "picker";
   navigateTo("estimator");   // renderRoute() calls applyEstimatorView()
+  try { etbRefreshList(); } catch(e){}                                         // v43: as fresh as the old "Saved" window was
 }
 
 /* Reveal the editor (used after a card is opened or a new estimate starts). */
@@ -9735,9 +9799,10 @@ function flooringMaterialQty(){
 /* v29 Price override (admin): a section can ignore its calculated price and use
    a typed amount (before HST). state.priceOverrides[cat] = { on, amount, final }.
    final = true → "this is the final price": no listing/additional discount.
-   Kitchen is excluded (it keeps its own Proposed price). Only the CLIENT price set
-   is overridden — contractor costs (contractorPrices) stay as calculated. */
-const PRICE_OVERRIDE_EXCLUDED = ["kitchen"];
+   Only the CLIENT price set is overridden — contractor costs (contractorPrices) stay as calculated.
+   v43: every section has it, the kitchen and wall removal too. A kitchen that already carries the older
+   "proposed price" keeps it with the same numbers until the override is switched on for it (then the override is used). */
+const PRICE_OVERRIDE_EXCLUDED = [];
 function priceOverrideFor(cat){
   if(PRICE_OVERRIDE_EXCLUDED.includes(cat)) return null;
   if(!state || !state.enabled || !state.enabled[cat]) return null;
@@ -10237,6 +10302,9 @@ function miscBypassActive(){
    Stored per category in state.proposedSubtotal = { kitchen: "75000", ... }.
    To roll out to more categories, add them to PROPOSED_SUBTOTAL_CATS — the
    input (breakdownRows), totals, PDF and profit analysis all read from here.
+   v43: NOT OFFERED ANY MORE (Price override replaces it). Everything below stays because saved
+   estimates use it: one that already has a proposed price is calculated exactly as before, and its
+   box is still shown so the price can be changed or removed. A new kitchen never gets the box.
    ============================================================ */
 const PROPOSED_SUBTOTAL_CATS = ["kitchen"];
 /* Pre-Listing Packages borrows the Kitchen card — no price overrides there. */
@@ -10316,6 +10384,7 @@ function activeProposedSubtotals(perCat){
   const out = {}, cover = {};
   PROPOSED_SUBTOTAL_CATS.forEach(cat => {
     if(!state.enabled || !state.enabled[cat] || !perCat[cat]) return;
+    if(priceOverrideFor(cat) != null) return;                    // v43: a price override on this section is used instead
     const raw = perCat[cat].labour + perCat[cat].material;
     const p = proposedSubtotalRaw(cat);
     if(p == null || raw <= 0 || p <= 0) return;
@@ -10341,27 +10410,45 @@ function setProposedSubtotal(cat, val){
   if(clean === "") delete state.proposedSubtotal[cat]; else state.proposedSubtotal[cat] = clean;
   renderTotals();
 }
-function clearProposedSubtotal(cat){
+async function clearProposedSubtotal(cat){
   if(!isAdmin()) return;
+  // v43: the box cannot be brought back once the price is removed, so this asks first and says what changes.
+  const p = proposedSubtotalRaw(cat), ref = state;
+  if(p != null){
+    const title = (CATEGORY_META[cat] && CATEGORY_META[cat].title) || "This section";
+    const ok = await brandedConfirm("Remove the proposed price of " + fmt(p) + " from " + title + "?\n\n" + title + " goes back to its calculated price, so this estimate's total changes. To set your own price afterwards, use Price override.", { confirmLabel: "Remove", destructive: true });
+    if(!ok || state !== ref) return;
+  }
   if(state.proposedSubtotal) delete state.proposedSubtotal[cat];
-  const inp = document.getElementById("ps-input-" + cat);
-  if(inp) inp.value = "";
+  const had = _psHad.get(state); if(had) had.delete(cat);
+  const row = document.getElementById("ps-row-" + cat); if(row) row.remove();
   renderTotals();
+  if(p != null){ try { flash("Proposed price removed"); } catch(e){} }
+}
+/* v43: which estimates still show the proposed-price box: only one that has a proposed price. The estimate is
+   remembered while it is open, so the box does not vanish while the amount is being retyped. */
+const _psHad = new WeakMap();
+function proposedLegacyShown(cat){
+  if(!proposedSubtotalEnabled(cat) || !state) return false;
+  let had = _psHad.get(state);
+  if(proposedSubtotalRaw(cat) != null){ if(!had){ had = new Set(); _psHad.set(state, had); } had.add(cat); }
+  return !!(had && had.has(cat));
 }
 function proposedSubtotalRowHtml(cat){
   if(!proposedSubtotalEnabled(cat) || !isAdmin() || _plHosting()) return "";
+  if(!proposedLegacyShown(cat)) return "";                       // v43: only for an estimate that already has one
   const v = proposedSubtotalRaw(cat);
   const shown = v == null ? "" : String(Math.round(v * 100) / 100);
   return `
     <div class="ps-row no-print" id="ps-row-${cat}" onclick="event.stopPropagation()">
       <div class="ps-head">
-        <div class="ps-lbl">Proposed subtotal<small>Set your own price for this section (before HST)</small></div>
+        <div class="ps-lbl">Proposed price <span class="ps-old">earlier pricing</span><small>Saved with this estimate and still used for its numbers (before HST). New estimates use Price override.</small></div>
         <div class="ps-ctrl">
           <div class="ps-input-wrap"><span>$</span>
             <input type="text" inputmode="decimal" id="ps-input-${cat}" placeholder="e.g. 75000" value="${escapeHtml(shown)}"
               oninput="setProposedSubtotal('${cat}', this.value)" aria-label="Proposed subtotal">
           </div>
-          <button type="button" class="ghost ps-clear" onclick="clearProposedSubtotal('${cat}')">Clear</button>
+          <button type="button" class="ghost ps-clear" onclick="clearProposedSubtotal('${cat}')">Remove</button>
         </div>
       </div>
       <div class="ps-scope" id="ps-scope-${cat}"></div>
@@ -10417,8 +10504,10 @@ function updatePriceOverrideRow(t, cat){
   if(!o.on){ info.innerHTML = ""; return; }
   if(ov == null){ info.innerHTML = `Calculated price <b>${fmt(calc)}</b> — type your price to replace it.`; return; }
   const disc = (t.catDisc && t.catDisc[cat]) || 0;
+  const xt = (t.extras && t.extras[cat]) || 0;                     // v43: extra charges (kitchen) stay on top of the typed price
   info.innerHTML = `Calculated <s>${fmt(calc)}</s> → your price <b>${fmt(ov)}</b>` +
-    (o.final ? ` · <span class="po-final">final, no discounts</span>` : (disc > 0.5 ? ` · discount −${fmt(disc)}` : ` · discounts apply if switched on`));
+    (o.final ? ` · <span class="po-final">final, no discounts</span>` : (disc > 0.5 ? ` · discount −${fmt(disc)}` : ` · discounts apply if switched on`)) +
+    (xt > 0.005 ? ` · plus extra charges ${fmt(xt)}` : "");
 }
 
 /* Live status text under the input — called from renderTotals. */
@@ -10427,6 +10516,13 @@ function updateProposedSubtotalRow(t, cat){
   const info = document.getElementById("ps-info-" + cat);
   const scopeEl = document.getElementById("ps-scope-" + cat);
   if(!row || !info) return;
+  if(priceOverrideFor(cat) != null){                               // v43: the price override is used; this price waits, unchanged
+    row.classList.remove("active", "invalid"); row.classList.add("off");
+    if(scopeEl) scopeEl.innerHTML = "";
+    info.innerHTML = `Not used while <b>Price override</b> is on for this section. Switch the override off to go back to this price.`;
+    return;
+  }
+  row.classList.remove("off");
   const raw = (t.perCat[cat].labour + t.perCat[cat].material);
   const p = proposedSubtotalRaw(cat);
   const split = proposedCoverSplit(cat, raw);
@@ -11008,8 +11104,9 @@ function renderTotals(){
           const p = keyMap[key];
           return (mainCosts[p] || 0) + (basCosts ? (basCosts[p] || 0) : 0);
         };
+        const _kov = (r.overridden && r.calc > 0) ? (r.labour + r.material) / r.calc : 1;   // v43: price override: the lines keep their proportions
         const setKR = (key) => {
-          const v = sum(key);
+          const v = sum(key) * _kov;
           const rowEl = bd.querySelector('.bd-kc-row[data-kc="'+key+'"]');
           if(rowEl) rowEl.style.display = v > 0 ? "flex" : "none";
           const valEl = bd.querySelector(".bd-kc-"+key);
@@ -11154,7 +11251,7 @@ function breakdownRows(cat){
   // Lighting & Electrical (data key "potlights") is also supplied & installed —
   // hide the L/M split and show one combined row. Same treatment for
   // miscellaneous since each Misc item is a single client price.
-  if(cat === "potlights" || cat === "miscellaneous" || cat === "cleaning"){
+  if(cat === "potlights" || cat === "miscellaneous" || cat === "cleaning" || cat === "wallRemoval"){
     return `
       <div id="cat-breakdown-${cat}">
         <div class="breakdown"><span><span class="pill pill-l">Supplied &amp; Installed</span></span><span class="bd-si">$0</span></div>
@@ -11845,11 +11942,9 @@ function renderCatBody(cat){
         ` : ""}
       </div>
 
-      <!-- Live total preview -->
-      <div id="wr-total-readout" class="info-readout" style="margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--gold);background:#0f1414;${(der.totalLf > 0 && totalCost > 0) ? "" : "display:none;"}">
-        <span style="font-size:9.5px;letter-spacing:.20em;text-transform:uppercase;color:var(--muted);">Wall Removal Total</span>
-        <div id="wr-total-readout-val" style="font-size:18px;font-weight:800;color:var(--gold-bright);font-variant-numeric:tabular-nums;margin-top:4px;">${fmt(totalCost)}</div>
-      </div>
+      <!-- v43: the section's lines (supplied and installed, discount, subtotal) and its Price override, as in every other section.
+           They replace the lone "Wall Removal Total" box, which could only show the calculated price. -->
+      <div style="margin-top:14px">${breakdownRows(cat)}</div>
     `;
   }
   if(cat === "miscellaneous"){
@@ -15509,13 +15604,16 @@ function buildEstimateSummary(){
     if(hasBasementKitchen){
       const mainT = computeKitchenInstance(s);
       const basT  = computeKitchenInstance(s.basement);
+      let _km = mainT.labour + mainT.material, _kb = basT.labour + basT.material;
+      const _kov = priceOverrideFor("kitchen");                    // v43: price override: share the typed price in proportion
+      if(_kov != null){ const _ks = _km + _kb; if(_ks > 0){ _km = _km * _kov / _ks; _kb = _kb * _kov / _ks; } else { _km = _kov / 2; _kb = _kov / 2; } }
       sections.push({
         cat:"kitchen", title:"Kitchen",
         subblocks: [
-          { title:"Main Kitchen",     bullets: kitchenBullets(s),          total: mainT.labour + mainT.material },
-          { title:"Basement Kitchen", bullets: kitchenBullets(s.basement), total: basT.labour + basT.material }
+          { title:"Main Kitchen",     bullets: kitchenBullets(s),          total: _km },
+          { title:"Basement Kitchen", bullets: kitchenBullets(s.basement), total: _kb }
         ],
-        total: mainT.labour + mainT.material + basT.labour + basT.material
+        total: _km + _kb
       });
     } else {
       const { labour, material } = computeCategory("kitchen");
@@ -19798,7 +19896,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-20-v42-materials";
+window.RTS_BUILD = "2026-12-20-v43-estimate-bar";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -20127,9 +20225,9 @@ function renderEstimateStatusBanner(){
   }
 
   const html = `
-    <div id="estStatusBanner" style="background:${d.bg};border:1px solid ${d.border};border-radius:8px;padding:12px 16px;margin:0 0 14px;display:flex;align-items:center;gap:12px;">
-      <div style="flex-shrink:0;">${renderStatusPill(status, {large:true})}</div>
-      <div style="flex:1;color:#f5f1e6;font-size:12.5px;line-height:1.5;">${body}</div>
+    <div id="estStatusBanner" style="background:${d.bg};border:1px solid ${d.border};border-radius:8px;padding:12px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;">
+      <div style="flex-shrink:0;max-width:100%;">${renderStatusPill(status, {large:true})}</div>
+      <div style="flex:1 1 230px;min-width:0;color:#f5f1e6;font-size:12.5px;line-height:1.5;">${body}</div>
     </div>
   `;
   // Insert at the top of the .app container, after the brandbar
@@ -20180,34 +20278,8 @@ function applyEstimateLock(){
       }
     });
   }
-  // Hide the Submit for Review button ONLY when the estimate is in a
-  // state where submitting makes no sense (already with admin or
-  // already decided). Everything else — draft, undefined status,
-  // legacy estimates with no status field at all, future statuses —
-  // shows the button. This inverted rule is deliberately fail-safe:
-  // any unknown/missing status defaults to "you can submit this."
-  const submitBtn = document.getElementById("submitForReviewBtn");
-  if(submitBtn){
-    const NON_SUBMITTABLE_STATUSES = ["submitted", "client_approved", "approved", "rejected"];
-    const currentStatus = (state && state.status) || "draft";
-    const submittable = !NON_SUBMITTABLE_STATUSES.includes(currentStatus);
-    submitBtn.style.display = (canUse("submit_for_review") && submittable) ? "" : "none";
-    /* Re-label based on state. Use innerHTML (not textContent) so the
-       paper-plane icon stays in the button — textContent strips child
-       elements. Verified during Mo's test on 2026-06-29: button looked
-       "the same" because textContent wiped the icon every render. */
-    const icon = '<i class="ti ti-send" style="font-size:16px;vertical-align:-2px;margin-right:6px;" aria-hidden="true"></i>';
-    if(state && state.status === "priced"){
-      submitBtn.innerHTML = icon + "Resubmit — Client Approved";
-      submitBtn.title = "Confirm your client has approved this priced estimate and resubmit for final approval";
-    } else if(state && (state.status === "request_changes" || state.status === "reopened")){
-      submitBtn.innerHTML = icon + "Re-Submit for Review";
-      submitBtn.title = "After making your changes, resubmit for review";
-    } else {
-      submitBtn.innerHTML = icon + "Submit for Review";
-      submitBtn.title = "Submit this estimate to Reno to Sold for final review and approval";
-    }
-  }
+  // Submit for Review: shown only while this estimate can be submitted, and named for its status (v43: etbSubmitState).
+  try { etbSync(); } catch(e){}
 }
 
 /* ===== Submit for Review modal ===== */
@@ -25276,6 +25348,7 @@ function getCurrentRoute(){
 function navigateTo(route){
   // Mobile: close the drawer when the user navigates
   closeMobileSidebar();
+  try { etbClose(); } catch(e){}                                               // v43: and an open menu of the estimate bar
   const target = VALID_ROUTES.includes(route) ? route : DEFAULT_ROUTE;
   /* Use history.pushState rather than setting location.hash directly so
      the browser back button works naturally and we don't trigger an
@@ -30406,6 +30479,7 @@ function applyFeatureGates(){
     // Team-only elements (admin + staff): Tasks
     const userIsTeam = userIsAdmin || isStaff();
     document.querySelectorAll("[data-team-only=\"true\"]").forEach(el => { if(el.id === "dashTasks") return; el.style.display = userIsTeam ? "" : "none"; });
+    try { etbSync(); } catch(e){}                                              // v43: the estimate bar follows the account
     // Also hide the floating "Internal Mode" lock icon for non-admins.
     // Internal Mode is a legacy admin-only gate; only admins ever need it.
     ["openPinModalBtn","lockBtn"].forEach(id => {
@@ -31873,8 +31947,7 @@ function blkApplyMode(){
   const v = document.getElementById("view-estimator"); if(!v) return;
   const on = blkOn();
   v.classList.toggle("est-blocks", on);
-  const btn = document.getElementById("blkModeBtn");
-  if(btn) btn.innerHTML = on ? `<i class="ti ti-list" aria-hidden="true"></i> Classic view` : `<i class="ti ti-layout-grid" aria-hidden="true"></i> Block view`;
+  try { etbSync(); } catch(e){}                                                // v43: the switch is a line of the bar's More menu
   if(!on){ blkClosePanel(); blkRestore("propertyInfoPanel"); blkRestore("autosaveStatus"); }
 }
 
@@ -32005,6 +32078,7 @@ function renderBlocks(){
   if(anyOn && BLK.startRef === state) BLK.startRef = null;
   const starting = !state._id || BLK.startRef === state;
   v.classList.toggle("blk-starting", starting);
+  try { etbFit(); } catch(e){}                                                 // v43: the start screen shows fewer buttons in the bar
 
   // ---- summary bar ----
   const sum = document.getElementById("blkSum");
@@ -43184,6 +43258,148 @@ const MATT = {
     body.innerHTML = h;
     MATT._watchMore();
   };
+})();
+</script>
+<script id="v43-bar">
+/* ====================================================================================================
+   v43 — the estimate bar (#estBar). Its buttons and two menus are plain markup; this script only
+     • picks the layout that fits the bar's width (etbFit),
+     • opens and closes the menus (Share, More),
+     • keeps Submit for Review in step with the account and with the estimate's status.
+   Nothing here saves, loads or calculates anything: every button calls the function it always called.
+   ==================================================================================================== */
+const ETB = { open: null, w: -1, sig: "", y: 0 };
+function etbBar(){ return document.getElementById("estBar"); }
+function _etbShown(row){ return Array.from(row.children).filter(b => b.classList.contains("etb-b") && getComputedStyle(b).display !== "none"); }
+
+/* The layout that fits, widest first: every button on one line; Contractor bid moved into More;
+   small tiles (a symbol over a short name) sharing the width equally. Tiles cannot overflow. */
+function etbFit(force){
+  const bar = etbBar(), row = bar && bar.querySelector(".etb-row"); if(!row) return;
+  const W = row.clientWidth; if(!W) return;                                    // not on screen (the list of estimates is showing)
+  const sig = _etbShown(row).map(b => b.textContent).join("|");
+  if(!force && W === ETB.w && sig === ETB.sig) return;
+  if(ETB.open && W !== ETB.w) etbClose();                                      // the screen was turned or unfolded under an open menu
+  ETB.w = W; ETB.sig = sig;
+  const cl = bar.classList, over = () => row.scrollWidth > row.clientWidth + 1;
+  cl.remove("etb-c", "etb-nobid", "etb-xs"); row.style.removeProperty("--etb-fs");
+  if(!over()) return;
+  cl.add("etb-nobid");
+  if(!over()) return;
+  cl.remove("etb-nobid"); cl.add("etb-c");
+  if(W / Math.max(1, _etbShown(row).length) < 64) cl.add("etb-nobid");         // six tiles would be too narrow for their names
+  // the names under the symbols are never cut short: on a very narrow screen they are set a little smaller
+  const names = _etbShown(row).map(b => b.querySelector(".etb-s")).filter(Boolean), cut = () => names.some(x => x.scrollWidth > x.clientWidth + 0.5);
+  if(cut()){ cl.add("etb-xs"); for(let fs = 10; fs >= 8.5 && cut(); fs -= 0.5) row.style.setProperty("--etb-fs", fs + "px"); }
+}
+
+/* Submit for Review (agents): shown only while this estimate can be submitted, named for its status.
+   One place decides it. (Before v43 the general account check switched the button back on after the
+   status check had hidden it, so it stayed on screen for an estimate that was already submitted.) */
+function etbSubmitState(){
+  const sb = document.getElementById("submitForReviewBtn"); if(!sb) return;
+  const st = (typeof state !== "undefined" && state && state.status) || "draft";
+  const can = (typeof canUse === "function") && canUse("submit_for_review") && !["submitted", "client_approved", "approved", "rejected"].includes(st);
+  sb.style.display = can ? "" : "none";
+  let l = "Submit for Review", s = "Submit", t = "Submit this estimate to Reno to Sold for final review and approval";
+  if(st === "priced"){ l = "Resubmit — Client Approved"; s = "Resubmit"; t = "Confirm your client has approved this priced estimate and resubmit for final approval"; }
+  else if(st === "request_changes" || st === "reopened"){ l = "Re-Submit for Review"; s = "Resubmit"; t = "After making your changes, resubmit for review"; }
+  const L = sb.querySelector(".etb-l"), S = sb.querySelector(".etb-s");
+  if(L && L.textContent !== l) L.textContent = l;
+  if(S && S.textContent !== s) S.textContent = s;
+  sb.title = t;
+}
+/* After the account, the estimate's status or the view changed. */
+function etbSync(){
+  const bar = etbBar(); if(!bar) return;
+  etbSubmitState();
+  const sb = document.getElementById("submitForReviewBtn");
+  bar.classList.toggle("has-submit", !!(sb && sb.style.display !== "none"));
+  let classic = false; try { classic = !blkOn(); } catch(e){}
+  bar.classList.toggle("is-classic", classic);
+  const n = document.getElementById("blkModeName"), d = document.getElementById("blkModeNote");
+  if(n) n.textContent = classic ? "Block view" : "Classic view";
+  if(d) d.textContent = classic ? "Sections as blocks, one open at a time" : "Every section on one long page";
+  etbFit(true);
+}
+
+/* ---- the menus ---- */
+function etbToggle(which){
+  const bar = etbBar(); if(!bar) return;
+  if(ETB.open === which){ etbClose(true); return; }
+  etbClose();
+  const m = document.getElementById("etbMenu-" + which), b = bar.querySelector('.etb-b[data-etb="' + which + '"]'); if(!m || !b) return;
+  m.style.maxHeight = ""; m.style.right = "";
+  m.classList.add("show"); b.setAttribute("aria-expanded", "true"); bar.classList.add("open"); ETB.open = which;
+  if(!bar.classList.contains("etb-c")){                                        // buttons: the menu hangs under its own button, right edges in line
+    const br = bar.getBoundingClientRect(), r = b.getBoundingClientRect();
+    m.style.right = Math.max(0, Math.min(Math.round(br.right - r.right), Math.round(br.width - m.offsetWidth))) + "px";
+  }
+  const vh = window.innerHeight; let r = m.getBoundingClientRect();              // all of it stays on the screen
+  if(r.bottom > vh - 8){
+    const up = Math.min(r.bottom - (vh - 8), Math.max(0, bar.getBoundingClientRect().top - 8));
+    if(up > 1){ try { window.scrollBy(0, up); } catch(e){} r = m.getBoundingClientRect(); }
+    if(r.bottom > vh - 8) m.style.maxHeight = Math.max(120, Math.floor(vh - 8 - r.top)) + "px";
+  }
+  ETB.y = window.scrollY;
+}
+function etbClose(focusBack){
+  if(!ETB.open) return;
+  ETB.open = null;
+  const bar = etbBar(); if(!bar) return;
+  bar.querySelectorAll(".etb-menu.show").forEach(m => m.classList.remove("show"));
+  bar.querySelectorAll('.etb-b[aria-expanded="true"]').forEach(b => { b.setAttribute("aria-expanded", "false"); if(focusBack){ try { b.focus({ preventScroll: true }); } catch(e){} } });
+  bar.classList.remove("open");
+}
+/* A menu line: close the menu, then do what the line says. */
+function etbRun(fn){ etbClose(); try { return fn(); } catch(e){ console.error("estimate bar:", e); try { rtsLogError("estimate-bar", e); } catch(_){} } }
+function etbSaveNow(){ saveEstimate(); }
+function etbSwitchView(){ blkSetMode(blkOn() ? "classic" : "blocks"); }
+function _etbItems(){ const m = ETB.open && document.getElementById("etbMenu-" + ETB.open); return m ? Array.from(m.querySelectorAll(".etb-mi")).filter(x => getComputedStyle(x).display !== "none") : []; }
+
+/* The list of estimates is refreshed from the cloud when it is opened, as the old "Saved" window did
+   (an estimate reopened by Reno to Sold, or changed on another device, shows its current status).
+   refreshSavedFromCloud() keeps anything saved here that has not reached the cloud yet. */
+let _etbListAt = 0;
+function etbRefreshList(){
+  if(typeof currentUser === "undefined" || !currentUser || typeof supa === "undefined" || !supa || typeof refreshSavedFromCloud !== "function") return;
+  if(Date.now() - _etbListAt < 15000) return;
+  _etbListAt = Date.now();
+  refreshSavedFromCloud().then(ok => {
+    if(!ok) return;
+    const v = document.getElementById("view-estimator");
+    if(v && v.classList.contains("show-picker") && getCurrentRoute() === "estimator") renderEstimatorPicker();
+  }).catch(() => {});
+}
+
+(function(){
+  const bar = etbBar(); if(!bar) return;
+  // While a menu is open the rest of the screen is under the bar's own clear sheet (.etb-scrim). On a touch screen a tap
+  // there closes the menu and does nothing else; with a mouse the sheet lets the click through and the listener below
+  // closes the menu. A tap on another button of the bar closes the menu and does that button's job.
+  bar.addEventListener("click", (e) => { if(ETB.open && e.target.closest && e.target.closest(".etb-row > .etb-b:not([data-etb])")) etbClose(); }, true);
+  // (a mouse click anywhere else, and anything that is somehow not under the sheet)
+  document.addEventListener("pointerdown", (e) => { if(ETB.open && !(e.target && e.target.closest && e.target.closest("#estBar"))) etbClose(); }, true);
+  document.addEventListener("keydown", (e) => {
+    if(!ETB.open) return;
+    if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); etbClose(true); return; }
+    if(e.key === "Tab"){ etbClose(); return; }
+    if(e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End"){
+      const it = _etbItems(); if(!it.length) return;
+      e.preventDefault();
+      const i = it.indexOf(document.activeElement);
+      const j = e.key === "Home" ? 0 : e.key === "End" ? it.length - 1 : e.key === "ArrowDown" ? (i + 1) % it.length : (i <= 0 ? it.length - 1 : i - 1);
+      try { it[j].focus(); } catch(_){}
+    }
+  }, true);
+  // scrolling the page away from the bar closes the menu (it would otherwise be left open, out of sight)
+  window.addEventListener("scroll", () => { if(ETB.open && Math.abs(window.scrollY - (ETB.y || 0)) > 48) etbClose(); }, { passive: true });
+  window.addEventListener("hashchange", () => etbClose());
+  window.addEventListener("popstate", () => etbClose());
+  try { if(window.ResizeObserver) new ResizeObserver(() => etbFit()).observe(bar); } catch(e){}
+  window.addEventListener("resize", () => etbFit());
+  try { if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => etbFit(true)); } catch(e){}
+  try { etbSync(); } catch(e){}
 })();
 </script>
 <script id="v41-frame">
