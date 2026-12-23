@@ -14269,6 +14269,14 @@ async function rtsSystemCheck(){
         try { const b = await pdfFromElement({ sourceEl: el, filename: "check.pdf", marginInches: 0.4, fitOnePage: true }); if(!b || b.size < 5000) throw new Error("PDF too small"); return Math.round(b.size / 1024) + " KB"; }
         finally { el.remove(); }
       });
+      await check("PDF page breaks", async () => {
+        const items = []; for(let i = 0; i < 34; i++) items.push({ id: "x" + i, desc: "Test item " + (i + 1) + ":" + "\n- one more line of work".repeat(i % 7), amount: 100 });
+        const el = buildInvoicePdfEl({ id: "syscheck2", number: "RTS-TEST-0001", milestone: "standalone", milestoneLabel: "System check (not saved)", lineItems: items, amount: 3400, hstRate: 0.13, hstAmount: 442, total: 3842, status: "draft", issuedDate: todayISO(), dueDate: todayISO(), credits: [] });
+        document.body.appendChild(el);
+        try { await pdfFromElement({ sourceEl: el, filename: "check2.pdf", marginInches: 0.4, fitOnePage: true, repeatHeadSelector: "thead" }); } finally { el.remove(); }
+        const r = window._rtsPdfLast || {}; if(!(r.pages > 1)) throw new Error("the long test invoice did not run over"); if(r.through) throw new Error("a page ends inside a line");
+        return r.pages + " pages, no line cut";
+      });
       swapOut(); sample = null;
     }
     await check("Printing available", async () => {
@@ -16435,6 +16443,7 @@ async function pdfFromElement({
   fitOnePage,           // true → shrink to a single page when it only slightly overflows (invoices)
   repeatHeadSelector,   // v38: e.g. "thead" → that block is drawn again at the top of every later page (tracker statement)
   scale,                // v38: picture detail (default 2). A very long page asks for less so its picture stays within what a phone can draw.
+  keepWithNextSelectors, // v45: headings that must not be left alone at the bottom of a page
   tailMax,              // v38: how much overflow (as a share of a page) may be squeezed onto the page before, instead of starting a nearly empty one
   afterPages            // async (pdf, info) => {} — add extra pages (e.g. invoice photos) before saving; info = where the last page ends
 }){
@@ -16632,13 +16641,43 @@ async function pdfFromElement({
       });
       (beforePageSelectors || []).forEach(sel => { Array.from(w.querySelectorAll(sel)).forEach(el => { out.before.push(el.getBoundingClientRect().top - wR.top); }); });
       (avoidBreakSelectors || []).forEach(sel => { Array.from(w.querySelectorAll(sel)).forEach(el => { const r = el.getBoundingClientRect(); out.avoid.push([r.top - wR.top, r.bottom - wR.top]); }); });
-      if(repeatHeadSelector){ const h = w.querySelector(repeatHeadSelector); if(h){ const r = h.getBoundingClientRect(); out.head = [r.top - wR.top, r.bottom - wR.top]; } }
+      if(repeatHeadSelector){ const h = w.querySelector(repeatHeadSelector); if(h){ const r = h.getBoundingClientRect(); out.head = [r.top - wR.top, r.bottom - wR.top];
+        const tb = h.closest("table"); if(tb) out.headEnd = tb.getBoundingClientRect().bottom - wR.top; } }
+      /* v45: what a page may never be cut through, found here for EVERY PDF so no caller has to remember to ask.
+         lines = each line of text and each picture: never cut. blocks = table rows, list items and boxed panels: kept
+         whole when they are a sensible size, otherwise cut between two of their lines. */
+      const doc = w.ownerDocument, view = doc.defaultView || window, rel = r => [r.top - wR.top, r.bottom - wR.top];
+      out.lines = []; out.blocks = [];
+      const tw = doc.createTreeWalker(w, 4), rg = doc.createRange(); let tn;
+      while((tn = tw.nextNode())){
+        const pt = tn.parentNode && tn.parentNode.nodeName;
+        if(pt === "STYLE" || pt === "SCRIPT" || !/\S/.test(tn.nodeValue)) continue;
+        rg.selectNodeContents(tn);
+        Array.from(rg.getClientRects()).forEach(r => { if(r.width > 0.5 && r.height > 1) out.lines.push(rel(r)); });
+      }
+      w.querySelectorAll("img,svg,canvas,input,select,textarea").forEach(el => { const r = el.getBoundingClientRect(); if(r.width > 1 && r.height > 1) out.lines.push(rel(r)); });
+      w.querySelectorAll("*").forEach(el => {
+        if(el.nodeName === "STYLE") return;
+        const r = el.getBoundingClientRect(); if(r.height < 4 || r.width < 4) return;
+        const name = el.nodeName;
+        if(name === "TR" || name === "LI" || name === "FIGURE"){ out.blocks.push(rel(r)); return; }
+        if(name === "THEAD"){ const nx = el.parentNode.querySelector("tbody tr"); if(nx) out.blocks.push([r.top - wR.top, nx.getBoundingClientRect().bottom - wR.top]); return; }
+        if(/^H[1-6]$/.test(name)){ out.blocks.push([r.top - wR.top, r.bottom - wR.top + 44]); return; }
+        const cs = view.getComputedStyle(el);
+        const boxed = parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderBottomWidth) > 0, bg = cs.backgroundColor || "";
+        if(boxed || (bg && !/^(transparent|rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\))$/.test(bg))) out.blocks.push(rel(r));
+      });
+      (keepWithNextSelectors || []).forEach(sel => { w.querySelectorAll(sel).forEach(el => { const r = el.getBoundingClientRect(), nx = el.nextElementSibling; out.blocks.push([r.top - wR.top, nx ? Math.min(nx.getBoundingClientRect().bottom, r.bottom + 140) - wR.top : r.bottom - wR.top]); }); });
       return out;
     };
     let _pdfPos = null;
     try { _pdfPos = _pdfMeasure(wrapper); } catch(_){}          // fallback if the copy can't be measured
+    let _scale = (typeof scale === "number" && scale > 0) ? scale : 2;
+    try {        // v45: on phones and tablets a very long document is drawn with a little less detail instead of coming out blank
+      if(typeof rtsIsTouchDevice === "function" && rtsIsTouchDevice()) _scale = Math.min(_scale, Math.max(0.8, Math.sqrt(15.5e6 / (RENDER_W * Math.max(1, wrapper.offsetHeight)))));
+    } catch(_){}
     const fullCanvas = await html2canvasFn(wrapper, {
-      scale: (typeof scale === "number" && scale > 0) ? scale : 2,
+      scale: _scale,
       useCORS: true,
       backgroundColor: "#ffffff",
       width: RENDER_W,
@@ -16706,31 +16745,56 @@ async function pdfFromElement({
       if(b > t) avoidRanges.push([t, b]);
     });
 
-    const adjustCut = (rawCut, room) => {
-      room = room || pageHeightCanvasPx;                    // v38: a page that repeats the heading has a little less room
-      // If a forced before-page break falls just below the current page top,
-      // use it directly (so the block at that selector begins a new page).
-      // Otherwise, walk avoidRanges and if the cut lands inside one, pull
-      // up to the start of that range (but only if it's not so close to
-      // the page top that it would yield an empty page).
-      let cut = rawCut;
-      for(const y of beforeYs){
-        if(y > rawCut - room && y <= rawCut){
-          // Use the smaller cut so this section starts on a new page.
-          cut = Math.min(cut, y);
+    /* v45: where a page may end. Used for every page of every PDF.
+       1. a forced new page wins; 2. blocks the caller asked for, then table rows and boxed panels, move whole to the next
+       page; 3. whatever is left, the cut never touches a line of text or a picture; 4. the finished picture itself is
+       checked at the cut, in case the browser drew the text a little lower or higher than it measured it. */
+    const toPx = list => (list || []).map(([t, b]) => [Math.floor(t * liveScale), Math.ceil(b * liveScale)]).filter(r => r[1] > r[0]);
+    const lineRanges = toPx(_pdfPos && _pdfPos.lines);
+    const allBlocks = toPx(_pdfPos && _pdfPos.blocks);
+    const blockRanges = allBlocks.filter(r => r[1] - r[0] <= pageHeightCanvasPx * 0.35);
+    const tallRanges = allBlocks.filter(r => r[1] - r[0] > pageHeightCanvasPx * 0.35);
+    const inkAt = (row) => {                  // how many separate strokes start or end between this row and the one above it
+      try {
+        const d = fullCanvas.getContext("2d").getImageData(0, row - 1, cW, 2).data, off = cW * 4; let runs = 0, len = 0;
+        for(let x = 0; x < off; x += 4){
+          if(Math.abs(d[x] - d[off + x]) + Math.abs(d[x + 1] - d[off + x + 1]) + Math.abs(d[x + 2] - d[off + x + 2]) > 60) len++;
+          else { if(len && len < 60) runs++; len = 0; }
         }
-      }
-      for(const [t, b] of avoidRanges){
-        if(rawCut > t && rawCut < b){
-          // The rawCut lies inside an avoid block. Pull cut up to t.
-          // Don't allow cut <= rawCut - pageHeightCanvasPx + 1 (would empty page).
-          if(t > rawCut - room + 40){
-            cut = Math.min(cut, t);
-          }
-        }
-      }
-      return cut;
+        return runs;
+      } catch(_){ return 0; }
     };
+    const rtsPdfCut = (rawCut, room) => {
+      const y0 = rawCut - room;
+      let cut = rawCut, forced = false;
+      for(const b of beforeYs){ if(b > y0 && b <= cut){ cut = b; forced = true; break; } }
+      if(forced) return cut;
+      const pull = (list, minY, pad) => {
+        let moved = false;
+        for(let guard = 0; guard < 500; guard++){
+          let to = cut;
+          for(const [t, b] of list){ if(cut > t - pad && cut < b + pad && t - pad > minY) to = Math.min(to, t - Math.max(0, pad)); }
+          if(to >= cut) break;
+          cut = to; moved = true;
+        }
+        return moved;
+      };
+      const low = y0 + 40 * liveScale;
+      for(let k = 0; k < 6; k++){
+        let m = pull(avoidRanges, low, -2 * liveScale);
+        m = pull(blockRanges, y0 + room * 0.3, -2 * liveScale) || m;             // -2: neighbours that touch or overlap by a hair don't drag each other along
+        // a tall row that has to be split: never leave just its first line or two behind
+        for(const [t, b] of tallRanges){ if(cut > t && cut < t + 56 * liveScale && t > low){ cut = t; m = true; } }
+        m = pull(lineRanges, y0 + 4, 1) || m;
+        if(!m) break;
+      }
+      if(inkAt(cut) > 5){
+        const stop = Math.max(low, cut - 90 * liveScale);
+        for(let c = cut - 1; c > stop; c--){ if(inkAt(c) <= 1 && inkAt(c - 1) <= 1 && inkAt(c - 2) <= 1){ cut = c - 1; break; } }
+      }
+      return Math.max(Math.round(cut), Math.ceil(y0) + 1);
+    };
+    const _cuts = [];
 
     // Squeeze a short overflow onto the current page (shrinks that page a
     // little) instead of starting a nearly-empty extra page. Never crosses a
@@ -16738,6 +16802,7 @@ async function pdfFromElement({
     const TAIL_MAX = (typeof tailMax === "number" && tailMax >= 0) ? tailMax : (fitOnePage ? 0.6 : 0.18);      // fraction of a page
     let y = 0;
     let pageIndex = 0;
+    const headEnd = (_pdfPos && _pdfPos.headEnd) ? _pdfPos.headEnd * liveScale : Infinity;      // v45: the heading is not repeated once its table has ended
     // v38: the heading block to repeat (canvas px), if a caller asked for one and it is a sensible size
     let headTop = 0, headPx = 0, lastBottomIn = 0;
     if(_pdfPos && _pdfPos.head){
@@ -16745,12 +16810,13 @@ async function pdfFromElement({
       if(hb > ht && (hb - ht) < pageHeightCanvasPx * 0.2 && hb < cH){ headTop = ht; headPx = hb - ht; }
     }
     while(y < cH){
-      const headH = (headPx && pageIndex > 0 && y >= headTop + headPx) ? headPx : 0;
+      const headH = (headPx && pageIndex > 0 && y >= headTop + headPx && y < headEnd - 6 * liveScale) ? headPx : 0;
       const room = pageHeightCanvasPx - headH;
       const rawCut = Math.min(y + room, cH);
-      let cut = (rawCut >= cH) ? cH : adjustCut(rawCut, room);
+      let cut = (rawCut >= cH) ? cH : rtsPdfCut(rawCut, room);
       const tail = cH - rawCut;
-      if(rawCut < cH && tail <= pageHeightCanvasPx * TAIL_MAX && !beforeYs.some(b => b > y + 4 && b < cH)){
+      // v45: the strong squeeze is only for making a ONE-page invoice; a later page keeps nearly the size of the first
+      if(rawCut < cH && tail <= pageHeightCanvasPx * (fitOnePage && pageIndex > 0 ? Math.min(TAIL_MAX, 0.18) : TAIL_MAX) && !beforeYs.some(b => b > y + 4 && b < cH)){
         cut = cH;
       }
       const sliceH = cut - y;
@@ -16791,12 +16857,15 @@ async function pdfFromElement({
       });
       lastBottomIn = (sliceWIn < INNER_W_IN) ? 0 : M + sliceHIn;         // 0 = a squeezed page: nothing more fits on it
 
+      if(cut < cH) _cuts.push({ y: cut, through: lineRanges.filter(r => r[1] - r[0] < pageHeightCanvasPx * 0.9 && cut > r[0] + 1 && cut < r[1] - 1).length });
       y = cut;
       pageIndex++;
       // Hard safety stop in case of bad math.
       if(pageIndex > 40) break;
     }
 
+    window._rtsPdfLast = { pages: pageIndex, cuts: _cuts, through: _cuts.reduce((a, c) => a + c.through, 0) };      // read by System check
+    if(window._rtsPdfLast.through){ try { rtsLogError("pdf:page-break", new Error("a page of " + (filename || "a PDF") + " ends inside a line")); } catch(_){} }
     if(typeof afterPages === "function") await afterPages(pdf, { pages: pageIndex, lastBottomIn: lastBottomIn, marginIn: M, innerWIn: INNER_W_IN, innerHIn: INNER_H_IN });
     pdfBlob = pdf.output("blob");
   } finally {
@@ -17465,10 +17534,10 @@ let _receivedBidsScope = "project";
    We deliberately use ONLY the street-number-and-name portion (everything
    before the first comma) so that fixing the postal code, city, or
    province on the estimate later doesn't orphan the bids that were sent
-   when the address was slightly different. e.g. "3244 Bruzan Crescent"
+   when the address was slightly different. e.g. "123 Example Crescent"
    matches whether the saved estimate says
-   "3244 Bruzan Crescent, Mississauga, ON, L5N 7L7" or
-   "3244 Bruzan Crescent, Mississauga, ON, L5N 7L8" (after a postal fix).
+   "123 Example Crescent, Mississauga, ON, A1A 1A1" or
+   "123 Example Crescent, Mississauga, ON, A1A 1A2" (after a postal fix).
    Returns "" if neither address nor name is set. */
 function projectKeyForAddr(addr, name){
   const a = String(addr || "").trim();
@@ -18972,7 +19041,7 @@ async function exportRatesPdf({ type, filename, title, intro }){
         orientation: "portrait",
         pageFormat: "letter",
         extraCss: RATES_PDF_CSS,
-        avoidBreakSelectors: [".section-title", ".price-edit-row", ".footnote"]
+        avoidBreakSelectors: [".section-title", ".price-edit-row", ".footnote"], keepWithNextSelectors: [".section-title"]
       });
       rtsDeliverBlob(blob, filename);                 // v34: stays inside the app
       try { flash && flash("Exported " + title); } catch(_){}
@@ -19915,7 +19984,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-21-v44-opens-at-top";
+window.RTS_BUILD = "2026-12-23-v45-pdf-pages";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -21296,9 +21365,9 @@ function initSupabase(){
      link in the URL (token_hash) AND a stale session is still in
      localStorage from a previous user, that stale session restores
      FIRST and races our incoming new session, which then causes
-     setSession to hang (verified during the homeboynada test on
+     setSession to hang (verified during the invited-agent test on
      2026-06-28: stale 2ea56e6a user kept showing while setSession for
-     homeboynada hung at 5s timeout).
+     invited-agent hung at 5s timeout).
 
      Two link formats can arrive here:
        (a) Legacy implicit-flow links containing access_token + refresh_token
@@ -21335,7 +21404,7 @@ function initSupabase(){
       console.warn("[auth] sb-* cleanup before createClient threw:", e);
     }
     /* CRITICAL: set the force-pw-setup flag NOW, at the earliest
-       possible point. Race verified during homeboynada test on
+       possible point. Race verified during invited-agent test on
        2026-06-28: supabase-js fires onAuthStateChange(SIGNED_IN)
        internally during setSession (at ~T+500ms). The listener calls
        maybeShowPasswordSetupPrompt at T+1.1s — but our init flow only
@@ -21358,7 +21427,7 @@ function initSupabase(){
            applyAuthGate (which makes the estimator visible) and the
            password modal opening on top. Users perceive that as a
            split-second flash of "I'm logged in" before the password
-           prompt appears — flagged by Mo during homeboynada test on
+           prompt appears — flagged by Mo during invited-agent test on
            2026-06-28. The overlay sits at z-index 9997, the modal at
            9998, so the modal layers cleanly on top. The overlay is
            removed when openPasswordSetupModalDirect runs. */
@@ -21585,7 +21654,7 @@ function initSupabase(){
                    have valid tokens, and this is a recovery flow.
                    The user clicked Activate Account → they need to
                    set a password. Open the modal NOW.
-                   Verified during homeboynada test 2026-06-28: the
+                   Verified during invited-agent test 2026-06-28: the
                    listener-based path was opening-and-closing the
                    modal opportunity before the force flag was set,
                    so the modal never appeared. */
@@ -21634,13 +21703,13 @@ function initSupabase(){
           }
           if(setSessErr){
             // setSession's promise didn't resolve in 5s. IMPORTANT fact
-            // verified by the test session at homeboynada@gmail.com:
+            // verified by the test session at the test account:
             // the hang is in the promise resolution only — the session
             // IS actually written to localStorage. The very next step
             // (getSession + fetchCurrentProfile) succeeds with the new
             // user's identity, proving the storage write happened.
             // So we log the hang but DO NOT treat it as a session failure.
-            console.warn("[auth] setSession promise didn't resolve in 5s — proceeding (storage write likely succeeded; see homeboynada test 2026-06-28)");
+            console.warn("[auth] setSession promise didn't resolve in 5s — proceeding (storage write likely succeeded; see invited-agent test 2026-06-28)");
           } else {
             console.log("[auth] URL-fragment session applied for " + (sessionData && sessionData.user && sessionData.user.email));
           }
@@ -21770,7 +21839,7 @@ function initSupabase(){
          user_metadata.password_set wasn't propagating reliably to the
          next JWT (Supabase quirk). Asking someone who JUST typed a
          password whether they want to set one is nonsensical anyway.
-         Verified bug on 2026-06-28: homeboynada activated + set
+         Verified bug on 2026-06-28: invited-agent activated + set
          password successfully, logged out, signed back in with email
          + password → modal re-appeared. Removing this listener
          trigger fixes it. The recovery (activation) flow has its own
@@ -21832,7 +21901,7 @@ function maybeShowPasswordSetupPrompt(){
    decided the modal MUST appear — e.g. the token_hash recovery
    activation flow, where we don't want to rely on the listener +
    maybeShowPasswordSetupPrompt indirection chain (verified broken
-   during homeboynada test 2026-06-28: modal never opened despite
+   during invited-agent test 2026-06-28: modal never opened despite
    force flag being set, force log never firing, suggesting the
    listener path was blocked somewhere upstream).
 
@@ -22214,7 +22283,7 @@ async function submitPasswordSetup(){
   try {
     /* Bypass supa.auth.updateUser — it uses supabase-js internals
        that hang silently (same hang we see on setSession + getSession).
-       Verified during homeboynada test 2026-06-28: the "Set Password"
+       Verified during invited-agent test 2026-06-28: the "Set Password"
        button got stuck on "Setting…" forever because updateUser never
        resolved. Direct REST call to /auth/v1/user with the stored
        access token does the same job and returns reliably. */
@@ -35271,7 +35340,7 @@ function invPhotosSectionHtml(inv, isVoid){
   const n = (inv.photos || []).length, full = n >= INV_PHOTO_MAX, dis = isVoid || full ? "disabled" : "";
   return `
     <div class="inv-photos" id="inv-photos-${inv.id}">
-      <div class="inv-li-title">Photos <span class="inv-ph-count">${n} / ${INV_PHOTO_MAX}</span> <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;font-size:11px;">— printed on page 2 of the invoice PDF</span></div>
+      <div class="inv-li-title">Photos <span class="inv-ph-count">${n} / ${INV_PHOTO_MAX}</span> <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;font-size:11px;">— printed on their own page after the invoice</span></div>
       <div class="inv-ph-grid" id="inv-ph-grid-${inv.id}"></div>
       <div class="inv-ph-actions">
         <label class="inv-ph-btn ${dis ? "off" : ""}"><input type="file" accept="image/*" capture="environment" ${dis} onchange="invAddPhotos('${inv.id}', this.files, this)"><i class="ti ti-camera" aria-hidden="true"></i> Take photo</label>
@@ -35378,7 +35447,7 @@ async function invAddPhotoPage(pdf, inv, addrOverride){
   }
   // Footer
   pdf.setTextColor(120, 120, 120); pdf.setFontSize(8);
-  pdf.text("Reno to Sold Inc.  ·  Page 2", PW / 2, PH - M - 0.08, { align: "center" });
+  pdf.text("Reno to Sold Inc.  ·  Page " + pdf.getNumberOfPages(), PW / 2, PH - M - 0.08, { align: "center" });
 }
 /* On-screen version of page 2 for the invoice preview. */
 function invPhotoPreviewEl(inv){
@@ -35407,7 +35476,7 @@ async function buildInvoicePdfBlob(inv){
       marginInches: 0.4,
       orientation: "portrait",
       pageFormat: "letter",
-      fitOnePage: true,
+      fitOnePage: true, repeatHeadSelector: "thead",
       afterPages: (Array.isArray(inv.photos) && inv.photos.length) ? (pdf) => invAddPhotoPage(pdf, inv) : null
     });
   } finally {
@@ -35988,7 +36057,7 @@ async function _supPdfBlob(){
   document.body.appendChild(el);
   try {
     return await pdfFromElement({ sourceEl: el, filename: "Supplier-Guide.pdf", marginInches: 0.4, orientation: "portrait", pageFormat: "letter",
-      avoidBreakSelectors: [".sp-card", ".sp-cat-head"] });
+      avoidBreakSelectors: [".sp-card", ".sp-cat-head"], keepWithNextSelectors: [".sp-cat-head"] });
   } finally { if(el.parentNode) el.parentNode.removeChild(el); }
 }
 function _supFilename(){
@@ -38815,7 +38884,7 @@ async function cpInvoiceBlob(i){
   const photos = (i.photos || []).map(ph => ({ id: "cp_" + ph.path, path: ph.path }));
   try {
     return await pdfFromElement({
-      sourceEl: el, filename: (i.number || "invoice") + ".pdf", marginInches: 0.4, orientation: "portrait", pageFormat: "letter", fitOnePage: true,
+      sourceEl: el, filename: (i.number || "invoice") + ".pdf", marginInches: 0.4, orientation: "portrait", pageFormat: "letter", fitOnePage: true, repeatHeadSelector: "thead",
       afterPages: photos.length ? (pdf) => invAddPhotoPage(pdf, { number: i.number, photos }, (cpProj() || {}).property_address || "") : null
     });
   } finally { try { el.remove(); } catch(e){} }
@@ -38825,7 +38894,7 @@ async function cpInvoicePdf(id, mode){
   if(mode === "print" && rtsIsTouchDevice()){ mode = "download"; cpToast("Opening the PDF — use Share → Print", 3000); }
   if(mode === "print"){
     const el = cpInvoiceEl(i); const box = document.createElement("div"); box.appendChild(el);
-    try { printNodeViaIframe(box, "", "body{background:#fff !important;margin:0;} @page{size:letter;margin:0.4in;}"); } catch(e){ brandedAlert("Print failed: " + (e.message || e)); }
+    try { printNodeViaIframe(box, "", "body{background:#fff !important;margin:0;} @page{size:letter;margin:0.4in;} tr,li,img{break-inside:avoid;page-break-inside:avoid;} thead{display:table-header-group;}"); } catch(e){ brandedAlert("Print failed: " + (e.message || e)); }
     return;
   }
   cpToast("Preparing PDF…", 1800);
