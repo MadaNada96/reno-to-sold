@@ -2306,13 +2306,10 @@ try { if(/^#\/client(\?|$)/.test(location.hash || "")) window.RTS_CP_DEEP = loca
     border-top:1px solid rgba(168,133,63,.25);
   }
   .es-powered-by-divider{
-    position:relative; flex:0 0 auto;
-    width:44px; height:1px; background:#a8853f;
+    flex:0 0 auto;
   }
   .es-powered-by-label{
-    position:absolute; top:50%; left:50%;
-    transform:translate(-50%,-50%);
-    background:#ffffff; padding:0 6px;
+    display:block;
     font-size:8px; letter-spacing:.22em;
     text-transform:uppercase; color:#a8853f;
     font-weight:800; white-space:nowrap; line-height:1;
@@ -6783,8 +6780,8 @@ html.dev-touch .etb.etb-c .etb-b{ height:54px; }
           <span class="pbr-label">Powered by</span>
         </div>
         <a href="#/dashboard" class="logo" aria-label="Reno to Sold home" onclick="event.preventDefault(); navigateTo('dashboard');">
-          <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" class="logo-img">
-          <img src="updated-logo-trans.png" alt="Reno to Sold &mdash; Renovate for less. Sell for more. Fully managed from start to sold." class="logo-img-print">
+          <img src="logo-on-dark.png" alt="Reno to Sold" class="logo-img">
+          <img src="logo-on-light.png" alt="Reno to Sold" class="logo-img-print">
         </a>
       </div>
 
@@ -14063,7 +14060,7 @@ async function lockSite(){
 
 /* Fixed company branding for every estimate */
 const COMPANY_INFO = {
-  logoSrc: "logo.png",
+  logoSrc: "logo-on-light.png",
   logoAlt: "Reno to Sold Inc.",
   phone:   "647-500-0270",
   email:   "renotosold@gmail.com",
@@ -16430,6 +16427,21 @@ function isValidEmail(e){
 
    Returns Promise<Blob>.
    ================================================================= */
+/* v48: invoices and estimates already shared in the client portal were saved with the old black-box logo in them.
+   They are shown with the clean one; the saved copy itself is never changed. */
+function rtsCleanLogoHtml(html){
+  return String(html || "").replace(/(<img[^>]*?\ssrc=["'])(?:https:\/\/renotosold\.homes\/|\.?\/)?(?:RENO_to_SOLD_logo_only|updated-logo-trans|logo)\.png(?=["'])/gi, "$1logo-on-light.png");
+}
+/* v48: the logo drawn on white at full size, so a PDF can place it as its own sharp picture. null = leave it in the page picture. */
+function rtsPdfLogo(img){
+  try {
+    if(!img || !img.complete || img.naturalWidth < 600) return null;
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+    const d = c.toDataURL("image/jpeg", 0.96);
+    return /^data:image\/jpeg/.test(d) ? d : null;
+  } catch(_){ return null; }
+}
 async function pdfFromElement({
   sourceEl,
   filename,
@@ -16625,6 +16637,9 @@ async function pdfFromElement({
     // styled by us so its bounding box is deterministic.
     // Collect link rectangles (canvas px) before capture.
     let _pdfLinks = [];
+    const LOGO_SEL = 'img[src$="logo-on-light.png"]';
+    const _hdLogo = rtsPdfLogo(wrapper.querySelector(LOGO_SEL));
+    let _pdfLogos = [];
     /* v34: where links, forced page breaks and keep-together blocks sit, in CSS px from the
        wrapper's top-left. Taken from html2canvas's own copy (see onclone below) because that
        copy is laid out for a 730px window, while the live hidden copy follows the device's
@@ -16696,6 +16711,13 @@ async function pdfFromElement({
           w.style.zIndex  = "auto";
           w.style.position = "static";
           try { const m = _pdfMeasure(w); if(m && w.getBoundingClientRect().height > 0) _pdfPos = m; } catch(_){}
+          try {        // v48: leave a gap where the logo goes; it is placed on the page below at full sharpness
+            const wR = w.getBoundingClientRect();
+            if(_hdLogo && wR.height > 0) w.querySelectorAll(LOGO_SEL).forEach(im => {
+              const r = im.getBoundingClientRect(); if(r.width < 8 || r.height < 4) return;
+              _pdfLogos.push({ l: r.left - wR.left, t: r.top - wR.top, w: r.width, h: r.height }); im.style.visibility = "hidden";
+            });
+          } catch(_){}
         }
       }
     });
@@ -16847,6 +16869,12 @@ async function pdfFromElement({
         xIn, M,
         sliceWIn, sliceHIn
       );
+      _pdfLogos.forEach(L => {
+        const top = L.t * liveScale, midY = top + L.h * liveScale / 2;
+        if(midY < y || midY >= cut) return;
+        const kx = sliceWIn / cW, ky = sliceHIn / (sliceH + headH);
+        pdf.addImage(_hdLogo, "JPEG", xIn + L.l * liveScale * kx, M + (top - y + headH) * ky, L.w * liveScale * kx, L.h * liveScale * ky, "rtsLogo");
+      });
       // Clickable links: every <a href> in the source becomes a PDF link
       // annotation over the same spot on this page.
       _pdfLinks.forEach(L => {
@@ -16992,9 +17020,9 @@ function buildClientEstimateEmailHtml(plainBody){
       </td></tr>`;
   } else {
     headerBlock = `
-      <tr><td style="background:#0a0a0a;padding:22px 24px;text-align:center;border-bottom:3px solid #d4af6a;">
-        <div style="font-family:'Montserrat',Helvetica,Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:.10em;color:#d4af6a;">RENO TO SOLD</div>
-        <div style="font-family:Helvetica,Arial,sans-serif;font-size:10px;color:#a8853f;letter-spacing:.14em;text-transform:uppercase;margin-top:4px;">RE/MAX West Realty Inc., Brokerage</div>
+      <tr><td style="background:#0a0a0a;background-image:linear-gradient(#0a0a0a,#0a0a0a);padding:22px 24px;text-align:center;border-bottom:3px solid #d4af6a;">
+        <img src="https://renotosold.homes/logo-email.png" alt="Reno to Sold" width="210" height="55" style="display:block;width:210px;height:auto;margin:0 auto;border:0;color:#d4af6a;font-family:Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;">
+        <div style="font-family:Helvetica,Arial,sans-serif;font-size:10px;color:#a8853f;letter-spacing:.14em;text-transform:uppercase;margin-top:12px;">RE/MAX West Realty Inc., Brokerage</div>
       </td></tr>`;
   }
 
@@ -18353,8 +18381,8 @@ function buildContractorEmailHtml({ contactFirstName, rawAddr, bidLink, personal
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f1e6;padding:24px 12px;">
 <tr><td align="center">
 <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.08);">
-  <tr><td style="background:#0a0a0a;padding:24px 0;text-align:center;border-bottom:3px solid #d4af6a;">
-    <img src="https://renotosold.homes/logo.png" alt="Reno to Sold Inc." width="220" style="display:inline-block;height:auto;max-width:220px;max-height:60px;" />
+  <tr><td style="background:#0a0a0a;background-image:linear-gradient(#0a0a0a,#0a0a0a);padding:24px 0;text-align:center;border-bottom:3px solid #d4af6a;">
+    <img src="https://renotosold.homes/logo-email.png" alt="Reno to Sold" width="220" height="57" style="display:block;width:220px;height:auto;margin:0 auto;border:0;color:#d4af6a;font-family:Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;">
   </td></tr>
   <tr><td style="padding:30px 34px 18px;color:#1a1a1a;font-size:14.5px;line-height:1.65;">
     <p style="margin:0 0 18px;">${escapeHtml(greeting)}</p>
@@ -18952,7 +18980,7 @@ function buildRatesSheetEl({ type, title, intro }){
   wrapper.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0a0a0a;padding-bottom:14px;margin-bottom:18px;">
       <div>
-        <div style="font-size:11px;letter-spacing:.20em;text-transform:uppercase;color:#a8853f;font-weight:700;margin-bottom:4px;">Reno to Sold</div>
+        <img src="logo-on-light.png" alt="Reno to Sold" style="max-height:44px;display:block;margin-bottom:12px;">
         <div style="font-size:20px;font-weight:800;color:#0a0a0a;">${escapeHtml(title)}</div>
         <div style="font-size:11px;color:#555;margin-top:3px;">Generated ${escapeHtml(dateStr)}</div>
       </div>
@@ -19984,7 +20012,7 @@ const OFFICE_EMAIL = "renotosold@gmail.com";
 const OFFICE_COMPANY = "Reno to Sold Inc.";
 
 /* ---------- Supabase cross-device sync ---------- */
-window.RTS_BUILD = "2026-12-26-v47-signin-logo";
+window.RTS_BUILD = "2026-12-26-v48-clean-logos";
 /* v27: phone numbers auto-format as 416-555-1234 while typing (the phone keypad
    has no dash key), and every number field opens the number keypad with a
    decimal point. Applies to fields rendered later too (MutationObserver). */
@@ -20576,8 +20604,8 @@ function buildAgentNotificationHtml({ headerLabel, headerColor, title, intro, pr
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f1e6;padding:24px 12px;">
 <tr><td align="center">
 <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.08);">
-  <tr><td style="background:#0a0a0a;padding:24px 0;text-align:center;border-bottom:3px solid ${headerColor};">
-    <img src="https://renotosold.homes/logo.png" alt="Reno to Sold Inc." width="220" style="display:inline-block;height:auto;max-width:220px;max-height:60px;" />
+  <tr><td style="background:#0a0a0a;background-image:linear-gradient(#0a0a0a,#0a0a0a);padding:24px 0;text-align:center;border-bottom:3px solid ${headerColor};">
+    <img src="https://renotosold.homes/logo-email.png" alt="Reno to Sold" width="220" height="57" style="display:block;width:220px;height:auto;margin:0 auto;border:0;color:#d4af6a;font-family:Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;">
   </td></tr>
   <tr><td style="padding:30px 34px 26px;color:#1a1a1a;font-size:14.5px;line-height:1.65;">
     <p style="margin:0 0 6px;font-size:10.5px;letter-spacing:.20em;text-transform:uppercase;font-weight:800;color:${headerColor};">${headerLabel}</p>
@@ -21443,7 +21471,7 @@ function initSupabase(){
               "text-align:center;padding:20px;";
             ov.innerHTML =
               '<div>' +
-                '<div style="font-weight:800;font-size:22px;letter-spacing:.12em;margin-bottom:10px;">RENO TO SOLD</div>' +
+                '<img src="logo-on-dark.png" alt="Reno to Sold" width="1200" height="311" style="width:220px;height:auto;margin:0 auto 18px;display:block;">' +
                 '<div style="color:#a8853f;font-size:11px;letter-spacing:.18em;text-transform:uppercase;">Activating your account…</div>' +
               '</div>';
             (document.body || document.documentElement).appendChild(ov);
@@ -22825,8 +22853,8 @@ function applyAuthGate(){
                 background:linear-gradient(180deg,#1a1408,#0f0c06);
                 border:1px solid #c98e2a;border-radius:12px;
                 box-shadow:0 20px 60px rgba(0,0,0,.6);">
-      <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold"
-           style="max-height:54px;margin-bottom:20px;display:block;margin-inline:auto;">
+      <img src="logo-on-dark.png" alt="Reno to Sold" width="1200" height="311"
+           style="width:228px;height:auto;margin:4px auto 28px;display:block;">
       <div style="font-size:20px;font-weight:800;letter-spacing:.04em;color:#d4af6a;margin-bottom:12px;">${m.title}</div>
       <div style="font-size:13.5px;line-height:1.55;color:#cfcfcf;margin-bottom:22px;">${m.body}</div>
       <button onclick='${signOutSnippet}'
@@ -22850,7 +22878,7 @@ function renderLoginForm(){
                 background:linear-gradient(180deg,#1a1408,#0f0c06);
                 border:1px solid #c98e2a;border-radius:12px;
                 box-shadow:0 20px 60px rgba(0,0,0,.6);">
-      <img src="logo-on-dark.png" alt="Reno to Sold" width="720" height="187"
+      <img src="logo-on-dark.png" alt="Reno to Sold" width="1200" height="311"
            style="width:228px;height:auto;margin:4px auto 28px;display:block;">
       <div style="font-size:18px;font-weight:800;letter-spacing:.06em;color:#d4af6a;text-align:center;margin-bottom:6px;text-transform:uppercase;">Sign in</div>
       <div style="font-size:12px;color:#cfcfcf;text-align:center;margin-bottom:22px;line-height:1.5;">
@@ -25796,7 +25824,7 @@ function renderContinueOnYourOwn(){
   return `
     <div style="max-width:500px;width:100%;padding:34px 32px 28px;text-align:center;background:linear-gradient(180deg,#1a1408,#0f0c06);
                 border:1px solid #c98e2a;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);">
-      <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" style="max-height:50px;margin:0 auto 18px;display:block;">
+      <img src="logo-on-dark.png" alt="Reno to Sold" width="1200" height="311" style="width:210px;height:auto;margin:0 auto 24px;display:block;">
       <div style="font-size:20px;font-weight:800;color:#d4af6a;margin-bottom:10px;">${title}</div>
       <div style="font-size:13.5px;line-height:1.55;color:#cfcfcf;margin-bottom:6px;">${body}</div>
       <div id="cooCount" style="font-size:12.5px;color:#a8853f;margin-bottom:18px;min-height:18px;"></div>
@@ -35563,7 +35591,7 @@ function buildInvoicePdfEl(inv){
   wrapper.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0a0a0a;padding-bottom:12px;margin-bottom:14px;">
       <div>
-        <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" style="max-height:48px;display:block;margin-bottom:6px;">
+        <img src="logo-on-light.png" alt="Reno to Sold" style="max-height:48px;display:block;margin-bottom:10px;">
         <div style="font-size:10.5px;color:#444;line-height:1.5;">
           ${escapeHtml(ci.phone)}<br>
           ${escapeHtml(ci.email)}<br>
@@ -36023,7 +36051,7 @@ function buildSupplierPdfEl(picks, meta){
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0a0a0a;padding-bottom:12px;margin-bottom:14px;">
       <div>
-        <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" style="max-height:48px;display:block;margin-bottom:6px;">
+        <img src="logo-on-light.png" alt="Reno to Sold" style="max-height:48px;display:block;margin-bottom:10px;">
         <div style="font-size:10.5px;color:#444;line-height:1.5;">${escapeHtml(ci.phone)} · ${escapeHtml(ci.email)}</div>
       </div>
       <div style="text-align:right;">
@@ -36101,9 +36129,9 @@ function _supEmailHtml(picks, meta){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#f4f3ef;">
   <div style="max-width:600px;margin:0 auto;padding:24px 16px;">
-    <div style="background:#0a0a0a;padding:20px 24px;border-radius:8px 8px 0 0;text-align:center;border-bottom:3px solid #d4af6a;">
-      <div style="font-family:Helvetica,Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:.10em;color:#d4af6a;">RENO TO SOLD</div>
-      <div style="font-family:Helvetica,Arial,sans-serif;font-size:10px;color:#a8853f;letter-spacing:.14em;text-transform:uppercase;margin-top:4px;">Your supplier guide</div>
+    <div style="background:#0a0a0a;background-image:linear-gradient(#0a0a0a,#0a0a0a);padding:20px 24px;border-radius:8px 8px 0 0;text-align:center;border-bottom:3px solid #d4af6a;">
+      <img src="https://renotosold.homes/logo-email.png" alt="Reno to Sold" width="210" height="55" style="display:block;width:210px;height:auto;margin:0 auto;border:0;color:#d4af6a;font-family:Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;">
+      <div style="font-family:Helvetica,Arial,sans-serif;font-size:10px;color:#a8853f;letter-spacing:.14em;text-transform:uppercase;margin-top:12px;">Your supplier guide</div>
     </div>
     <div style="background:#fff;padding:24px 22px;border:1px solid #e0e0e0;border-top:none;border-radius:0 0 8px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;line-height:1.55;font-size:14px;">
       <p style="margin:0 0 16px;">${msg}</p>
@@ -37289,7 +37317,7 @@ function stmtEl(m, withRefs){
   el.style.cssText="background:#ffffff;color:#0a0a0a;padding:2px 2px 0;font-family:'Montserrat',sans-serif;line-height:1.4;font-size:11px;";
   el.innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #0a0a0a;padding-bottom:9px;">
-      <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" style="max-height:40px;display:block;">
+      <img src="logo-on-light.png" alt="Reno to Sold" style="max-height:42px;display:block;">
       <div style="text-align:right;"><div style="font-size:14.5px;font-weight:800;letter-spacing:.14em;">PROJECT EXPENSE STATEMENT</div>
         <div style="font-size:10px;color:#555;">${m.today} · ${m.n} ${m.n===1?"entry":"entries"}</div></div>
     </div>
@@ -38659,7 +38687,7 @@ function cpRender(){
   const p = cpProj();
   const name = (currentProfile && (currentProfile.first_name || (currentProfile.full_name || "").split(" ")[0])) || "";
   const top = `<div class="cp-top">
-      <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" onerror="this.style.display='none'">
+      <img src="logo-on-dark.png" alt="Reno to Sold" onerror="this.style.display='none'">
       <div class="cp-who"><span>Client portal${name ? " · " + cpEsc(name) : ""}</span><b>${p ? rtsAddr(p.property_address || p.estimate_name || "Your project") : "Reno to Sold"}</b></div>
       <div class="cp-menu">
         ${CP.list.length > 1 ? `<button class="cp-btn sm" onclick="cpPickProject()" title="Switch property"><i class="ti ti-building" aria-hidden="true"></i><span>Properties</span></button>` : ""}
@@ -38735,7 +38763,7 @@ function cpEstimateTab(p){
 function cpLoadEstimateSheet(){
   const p = cpProj(); if(!p || !p.published) return false;
   const sheet = document.getElementById("estimateSheet"); if(!sheet) return false;
-  sheet.innerHTML = p.published.html || "";
+  sheet.innerHTML = rtsCleanLogoHtml(p.published.html || "");
   try { cpFillImgs(sheet); } catch(e){}
   if(cpApprovalCurrent(p)) rtsStampSignatures(sheet, { client: p.approval });
   try { state.propAddress = p.property_address || ""; state.propName = p.estimate_name || ""; } catch(e){}
@@ -38855,7 +38883,7 @@ function cpInvoicesTab(p){
 function cpInvById(id){ const p = cpProj(); return p && (p.invoices || []).find(i => i.id === id); }
 function cpInvoiceEl(i){
   const wrap = document.createElement("div");
-  wrap.innerHTML = i.html || "<div style='padding:40px'>Invoice</div>";
+  wrap.innerHTML = rtsCleanLogoHtml(i.html || "<div style='padding:40px'>Invoice</div>");
   const el = wrap.firstElementChild || wrap;
   return el;
 }
@@ -39706,7 +39734,7 @@ async function cptSignedPdf(pid){
   const sheet = document.getElementById("estimateSheet"); if(!sheet) return;
   cpToast("Preparing the signed PDF…", 2200);
   try {
-    sheet.innerHTML = p.published.html;
+    sheet.innerHTML = rtsCleanLogoHtml(p.published.html);
     rtsStampSignatures(sheet, { client: cpApprovalCurrent(p) ? p.approval : null });
     const blob = await buildClientEstimatePdfBlob({ noRender: true });
     rtsDeliverBlob(blob, "Signed-Estimate-" + sanitizeFilename(p.property_address || p.estimate_name || "estimate") + ".pdf");

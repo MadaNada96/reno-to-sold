@@ -139,6 +139,8 @@
     .item{grid-template-columns:auto 1fr auto;}
     .item .del{grid-column:3;grid-row:1;}
   }
+  .logo-print{display:none;}
+  @media print{.brandbar{background:#fff !important;border:none !important;box-shadow:none !important;}.logo-img{display:none !important;}.logo-print{display:block;width:260px;height:auto;}}
 </style>
 </head>
 <body>
@@ -148,8 +150,9 @@
   <div class="brandbar">
     <div class="brandbar-row">
       <div class="logo">
-        <img src="RENO_to_SOLD_logo_only.png" alt="Reno to Sold" class="logo-img"
+        <img src="../logo-on-dark.png" alt="Reno to Sold" class="logo-img"
              onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';">
+        <img src="../logo-on-light.png" alt="" class="logo-print">
         <span id="logoFallback" class="logo-fallback" style="display:none;">RENO <span class="to">to</span> <span class="sold">SOLD</span></span>
       </div>
       <div class="brand-sub">

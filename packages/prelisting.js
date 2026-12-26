@@ -1870,10 +1870,10 @@ const PL = {
       .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #d4af6a;padding-bottom:12px;margin-bottom:18px}
       .hd b{font-size:20px;letter-spacing:.04em}.hd span{font-size:12px;color:#666}
       @media print{body{margin:0}}</style></head><body>
-      <div class="hd"><div><div style="font-size:11px;letter-spacing:.2em;color:#a8853f;font-weight:700;text-transform:uppercase">Reno to Sold</div><b>Pre-Listing Package Quote</b></div><span>${new Date().toLocaleDateString("en-CA", { year:"numeric", month:"long", day:"numeric" })}${agent ? "<br>" + agent : ""}</span></div>
+      <div class="hd"><div><img src="${new URL("/logo-on-light.png", location.origin).href}" alt="Reno to Sold" style="height:46px;width:auto;display:block;margin-bottom:12px"><b>Pre-Listing Package Quote</b></div><span>${new Date().toLocaleDateString("en-CA", { year:"numeric", month:"long", day:"numeric" })}${agent ? "<br>" + agent : ""}</span></div>
       ${plQuoteTableHtml(q)}
       <p style="font-size:11px;color:#777;line-height:1.5">Prepared by Reno to Sold Inc. · ${plEsc(COMPANY_INFO.phone)} · ${plEsc(COMPANY_INFO.email)}. Quote based on the information provided; vaulted or 10 ft+ ceilings, carpet cleaning and decluttering are confirmed at the walkthrough.</p>
-      <script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
+      <script>(function(){var i=document.images[0],d=0;function go(){if(d)return;d=1;setTimeout(function(){window.print()},200)}if(!i||i.complete)go();else{i.onload=i.onerror=go;setTimeout(go,3000)}})()<\/script></body></html>`);
     w.document.close();
   },
 

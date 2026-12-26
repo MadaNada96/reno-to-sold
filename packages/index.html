@@ -7,7 +7,7 @@
 <meta name="description" content="Selling your home in the west GTA? We renovate it, list it and sell it for more. One team, one plan, completely managed. Pick a package and book a free walkthrough.">
 <meta property="og:title" content="Reno. List. Sold. · Reno to Sold">
 <meta property="og:description" content="We renovate your home, list it, and sell it for more. One team, one plan, completely managed for you. Book a free walkthrough.">
-<meta property="og:image" content="https://renotosold.homes/RENO_to_SOLD_logo_only.png">
+<meta property="og:image" content="https://renotosold.homes/logo.png">
 <meta property="og:url" content="https://renotosold.homes/packages/">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
@@ -273,6 +273,8 @@
   @media (max-width:860px){ .grid3{grid-template-columns:1fr 1fr} .proc{grid-template-columns:1fr 1fr} }
   @media (max-width:560px){ .hero2 h1{font-size:40px} .grid3,.proc{grid-template-columns:1fr} }
   @media (max-width:560px){ .steps3{grid-template-columns:1fr} .perks ul{grid-template-columns:1fr} .intro h1{font-size:25px} }
+  .logo-print{display:none;}
+  @media print{.brandbar{background:#fff !important;border:none !important;box-shadow:none !important;}.logo-img{display:none !important;}.logo-print{display:block;width:260px;height:auto;}}
 </style>
 </head>
 <body>
@@ -282,8 +284,9 @@
   <div class="brandbar">
     <div class="brandbar-row">
       <div class="logo">
-        <img src="../RENO_to_SOLD_logo_only.png" alt="Reno to Sold" class="logo-img"
+        <img src="../logo-on-dark.png" alt="Reno to Sold" class="logo-img"
              onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';">
+        <img src="../logo-on-light.png" alt="" class="logo-print">
         <span id="logoFallback" class="logo-fallback" style="display:none;">RENO <span class="to">to</span> <span class="sold">SOLD</span></span>
       </div>
       <div class="brand-sub">
